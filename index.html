@@ -400,6 +400,22 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .go{justify-self:start;border:0;border-radius:8px;padding:14px 22px;min-height:48px;cursor:pointer;background:linear-gradient(100deg,var(--red),var(--pink));color:#fff;font:800 20px/1 "Big Shoulders Display",sans-serif;letter-spacing:.02em}
 .go:hover{filter:brightness(1.1)}
 .out{white-space:pre-wrap;background:#12030f;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:15px}
+
+/* mobile fixes */
+@media(max-width:700px){
+ .nav{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent);padding-right:24px}
+}
+@media(max-width:600px){
+ #st-table,#ld-table{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-inline:-4px;padding-inline:4px}
+ #st-table table,#h-stand table{min-width:0}
+ #st-table th:nth-child(3),#st-table td:nth-child(3),#h-stand th:nth-child(3),#h-stand td:nth-child(3){display:none}
+ #ld-table table{min-width:420px}
+ .mu .t{min-width:0;gap:5px;font-size:13px;word-break:break-word}
+ .mu .t>*{min-width:0}
+ .mu .t svg,.mu .t img{flex:0 0 26px;width:26px;height:26px}
+ .mu .vs:not(.num){width:40px;height:20px}
+ .fxc{padding:14px}
+}
 </style>
   <section class="view" id="v-draft" aria-label="Draft sign-up">
     <div class="grid2">
