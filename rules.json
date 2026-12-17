@@ -1,0 +1,1192 @@
+{
+ "source": "Hub Rules tab (Season 3 rulebook), copied verbatim",
+ "categories": [
+  {
+   "id": "overview",
+   "title": "OVERVIEW & KEY SETTINGS",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "OFFICIAL RULEBOOK (Season 3)"
+    },
+    {
+     "t": "p",
+     "text": "One league. One standard. Every CHL team, GM and registered player plays by these rules. Participation in the CHL means accepting them."
+    },
+    {
+     "t": "h0",
+     "text": "CONTENTS"
+    },
+    {
+     "t": "p",
+     "text": "LEAGUE FORMAT      1  TEAM TIERS & ABILITY RESTRICTIONS      2  WALK-ONS, TRADES & ROSTER RULES      3  END-OF-SEASON REGULATIONS      4  ROSTER MANAGEMENT & PLAYER ELIGIBILITY      5  MATCH DAY REGULATIONS      6  FAIR PLAY & LEAGUE INTEGRITY      7  DISCIPLINARY PROCEDURES      8  GENERAL RULES & FINAL PROVISIONS"
+    },
+    {
+     "t": "h0",
+     "text": "KEY SETTINGS"
+    },
+    {
+     "t": "kv",
+     "label": "MATCH DAYS",
+     "text": "Tuesday & Thursday, 21:30 CET  ·  5-minute periods  ·  the home team hosts"
+    },
+    {
+     "t": "kv",
+     "label": "POINTS",
+     "text": "Win: 2 pts   ·   Overtime or shootout loss: 1 pt   ·   Regulation loss: 0 pts"
+    },
+    {
+     "t": "kv",
+     "label": "TIEBREAK",
+     "text": "Teams level on points are split by wins first, then goal difference"
+    },
+    {
+     "t": "kv",
+     "label": "ROSTERS",
+     "text": "Up to 7 permanently registered players per team. Walk-Ons don't count towards this and are allocated by the league."
+    },
+    {
+     "t": "kv",
+     "label": "ROSTER LOCK",
+     "text": "A player locks to his team after 4 regular-season appearances and can then only leave through a release."
+    },
+    {
+     "t": "kv",
+     "label": "ABILITIES",
+     "text": "Pro 0  ·  Competitive 1  ·  Core 2  ·  Development 3 Superstar Abilities per skater. Goalies can always use up to 3."
+    },
+    {
+     "t": "kv",
+     "label": "NO-SHOWS",
+     "text": "10-minute grace period, then an automatic forfeit loss."
+    },
+    {
+     "t": "kv",
+     "label": "RATINGS",
+     "text": "Explained on the Ratings page. A player needs 6 games before his first rating."
+    },
+    {
+     "t": "h0",
+     "text": "LEAGUE FORMAT  ·  REGULAR SEASON"
+    },
+    {
+     "t": "kv",
+     "label": "THE POTS",
+     "text": "To create a balanced schedule, every team is placed in one of four pots based on its current level."
+    },
+    {
+     "t": "kv",
+     "label": "🥇  PRO",
+     "text": "To be confirmed"
+    },
+    {
+     "t": "kv",
+     "label": "🥈  COMPETITIVE",
+     "text": "To be confirmed"
+    },
+    {
+     "t": "kv",
+     "label": "🥉  CORE",
+     "text": "To be confirmed"
+    },
+    {
+     "t": "kv",
+     "label": "🌱  DEVELOPMENT",
+     "text": "To be confirmed"
+    },
+    {
+     "t": "kv",
+     "label": "OPPONENTS",
+     "text": "Teams don't play every team. Each team plays 6 of the other 7, spread across the pots to give everyone a balanced and competitive schedule."
+    },
+    {
+     "t": "kv",
+     "label": "HOME & AWAY",
+     "text": "Each of your 6 opponents is played twice:   🏠  1 home game   ·   ✈️  1 away game"
+    },
+    {
+     "t": "kv",
+     "label": "GAMES",
+     "text": "12 regular-season games per team (6 opponents × 2). Teams can have played different numbers of games at any point, so check GP and PTS % in the standings."
+    },
+    {
+     "t": "h0",
+     "text": "LEAGUE FORMAT  ·  🏆  PLAYOFFS"
+    },
+    {
+     "t": "kv",
+     "label": "QUALIFICATION",
+     "text": "At the end of the regular season, teams are split by their final position in the standings."
+    },
+    {
+     "t": "kv",
+     "label": "WINNERS BRACKET",
+     "text": "Top 50% of the standings (places 1–4 with 8 teams)"
+    },
+    {
+     "t": "kv",
+     "label": "LOSERS BRACKET",
+     "text": "Bottom 50% of the standings (places 5–8 with 8 teams)"
+    },
+    {
+     "t": "kv",
+     "label": "SERIES FORMAT",
+     "text": "Every playoff series is Best of 3."
+    },
+    {
+     "t": "h0",
+     "text": "CHL OFFICIAL LEAGUE RULEBOOK"
+    },
+    {
+     "t": "p",
+     "text": "This rulebook governs all CHL teams, General Managers (GMs) and registered players. It establishes the official regulations for team tiers, player builds, Superstar Abilities, rosters, trades, releases, Walk-Ons, Entry Drafts and competitive matches."
+    },
+    {
+     "t": "p",
+     "text": "All players and GMs are responsible for understanding and following these rules."
+    }
+   ],
+   "label": "0"
+  },
+  {
+   "id": "1",
+   "title": "TEAM TIERS & ABILITY RESTRICTIONS",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "Each team is assigned an official tier. The team's tier determines how many Superstar Abilities each individual skater is permitted to equip."
+    },
+    {
+     "t": "h2",
+     "text": "1.1  TEAM ABILITY LIMITS"
+    },
+    {
+     "t": "kv",
+     "label": "PRO TEAMS",
+     "text": "Maximum 0 Superstar Abilities per skater. No Superstar Abilities permitted."
+    },
+    {
+     "t": "kv",
+     "label": "COMPETITIVE TEAMS",
+     "text": "Maximum 1 Superstar Ability per skater."
+    },
+    {
+     "t": "kv",
+     "label": "CORE TEAMS",
+     "text": "Maximum 2 Superstar Abilities per skater."
+    },
+    {
+     "t": "kv",
+     "label": "DEVELOPMENT TEAMS",
+     "text": "Maximum 3 Superstar Abilities per skater."
+    },
+    {
+     "t": "h2",
+     "text": "1.2  SKATER ABILITY RESTRICTIONS"
+    },
+    {
+     "t": "b",
+     "text": "The ability limit applies individually to every skater."
+    },
+    {
+     "t": "b",
+     "text": "Red, Blue and Gold Superstar Abilities all count towards the permitted limit."
+    },
+    {
+     "t": "b",
+     "text": "Players may equip fewer abilities than their maximum allowance."
+    },
+    {
+     "t": "b",
+     "text": "Players cannot exceed their team's assigned ability limit."
+    },
+    {
+     "t": "b",
+     "text": "Players must select abilities from their registered play style's approved list."
+    },
+    {
+     "t": "b",
+     "text": "Players cannot equip abilities assigned to another play style."
+    },
+    {
+     "t": "b",
+     "text": "Players cannot use abilities that are not included in the official CHL ability assignments."
+    },
+    {
+     "t": "h2",
+     "text": "1.3  APPROVED PLAY-STYLE ABILITIES"
+    },
+    {
+     "t": "p",
+     "text": "The following lists are exhaustive. No abilities outside these lists are permitted."
+    },
+    {
+     "t": "kv",
+     "label": "POWER FORWARD",
+     "text": "Big Rig  ·  Unstoppable  ·  Warrior  ·  Spark Plug"
+    },
+    {
+     "t": "kv",
+     "label": "SNIPER",
+     "text": "Quick Release  ·  One Timer  ·  Backhand Beauty  ·  Rocket"
+    },
+    {
+     "t": "kv",
+     "label": "SNIPER",
+     "text": "Quick Release  ·  One Timer  ·  Backhand Beauty  ·  Rocket"
+    },
+    {
+     "t": "kv",
+     "label": "PLAYMAKER",
+     "text": "Tape to Tape  ·  Send It  ·  Ankle Breaker"
+    },
+    {
+     "t": "kv",
+     "label": "GRINDER",
+     "text": "Big Tipper  ·  No Contest  ·  Spark Plug  ·  Born Leader"
+    },
+    {
+     "t": "kv",
+     "label": "DANGLER",
+     "text": "Ankle Breaker  ·  Backhand Beauty  ·  Pressure+"
+    },
+    {
+     "t": "kv",
+     "label": "ENFORCER",
+     "text": "Truculence  ·  Hipster  · Big Rig  ·  Spark Plug · Unstoppable"
+    },
+    {
+     "t": "kv",
+     "label": "DEFENSIVE D-MAN",
+     "text": "Stick 'Em Up  ·  Quick Pick  ·  No Contest  ·  Warrior"
+    },
+    {
+     "t": "kv",
+     "label": "OFFENSIVE DEFENDER",
+     "text": "Rocket  ·  Send It  ·  Pressure+  ·  One Timer"
+    },
+    {
+     "t": "kv",
+     "label": "PUCK MOVING DEFENSEMAN",
+     "text": "Tape to Tape  ·  Send It  ·  Ankle Breaker  ·  Quick Pick"
+    },
+    {
+     "t": "kv",
+     "label": "TWO-WAY DEFENDER / FORWARD",
+     "text": "Quick Pick  ·  Second Wind  ·  Stick 'Em Up  ·  No Contest"
+    },
+    {
+     "t": "h2",
+     "text": "1.4  GOALIE ABILITY RESTRICTIONS"
+    },
+    {
+     "t": "p",
+     "text": "Goalies are exempt from team-tier ability restrictions."
+    },
+    {
+     "t": "b",
+     "text": "All goalies may equip a maximum of THREE Superstar Abilities."
+    },
+    {
+     "t": "b",
+     "text": "This applies regardless of whether their team is Pro, Competitive, Core or Development."
+    },
+    {
+     "t": "b",
+     "text": "Goalies may select any Superstar Abilities."
+    },
+    {
+     "t": "b",
+     "text": "Goalies are not restricted by the skater play-style ability lists."
+    },
+    {
+     "t": "b",
+     "text": "Goalies cannot exceed three Superstar Abilities."
+    },
+    {
+     "t": "p",
+     "text": "Example: A Pro team's skaters cannot use abilities, but its goalie may still equip three."
+    },
+    {
+     "t": "h2",
+     "text": "1.5  PLAYER BUILD CHANGES"
+    },
+    {
+     "t": "b",
+     "text": "Players may change their player build at any time during the season."
+    },
+    {
+     "t": "b",
+     "text": "Players may change their position, play style, attributes and Superstar Abilities."
+    },
+    {
+     "t": "b",
+     "text": "No league administration approval is required for compliant build changes."
+    },
+    {
+     "t": "b",
+     "text": "All builds must comply with the player's registered team's tier."
+    },
+    {
+     "t": "b",
+     "text": "Players must use a legal build before entering a competitive match."
+    },
+    {
+     "t": "b",
+     "text": "Players cannot change builds during a competitive match to bypass restrictions."
+    },
+    {
+     "t": "h2",
+     "text": "1.6  BUILD ENFORCEMENT"
+    },
+    {
+     "t": "b",
+     "text": "League administration may request screenshots or evidence of any player's build."
+    },
+    {
+     "t": "b",
+     "text": "Players must cooperate with build inspections."
+    },
+    {
+     "t": "b",
+     "text": "Any player found using an illegal build is in breach of league regulations."
+    },
+    {
+     "t": "b",
+     "text": "An illegal build may result in a match forfeit."
+    },
+    {
+     "t": "b",
+     "text": "The player must correct the build before participating in another competitive match."
+    },
+    {
+     "t": "b",
+     "text": "Deliberate or repeated violations may result in suspension or further disciplinary action."
+    }
+   ],
+   "label": "1"
+  },
+  {
+   "id": "2",
+   "title": "WALK-ONS, TRADES & ROSTER RULES",
+   "blocks": [
+    {
+     "t": "h2",
+     "text": "2.1  ROSTER LIMITS"
+    },
+    {
+     "t": "b",
+     "text": "Each team may have a maximum of SEVEN permanently registered players."
+    },
+    {
+     "t": "b",
+     "text": "Walk-Ons do not count towards the seven-player permanent roster limit."
+    },
+    {
+     "t": "b",
+     "text": "All players must be officially registered before participating in competitive matches."
+    },
+    {
+     "t": "b",
+     "text": "A player cannot represent multiple teams during the same season."
+    },
+    {
+     "t": "b",
+     "text": "Teams are responsible for maintaining accurate and up-to-date rosters."
+    },
+    {
+     "t": "h2",
+     "text": "2.2  FOUR-GAME ROSTER LOCK"
+    },
+    {
+     "t": "p",
+     "text": "A player becomes permanently locked to their team after completing FOUR competitive regular-season appearances. The following rules apply:"
+    },
+    {
+     "t": "b",
+     "text": "Only competitive regular-season appearances count."
+    },
+    {
+     "t": "b",
+     "text": "Playoff appearances do not count."
+    },
+    {
+     "t": "b",
+     "text": "Friendly matches do not count."
+    },
+    {
+     "t": "b",
+     "text": "Training games do not count."
+    },
+    {
+     "t": "b",
+     "text": "A player must actually participate for an appearance to count."
+    },
+    {
+     "t": "b",
+     "text": "Being registered, scheduled or listed as a substitute without playing does not count."
+    },
+    {
+     "t": "b",
+     "text": "Once a player reaches four qualifying appearances, they cannot be traded for the remainder of that season."
+    },
+    {
+     "t": "b",
+     "text": "Locked players can only leave through an official release."
+    },
+    {
+     "t": "p",
+     "text": "The four-game lock applies regardless of the player's position, performance or reason for joining the team."
+    },
+    {
+     "t": "h2",
+     "text": "2.3  TRADES"
+    },
+    {
+     "t": "p",
+     "text": "Trades are permitted before a player completes four competitive regular-season appearances. Every trade must follow these conditions:"
+    },
+    {
+     "t": "b",
+     "text": "Player-for-player trades only."
+    },
+    {
+     "t": "b",
+     "text": "Both GMs must explicitly agree."
+    },
+    {
+     "t": "b",
+     "text": "League administration must be informed and must record the trade before it takes effect."
+    },
+    {
+     "t": "b",
+     "text": "No additional players, draft picks, money or other compensation may be included."
+    },
+    {
+     "t": "b",
+     "text": "Conditional trades are prohibited."
+    },
+    {
+     "t": "b",
+     "text": "Trades cannot be reversed once officially approved."
+    },
+    {
+     "t": "b",
+     "text": "Both players become registered to their new teams for the remainder of the season."
+    },
+    {
+     "t": "p",
+     "text": "The following players cannot be traded:"
+    },
+    {
+     "t": "b",
+     "text": "Players who have completed four regular-season appearances."
+    },
+    {
+     "t": "b",
+     "text": "Walk-Ons."
+    },
+    {
+     "t": "b",
+     "text": "Released players."
+    },
+    {
+     "t": "p",
+     "text": "Trades cannot be used to bypass roster restrictions or player eligibility rules."
+    },
+    {
+     "t": "h2",
+     "text": "2.4  PLAYER RELEASES"
+    },
+    {
+     "t": "b",
+     "text": "A GM may release any permanently registered player at any point during the season."
+    },
+    {
+     "t": "b",
+     "text": "A release is permanent for the remainder of that season."
+    },
+    {
+     "t": "b",
+     "text": "Released players cannot join another team during the same season."
+    },
+    {
+     "t": "b",
+     "text": "Released players cannot return to their original team during that season."
+    },
+    {
+     "t": "b",
+     "text": "The releasing team receives the number one available Entry Draft player as a replacement."
+    },
+    {
+     "t": "b",
+     "text": "This replacement player enters the team as a Walk-On."
+    },
+    {
+     "t": "b",
+     "text": "A release cannot be reversed once processed."
+    },
+    {
+     "t": "b",
+     "text": "Released players become eligible for the following season's Entry Draft."
+    },
+    {
+     "t": "h2",
+     "text": "2.5  WALK-ONS"
+    },
+    {
+     "t": "p",
+     "text": "Walk-Ons are temporary replacement players allocated through the official league system."
+    },
+    {
+     "t": "b",
+     "text": "Walk-Ons fill vacant roster positions."
+    },
+    {
+     "t": "b",
+     "text": "Walk-Ons do not count towards the seven-player permanent roster limit."
+    },
+    {
+     "t": "b",
+     "text": "Walk-Ons can participate until the end of the current season, unless removed by league administration."
+    },
+    {
+     "t": "b",
+     "text": "Walk-Ons cannot be traded."
+    },
+    {
+     "t": "b",
+     "text": "Walk-Ons are not permanently owned by the team."
+    },
+    {
+     "t": "b",
+     "text": "Walk-Ons cannot transfer themselves to another team."
+    },
+    {
+     "t": "b",
+     "text": "Walk-Ons do not automatically retain their position next season."
+    },
+    {
+     "t": "b",
+     "text": "Walk-Ons can enter the following season's Entry Draft."
+    },
+    {
+     "t": "p",
+     "text": "Walk-Ons are temporary replacements, not permanent signings."
+    }
+   ],
+   "label": "2"
+  },
+  {
+   "id": "3",
+   "title": "END-OF-SEASON REGULATIONS",
+   "blocks": [
+    {
+     "t": "h2",
+     "text": "3.1  RETURNING TEAMS"
+    },
+    {
+     "t": "p",
+     "text": "If a team confirms its participation in the following season:"
+    },
+    {
+     "t": "b",
+     "text": "Its existing permanent roster carries over."
+    },
+    {
+     "t": "b",
+     "text": "All permanently registered players remain with that team."
+    },
+    {
+     "t": "b",
+     "text": "Players cannot independently leave their team."
+    },
+    {
+     "t": "b",
+     "text": "Players can only move through the official trade or release systems."
+    },
+    {
+     "t": "b",
+     "text": "Vacant permanent roster positions can be filled through the Entry Draft."
+    },
+    {
+     "t": "b",
+     "text": "Teams with fewer than seven permanent players may draft available eligible players."
+    },
+    {
+     "t": "b",
+     "text": "Walk-Ons do not automatically become permanent players."
+    },
+    {
+     "t": "p",
+     "text": "A returning team's permanent roster remains locked unless an authorised roster transaction takes place."
+    },
+    {
+     "t": "h2",
+     "text": "3.2  TEAMS THAT FOLD"
+    },
+    {
+     "t": "p",
+     "text": "If a team folds or withdraws from the league:"
+    },
+    {
+     "t": "b",
+     "text": "All permanently registered players become eligible for the next Entry Draft."
+    },
+    {
+     "t": "b",
+     "text": "Players lose their previous team registration."
+    },
+    {
+     "t": "b",
+     "text": "No player automatically transfers to another team."
+    },
+    {
+     "t": "b",
+     "text": "All eligible players enter the official draft pool."
+    },
+    {
+     "t": "h2",
+     "text": "3.3  ENTRY DRAFT"
+    },
+    {
+     "t": "p",
+     "text": "The Entry Draft consists of:"
+    },
+    {
+     "t": "p",
+     "text": "1. New players entering the league."
+    },
+    {
+     "t": "p",
+     "text": "2. Returning Walk-Ons."
+    },
+    {
+     "t": "p",
+     "text": "3. Players from folded teams."
+    },
+    {
+     "t": "p",
+     "text": "4. Players released during the previous season."
+    },
+    {
+     "t": "p",
+     "text": "Draft regulations:"
+    },
+    {
+     "t": "b",
+     "text": "Players can only join teams through the official Entry Draft process."
+    },
+    {
+     "t": "b",
+     "text": "Once drafted, a player becomes permanently registered to that team for the season."
+    },
+    {
+     "t": "b",
+     "text": "Drafted players cannot independently select another team."
+    },
+    {
+     "t": "b",
+     "text": "Drafted players are subject to the four-game roster lock."
+    },
+    {
+     "t": "b",
+     "text": "Drafted players cannot be transferred outside the official trade system."
+    },
+    {
+     "t": "b",
+     "text": "Teams with fewer than seven permanent players may draft available eligible players."
+    },
+    {
+     "t": "b",
+     "text": "All draft selections must be officially recorded by league administration."
+    },
+    {
+     "t": "h2",
+     "text": "3.4  NO MID-SEASON SIGNINGS"
+    },
+    {
+     "t": "p",
+     "text": "Players cannot independently sign for teams during an active season. The permitted methods of joining a team are:"
+    },
+    {
+     "t": "p",
+     "text": "1. Official player-for-player trade."
+    },
+    {
+     "t": "p",
+     "text": "2. Official Walk-On allocation."
+    },
+    {
+     "t": "p",
+     "text": "3. Official Entry Draft selection, where the league has made eligible players available."
+    },
+    {
+     "t": "p",
+     "text": "Direct signings, unofficial transfers, private recruitment agreements and attempts to bypass the roster system are prohibited."
+    }
+   ],
+   "label": "3"
+  },
+  {
+   "id": "4",
+   "title": "ROSTER MANAGEMENT & PLAYER ELIGIBILITY",
+   "blocks": [
+    {
+     "t": "h2",
+     "text": "4.1  GM RESPONSIBILITIES"
+    },
+    {
+     "t": "p",
+     "text": "Every GM is responsible for:"
+    },
+    {
+     "t": "b",
+     "text": "Maintaining an accurate team roster."
+    },
+    {
+     "t": "b",
+     "text": "Ensuring all players are eligible."
+    },
+    {
+     "t": "b",
+     "text": "Ensuring players follow the correct ability restrictions."
+    },
+    {
+     "t": "b",
+     "text": "Reporting trades and releases."
+    },
+    {
+     "t": "b",
+     "text": "Ensuring Walk-Ons are officially allocated."
+    },
+    {
+     "t": "b",
+     "text": "Reporting roster changes to league administration."
+    },
+    {
+     "t": "b",
+     "text": "Ensuring no ineligible player participates in competitive matches."
+    },
+    {
+     "t": "h2",
+     "text": "4.2  PLAYER ELIGIBILITY"
+    },
+    {
+     "t": "b",
+     "text": "A player cannot represent two teams during the same season."
+    },
+    {
+     "t": "b",
+     "text": "Players cannot use alternate accounts to bypass registration restrictions."
+    },
+    {
+     "t": "b",
+     "text": "Players cannot play under another player's registered identity."
+    },
+    {
+     "t": "b",
+     "text": "Players cannot arrange unofficial transfers between teams."
+    },
+    {
+     "t": "b",
+     "text": "Players must follow the ability restrictions of their currently registered team."
+    },
+    {
+     "t": "b",
+     "text": "League administration has final authority to determine player eligibility."
+    },
+    {
+     "t": "h2",
+     "text": "4.3  VACANT ROSTER POSITIONS"
+    },
+    {
+     "t": "b",
+     "text": "Teams with fewer than seven permanent players may draft available eligible players."
+    },
+    {
+     "t": "b",
+     "text": "Players must be selected through the official Entry Draft process."
+    },
+    {
+     "t": "b",
+     "text": "Teams cannot privately sign available players."
+    },
+    {
+     "t": "b",
+     "text": "All selections must be approved and recorded by league administration."
+    },
+    {
+     "t": "b",
+     "text": "Drafted players become permanently registered to their new team for that season."
+    }
+   ],
+   "label": "4"
+  },
+  {
+   "id": "5",
+   "title": "MATCH DAY REGULATIONS",
+   "blocks": [
+    {
+     "t": "h2",
+     "text": "5.1  OFFICIAL MATCH SCHEDULE"
+    },
+    {
+     "t": "kv",
+     "label": "MATCH DAYS",
+     "text": "Tuesday & Thursday"
+    },
+    {
+     "t": "kv",
+     "label": "START TIME",
+     "text": "21:30 CET"
+    },
+    {
+     "t": "kv",
+     "label": "PERIOD LENGTH",
+     "text": "5 minutes"
+    },
+    {
+     "t": "kv",
+     "label": "SERVER HOST",
+     "text": "Home team"
+    },
+    {
+     "t": "p",
+     "text": "All fixtures must be played at the official scheduled time unless both GMs agree to an alternative arrangement."
+    },
+    {
+     "t": "h2",
+     "text": "5.2  MATCH HOSTING"
+    },
+    {
+     "t": "b",
+     "text": "The home team is responsible for creating and hosting the match."
+    },
+    {
+     "t": "b",
+     "text": "The home team must select the correct match settings."
+    },
+    {
+     "t": "b",
+     "text": "Both teams are responsible for checking the settings before the match begins."
+    },
+    {
+     "t": "b",
+     "text": "Incorrect settings must be corrected before play starts."
+    },
+    {
+     "t": "b",
+     "text": "Any disputes regarding hosting or match settings must be reported to league administration."
+    },
+    {
+     "t": "h2",
+     "text": "5.3  REARRANGING FIXTURES"
+    },
+    {
+     "t": "b",
+     "text": "Fixtures may only be rearranged with agreement from both GMs."
+    },
+    {
+     "t": "b",
+     "text": "Both teams must agree on the replacement date and time."
+    },
+    {
+     "t": "b",
+     "text": "The agreed arrangement must be communicated to league administration."
+    },
+    {
+     "t": "b",
+     "text": "Once confirmed, the replacement date and time become the official fixture."
+    },
+    {
+     "t": "b",
+     "text": "Neither team may unilaterally change an agreed arrangement."
+    },
+    {
+     "t": "b",
+     "text": "A team cannot repeatedly delay a fixture without reasonable agreement from its opponent and league administration."
+    },
+    {
+     "t": "h2",
+     "text": "5.4  NO-SHOW POLICY: 10-MINUTE GRACE PERIOD"
+    },
+    {
+     "t": "b",
+     "text": "Teams must be ready to play at the scheduled start time."
+    },
+    {
+     "t": "b",
+     "text": "A team that fails to attend has a maximum of TEN MINUTES from the agreed start time to arrive and be ready."
+    },
+    {
+     "t": "b",
+     "text": "If a team has not arrived and is not ready to play after the ten-minute grace period, the opposing team may report a no-show."
+    },
+    {
+     "t": "b",
+     "text": "The absent team receives an automatic forfeit loss."
+    },
+    {
+     "t": "b",
+     "text": "The result is recorded as a loss unless league administration approves an exception."
+    },
+    {
+     "t": "b",
+     "text": "The same ten-minute waiting period applies to rearranged fixtures."
+    },
+    {
+     "t": "p",
+     "text": "Example: A fixture scheduled for 21:30 has a latest attendance deadline of 21:40."
+    },
+    {
+     "t": "h2",
+     "text": "5.5  REARRANGED FIXTURE NO-SHOWS"
+    },
+    {
+     "t": "b",
+     "text": "Agreeing to a rearranged fixture creates a commitment."
+    },
+    {
+     "t": "b",
+     "text": "A team cannot cancel without the opponent's agreement."
+    },
+    {
+     "t": "b",
+     "text": "Failure to attend within ten minutes of the agreed start time results in an automatic forfeit loss."
+    },
+    {
+     "t": "b",
+     "text": "The opposing team is not required to agree to another rearrangement."
+    },
+    {
+     "t": "b",
+     "text": "Repeated rearrangement abuse may result in additional disciplinary action."
+    }
+   ],
+   "label": "5"
+  },
+  {
+   "id": "6",
+   "title": "FAIR PLAY & LEAGUE INTEGRITY",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "The following conduct is prohibited:"
+    },
+    {
+     "t": "b",
+     "text": "Deliberately using an illegal player build."
+    },
+    {
+     "t": "b",
+     "text": "Fielding an ineligible or unregistered player."
+    },
+    {
+     "t": "b",
+     "text": "Circumventing roster limits."
+    },
+    {
+     "t": "b",
+     "text": "Arranging unofficial trades or transfers."
+    },
+    {
+     "t": "b",
+     "text": "Using Walk-Ons to bypass registration restrictions."
+    },
+    {
+     "t": "b",
+     "text": "Sharing accounts or playing under another player's registered identity."
+    },
+    {
+     "t": "b",
+     "text": "Deliberately manipulating fixtures or match results."
+    },
+    {
+     "t": "b",
+     "text": "Providing false information to league administration."
+    },
+    {
+     "t": "b",
+     "text": "Refusing to cooperate with legitimate league investigations."
+    },
+    {
+     "t": "b",
+     "text": "Exploiting loopholes to gain an unfair competitive advantage."
+    },
+    {
+     "t": "p",
+     "text": "All players and GMs are expected to compete fairly and respect the integrity of the competition."
+    }
+   ],
+   "label": "6"
+  },
+  {
+   "id": "7",
+   "title": "DISCIPLINARY PROCEDURES",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "League administration is responsible for investigating reported rule violations and determining appropriate sanctions."
+    },
+    {
+     "t": "h2",
+     "text": "7.1  OFFENCES AND POTENTIAL PUNISHMENTS"
+    },
+    {
+     "t": "kv",
+     "label": "ILLEGAL PLAYER BUILD",
+     "text": "Match forfeit"
+    },
+    {
+     "t": "kv",
+     "label": "UNREGISTERED PLAYER",
+     "text": "Match forfeit"
+    },
+    {
+     "t": "kv",
+     "label": "INELIGIBLE PLAYER",
+     "text": "Match forfeit"
+    },
+    {
+     "t": "kv",
+     "label": "ILLEGAL TRADE",
+     "text": "Trade reversal"
+    },
+    {
+     "t": "kv",
+     "label": "UNAUTHORISED SIGNING",
+     "text": "Player removal"
+    },
+    {
+     "t": "kv",
+     "label": "ROSTER MANIPULATION",
+     "text": "Forfeit / suspension"
+    },
+    {
+     "t": "kv",
+     "label": "NO-SHOW",
+     "text": "Automatic forfeit"
+    },
+    {
+     "t": "kv",
+     "label": "REPEATED RULE VIOLATIONS",
+     "text": "Suspension / removal"
+    },
+    {
+     "t": "kv",
+     "label": "REFUSAL TO COOPERATE",
+     "text": "Disciplinary action"
+    },
+    {
+     "t": "h2",
+     "text": "7.2  INVESTIGATIONS"
+    },
+    {
+     "t": "b",
+     "text": "League administration may request screenshots, match recordings, player builds or other evidence."
+    },
+    {
+     "t": "b",
+     "text": "Players and GMs must cooperate with investigations."
+    },
+    {
+     "t": "b",
+     "text": "League administration may review evidence before issuing a decision."
+    },
+    {
+     "t": "b",
+     "text": "Deliberate deception or withholding relevant evidence may be treated as an additional violation."
+    },
+    {
+     "t": "b",
+     "text": "All reported breaches will be assessed based on the available evidence."
+    },
+    {
+     "t": "h2",
+     "text": "7.3  FINAL AUTHORITY"
+    },
+    {
+     "t": "b",
+     "text": "League administration has final authority over rule interpretation."
+    },
+    {
+     "t": "b",
+     "text": "GMs cannot independently override league regulations."
+    },
+    {
+     "t": "b",
+     "text": "No team can approve an exception that affects another team's rights without league approval."
+    },
+    {
+     "t": "b",
+     "text": "Decisions and approved exceptions must be recorded."
+    },
+    {
+     "t": "b",
+     "text": "Any amendments to the rulebook must be communicated to all participating teams."
+    }
+   ],
+   "label": "7"
+  },
+  {
+   "id": "8",
+   "title": "GENERAL RULES & FINAL PROVISIONS",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "1. Every player and GM is responsible for understanding the CHL rulebook."
+    },
+    {
+     "t": "p",
+     "text": "2. Not knowing a rule is not an acceptable defence."
+    },
+    {
+     "t": "p",
+     "text": "3. No player, GM or team is above the rules."
+    },
+    {
+     "t": "p",
+     "text": "4. Rules apply equally to every participating team."
+    },
+    {
+     "t": "p",
+     "text": "5. Any action not explicitly permitted within the rulebook must receive league administration approval before being carried out."
+    },
+    {
+     "t": "p",
+     "text": "6. No team may exploit technicalities or loopholes to gain an unfair competitive advantage."
+    },
+    {
+     "t": "p",
+     "text": "7. League administration reserves the right to investigate suspected breaches."
+    },
+    {
+     "t": "p",
+     "text": "8. Any approved exception must be documented."
+    },
+    {
+     "t": "p",
+     "text": "9. League administration may amend regulations when necessary, with changes communicated to all teams."
+    },
+    {
+     "t": "p",
+     "text": "10. These regulations apply throughout the entire season."
+    },
+    {
+     "t": "p",
+     "text": "ONE LEAGUE. ONE STANDARD."
+    },
+    {
+     "t": "p",
+     "text": "This document is the governing rulebook for all CHL teams, GMs and registered players. Participation in the CHL constitutes acceptance of these regulations. League administration has final authority over all official league matters."
+    },
+    {
+     "t": "p",
+     "text": "COMPETITIVE INTEGRITY  •  FAIR PLAY  •  ACCOUNTABILITY"
+    }
+   ],
+   "label": "8"
+  }
+ ]
+}

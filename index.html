@@ -431,7 +431,34 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .dtb td small{display:block;font-size:11px;color:var(--mut);font-weight:500}
 .dtb td.trd{background:rgba(251,52,73,.12)}
 @media(max-width:600px){.dbd{padding:12px}.dclock{font-size:16px}}
+
+/* rules */
+.rules-bar{display:grid;gap:10px;margin-bottom:4px}
+.rseg{display:flex;gap:6px;flex-wrap:wrap}
+.rseg button{font:600 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:9px 12px;border-radius:6px;background:var(--plum2);color:var(--mut);border:1px solid rgba(255,255,255,.14);cursor:pointer;min-height:40px}
+.rseg button[aria-pressed="true"]{color:#fff;background:linear-gradient(100deg,var(--deep),var(--red));border-color:transparent}
+#rl-q{width:100%;min-height:44px;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(26,5,32,.86);color:#fff;font:500 16px "Barlow",sans-serif}
+.rules-body h3{font:700 22px/1.1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:0 0 10px;color:#fff}
+.rb{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);line-height:1.45}
+.rb.h0{font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffb3c1;margin-top:16px;border:0}
+.rb.h2{font:700 17px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff;margin-top:10px;border:0}
+.rb.b{padding-left:18px;position:relative}
+.rb.b::before{content:"";position:absolute;left:4px;top:16px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.rb.kv{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:12px}
+.rb.kv b{font:600 13px/1.3 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.rb mark{background:rgba(251,52,73,.35);color:#fff;border-radius:3px;padding:0 2px}
+@media(max-width:600px){.rb.kv{grid-template-columns:1fr;gap:2px}}
 </style>
+  <section class="view" id="v-rules" aria-label="Rules">
+    <h2 style="margin-bottom:6px">Rules</h2>
+    <p class="mut" style="margin-bottom:12px">Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.</p>
+    <div class="rules-bar">
+      <div class="rseg" id="rl-cats" role="group" aria-label="Rule categories"></div>
+      <input id="rl-q" type="search" placeholder="Search the rules" aria-label="Search the rules">
+    </div>
+    <p class="mut" id="rl-count" style="margin:8px 0 12px"></p>
+    <div class="card rules-body" id="rl-body"></div>
+  </section>
   <section class="view" id="v-draft" aria-label="Draft board and sign-up">
     <div class="dbd card">
       <h2>Draft board</h2>
@@ -525,7 +552,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VIEWS=[['home','Home'],['standings','Standings'],['fixtures','Results'],['leaders','Stats'],['players','Players'],['power','Power ranking'],['awards','Team of the Week'],['bracket','Bracket'],['moves','Trades'],['history','History'],['draft','Draft sign-up']];
+const VIEWS=[['home','Home'],['standings','Standings'],['fixtures','Results'],['leaders','Stats'],['players','Players'],['power','Power ranking'],['awards','Team of the Week'],['bracket','Bracket'],['moves','Trades'],['history','History'],['rules','Rules'],['draft','Draft sign-up']];
 const TCOL={'Good Vibes Hockey':'#e0a100','Baaah!':'#2c8f5a','LV Obliteration Unit':'#5a3fd1','Slovak Lions':'#1f6fd1','Red Reaper':'#c8102e','Nyyttikestit':'#0f8c9c','Cheshire Wildcats':'#d1567a','Slovenské Legendy':'#7a5230','Crawlers':'#58606b','Nyytitjakestit':'#444','Free Agent':'#4a3350'};
 const init=t=>{const w=String(t).replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
 const badge=t=>`<span class="badge" style="background:${TCOL[t]||'#6b2a5f'}" aria-hidden="true">${esc(init(t||'FA'))}</span>`;
@@ -679,6 +706,31 @@ function draftBoard(){
   $('#db-grid').innerHTML=h+'</tbody>';
 }
 
+let RULES=null,rlCat='overview';
+function rulesRender(){
+  const q=($('#rl-q').value||'').trim().toLowerCase();
+  $('#rl-cats').innerHTML=RULES.categories.map(c=>`<button type="button" data-c="${c.id}" aria-pressed="${c.id===rlCat}">${c.id==='overview'?'Overview':c.label+'. '+c.title.split(' ').slice(0,2).join(' ')}</button>`).join('');
+  const hl=t=>esc(t);
+  const cats=q?RULES.categories:RULES.categories.filter(c=>c.id===rlCat);
+  let n=0,h='';
+  cats.forEach(c=>{
+    const blocks=c.blocks.filter(b=>!q||(b.text+' '+(b.label||'')).toLowerCase().includes(q));
+    if(!blocks.length) return; n+=blocks.length;
+    h+=`<h3>${esc(c.title)}</h3>`;
+    blocks.forEach(b=>{
+      if(b.t==='kv') h+=`<div class="rb kv"><b>${hl(b.label)}</b><span>${hl(b.text)}</span></div>`;
+      else h+=`<div class="rb ${b.t}">${hl(b.text)}</div>`;
+    });
+  });
+  $('#rl-body').innerHTML=h||'<p class="mut">No rules match that search.</p>';
+  $('#rl-count').textContent=q?`${n} matching lines`:'';
+  document.querySelectorAll('#rl-cats button').forEach(b=>b.onclick=()=>{rlCat=b.dataset.c;$('#rl-q').value='';rulesRender()});
+}
+async function rules(){
+  try{const r=await fetch('rules.json');RULES=await r.json();$('#rl-q').addEventListener('input',rulesRender);rulesRender()}
+  catch(err){$('#rl-body').textContent='Could not load the rules. Refresh to try again.'}
+}
+
 function history(){
   const ss=Object.keys(D.standings).reverse();
   const go=s=>{const h=(D.history||{})[s]||{};const st=D.standings[s];const done=s!==D.current;
@@ -766,7 +818,7 @@ else{let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFra
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;d.players.forEach(p=>P[p.name]=p);$('#loading').remove();
   const ld=d.standings[d.current][0];const lw=liveWeek();const inprog=lw&&d.results.some(r=>r.s===d.current&&r.w==lw);$('#hsub').textContent=`${SN[d.current]} · ${inprog?`Week ${lw} in progress`:`Week ${d.week} complete`} · ${ld.team} lead on ${ld.pts} pts`;
   $('#upd').textContent='Updated '+new Date(d.updated+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-  [fixtureCards,ticker,nums,home,standings,fixtures,leaders,players,power,awards,bracket,moves,history,draftBoard].forEach(f=>{try{f()}catch(err){console.error(f.name,err)}});route();
+  [fixtureCards,ticker,nums,home,standings,fixtures,leaders,players,power,awards,bracket,moves,history,draftBoard,rules].forEach(f=>{try{f()}catch(err){console.error(f.name,err)}});route();
 anim($('.view.on'));
 }).catch(err=>{$('#loading').textContent='Could not load league data. Refresh to try again.';console.error(err)});
 }
