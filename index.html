@@ -38,6 +38,44 @@ button,select,input,textarea{font:inherit;color:inherit}
 .puck{width:44px;height:16px;border-radius:50%;background:#0b0b0e;box-shadow:inset 0 -4px 0 #26262c;margin:30px auto;animation:spin 1s linear infinite}
 @keyframes spin{50%{transform:scaleX(.35)}}
 </style>
+<style id="v4">
+.h4-hero{position:relative;overflow:hidden;padding:84px 0 76px;background:radial-gradient(800px 380px at 88% -10%,rgba(251,52,73,.38),transparent 62%),radial-gradient(600px 360px at -5% 110%,rgba(137,4,12,.5),transparent 60%),linear-gradient(180deg,#2c0934 0%,#1a0520 100%);border-bottom:1px solid rgba(255,255,255,.1)}
+.h4-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--deep),var(--red),var(--pink))}
+.h4-eyebrow{font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--pink);margin:0}
+.h4-hero h1{font:900 clamp(44px,7vw,84px)/.95 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:14px 0 18px;max-width:14ch}
+.h4-sub{font-size:19px;color:#e9d6ec;max-width:60ch;line-height:1.5;margin:0}
+.h4-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.h4-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:8px;font:800 18px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;color:#fff;transition:transform .2s,box-shadow .3s,background .3s}
+.h4-btn.main{background:linear-gradient(100deg,var(--deep),var(--red));box-shadow:0 10px 30px -12px rgba(251,52,73,.75)}
+.h4-btn.ghost{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.04)}
+.h4-btn.ghost:hover{background:rgba(255,255,255,.12)}
+.h4-btn:hover{transform:translateY(-2px)}
+.h4-btn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.h4-sec{padding:56px 0 8px}
+.h4-kicker{font:700 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--pink)}
+.h4-h{font:900 40px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:8px 0 24px}
+.h4-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.h4-step{position:relative;padding:22px 20px 24px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.12);transition:transform .25s,border-color .25s,box-shadow .3s;animation:h4in .6s both}
+.h4-step:nth-child(2){animation-delay:.08s}.h4-step:nth-child(3){animation-delay:.16s}.h4-step:nth-child(4){animation-delay:.24s}
+.h4-step:hover{transform:translateY(-4px);border-color:var(--red);box-shadow:0 14px 30px -18px rgba(251,52,73,.8)}
+.h4-step .n{font:900 44px/1 "Big Shoulders Display",sans-serif;color:var(--red)}
+.h4-step h3{font:800 24px/1.1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:10px 0 8px}
+.h4-step p{color:#d9c6dc;font-size:16px;line-height:1.5;margin:0}
+.h4-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.h4-grid .panel{margin:0;animation:h4in .6s both}
+.h4-grid .panel:nth-child(n+4){animation-delay:.12s}
+.mv{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px;line-height:1.3}
+.mt{flex:none;font:700 12px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:5px 8px;border-radius:4px;background:var(--plum2)}
+.mt.Trade{background:var(--red)}
+.mt.Release{background:#5a0a14}
+.h4-cta-band{margin-top:56px;padding:48px 0;background:linear-gradient(100deg,rgba(137,4,12,.85),rgba(251,52,73,.55));border-top:1px solid rgba(255,255,255,.15)}
+.h4-cta-band h2{font:900 44px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:0 0 10px}
+.h4-cta-band p{margin:0 0 22px;font-size:18px;max-width:60ch}
+@keyframes h4in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.h4-steps{grid-template-columns:1fr 1fr}.h4-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.h4-steps,.h4-grid{grid-template-columns:1fr}.h4-hero{padding:56px 0}.h4-h{font-size:32px}.h4-btn{width:100%}.h4-cta-band h2{font-size:36px}}
+@media(prefers-reduced-motion:reduce){.h4-step,.h4-grid .panel{animation:none}.h4-step:hover,.h4-btn:hover{transform:none}}
+</style>
 </head>
 <body>
 <div class="icebg" id="icebg" aria-hidden="true"><svg viewBox="0 0 2000 850" aria-hidden="true"><g fill="none" stroke-width="6">
@@ -127,35 +165,16 @@ button,select,input,textarea{font:inherit;color:inherit}
 .rink line[stroke="#FB3449"]{animation:glow 3s ease-in-out infinite}
 @keyframes glow{50%{opacity:.25}}
 </style>
-<section class="hero" id="hero">
-  <svg class="rink" id="hrink" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><linearGradient id="sheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <radialGradient id="pk" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#3a3a42"/><stop offset="1" stop-color="#050507"/></radialGradient></defs>
-    <g class="sk" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"><path d="M-20 260C200 200 330 300 520 230"/><path d="M640 40C760 120 900 30 1080 90"/><path d="M90 60C250 120 280 40 420 90"/><path d="M820 280C930 210 1060 300 1230 230"/><path d="M300 300C420 250 520 320 640 270"/></g>
-    <g fill="none" stroke-width="4" class="dr">
-      <rect x="-60" y="12" width="1320" height="296" rx="140" stroke="#fff" stroke-opacity=".35" pathLength="1"/>
-      <line x1="600" y1="12" x2="600" y2="308" stroke="#FB3449" stroke-width="10" pathLength="1"/>
-      <line x1="380" y1="12" x2="380" y2="308" stroke="#bfe6ff" stroke-width="10" stroke-opacity=".7" pathLength="1"/>
-      <line x1="820" y1="12" x2="820" y2="308" stroke="#bfe6ff" stroke-width="10" stroke-opacity=".7" pathLength="1"/>
-      <circle cx="600" cy="160" r="78" stroke="#bfe6ff" stroke-opacity=".6" pathLength="1"/>
-      <circle cx="140" cy="90" r="62" stroke="#FB3449" stroke-opacity=".6" pathLength="1"/><circle cx="140" cy="230" r="62" stroke="#FB3449" stroke-opacity=".6" pathLength="1"/>
-      <circle cx="1060" cy="90" r="62" stroke="#FB3449" stroke-opacity=".6" pathLength="1"/><circle cx="1060" cy="230" r="62" stroke="#FB3449" stroke-opacity=".6" pathLength="1"/>
-    </g>
-    <g fill="#FB3449" class="dots"><circle cx="600" cy="160" r="6"/><circle cx="470" cy="90" r="7"/><circle cx="470" cy="230" r="7"/><circle cx="730" cy="90" r="7"/><circle cx="730" cy="230" r="7"/><circle cx="140" cy="90" r="8"/><circle cx="140" cy="230" r="8"/><circle cx="1060" cy="90" r="8"/><circle cx="1060" cy="230" r="8"/></g>
-    <path id="pp" d="M140 230C300 300 420 60 600 160S900 40 1060 90S1180 260 980 250S640 300 470 230S180 120 140 230" fill="none"/>
-    <g class="trail">
-      <ellipse rx="11" ry="5" fill="#FF2D6F" opacity=".18"><animateMotion dur="9s" repeatCount="indefinite" begin="-.24s"><mpath href="#pp"/></animateMotion></ellipse>
-      <ellipse rx="11" ry="5" fill="#FF2D6F" opacity=".32"><animateMotion dur="9s" repeatCount="indefinite" begin="-.16s"><mpath href="#pp"/></animateMotion></ellipse>
-      <ellipse rx="11" ry="5" fill="#fff" opacity=".45"><animateMotion dur="9s" repeatCount="indefinite" begin="-.08s"><mpath href="#pp"/></animateMotion></ellipse>
-      <g><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#pp"/></animateMotion><ellipse rx="12" ry="6" fill="url(#pk)"/><ellipse rx="12" ry="2" cy="-2.5" fill="#fff" opacity=".2"/></g>
-    </g>
-    <rect class="sheen" x="-400" y="0" width="300" height="320" fill="url(#sheen)" transform="skewX(-20)"/>
-  </svg>
+<section class="h4-hero" id="hero">
   <div class="wrap">
-    <div class="hrow"><h1 id="htitle">Chel Hockey League</h1><div class="tag" id="hsub">EASHL 4v4</div></div>
-    <div class="fx" id="fixtures" aria-label="Upcoming fixtures"></div>
+    <p class="h4-eyebrow">Chel Hockey League · EASHL 4v4 · Free to join</p>
+    <h1 id="htitle">Get drafted. Take the ice. Win the title.</h1>
+    <p class="h4-sub" id="hsub">Welcome to the league. The CHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.</p>
+    <div class="h4-cta">
+      <a class="h4-btn main" data-discord href="https://discord.gg/Ta8H2gxk9n">Join the Discord</a>
+      <a class="h4-btn ghost" href="#draft">Enter the draft</a>
+    </div>
   </div>
-  <div class="tick" aria-label="Recent scores"><div class="tk" id="ticker"></div></div>
 </section>
 
 <style>
@@ -199,17 +218,35 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
   <div id="loading" role="status"><div class="puck"></div><p class="mut" style="text-align:center">Dropping the puck…</p></div>
 
   <section class="view" id="v-home" aria-label="Home">
-    <div class="nums" id="h-nums"></div>
-    <div class="grid2">
-      <div class="panel"><div class="ptitle"><h3>League standings</h3><a href="#standings" class="cond mut">Full table</a></div><div class="pbody scroll" id="h-stand"></div></div>
-      <div class="panel"><div class="ptitle"><h3>Team of the Week</h3><span class="cond mut" id="h-totw-wk"></span></div><div class="pbody" id="h-totw"></div></div>
+    <div class="h4-sec">
+      <div class="h4-kicker">New to the CHL?</div>
+      <h2 class="h4-h">How the league works</h2>
+      <div class="h4-steps">
+        <article class="h4-step"><span class="n">01</span><h3>Get drafted</h3><p>Join as an individual player or as a team. GMs draft players into the league. Walk-ons and free agents can join during a season.</p></article>
+        <article class="h4-step"><span class="n">02</span><h3>Regular season</h3><p>Each team plays six opponents, each one home and away. That is 12 regular-season games, with no need to play the whole league.</p></article>
+        <article class="h4-step"><span class="n">03</span><h3>Playoffs</h3><p>The top half of the table play the Winners bracket and the bottom half the Losers bracket. Every series is best of three.</p></article>
+        <article class="h4-step"><span class="n">04</span><h3>Points that count</h3><p>Win two points, overtime or shootout loss one, regulation loss none. Ranked on points, then wins, then goal difference.</p></article>
+      </div>
     </div>
-    <div class="grid3" style="margin-top:20px">
-      <div class="panel"><div class="ptitle"><h3>Risers</h3><a href="#power" class="cond mut">Power ranking</a></div><div class="pbody" id="h-rise"></div></div>
-      <div class="panel"><div class="ptitle"><h3>Fallers</h3></div><div class="pbody" id="h-fall"></div></div>
-      <div class="panel"><div class="ptitle"><h3>Latest results</h3><a href="#fixtures" class="cond mut">All results</a></div><div class="pbody" id="h-res"></div></div>
+    <div class="h4-sec">
+      <div class="h4-kicker">Right now</div>
+      <h2 class="h4-h">This week in the league</h2>
+      <div class="h4-grid">
+        <div class="panel"><div class="ptitle"><h3>Standings</h3><a href="#standings" class="cond mut">Full table</a></div><div class="pbody scroll" id="h-table"></div></div>
+        <div class="panel"><div class="ptitle"><h3>Trades &amp; releases</h3><a href="#moves" class="cond mut">All moves</a></div><div class="pbody" id="h-moves"></div></div>
+        <div class="panel"><div class="ptitle"><h3>Upcoming fixtures</h3><a href="#fixtures" class="cond mut">All fixtures</a></div><div class="pbody" id="h-fx"></div></div>
+        <div class="panel"><div class="ptitle"><h3>Latest results</h3><a href="#fixtures" class="cond mut">All results</a></div><div class="pbody" id="h-res"></div></div>
+        <div class="panel"><div class="ptitle"><h3>Points leaders</h3><a href="#leaders" class="cond mut">All stats</a></div><div class="pbody" id="h-pts"></div></div>
+        <div class="panel"><div class="ptitle"><h3>Save % leaders</h3><a href="#leaders" class="cond mut">All goalies</a></div><div class="pbody" id="h-sv"></div></div>
+      </div>
     </div>
-    <div class="panel" style="margin-top:20px"><div class="ptitle"><h3>Leaders</h3><a href="#leaders" class="cond mut">All stats</a></div><div class="pbody" id="h-lead"></div></div>
+    <div class="h4-cta-band">
+      <div class="wrap">
+        <h2>Ready to lace up?</h2>
+        <p>Join the Discord to enter the draft, find a team, and get on the ice.</p>
+        <a class="h4-btn main" data-discord href="https://discord.gg/Ta8H2gxk9n">Join the Discord</a>
+      </div>
+    </div>
   </section>
 
   <section class="view" id="v-standings" aria-label="Standings">
@@ -548,6 +585,72 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
   </div>
 </div>
 
+<style id="v2">
+/* v2 home + navigation: broadcast-style bars, scorebug, crests (monogram fallback, logo file optional) */
+.top{box-shadow:0 3px 0 var(--red);background:linear-gradient(180deg,rgba(36,7,42,.97),rgba(26,5,32,.94))}
+.nav a{font-size:15px;letter-spacing:.07em;text-transform:uppercase;padding:12px 14px;position:relative}
+.nav a[aria-current]{background:none;color:#fff}
+.nav a[aria-current]::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:3px;background:var(--red);box-shadow:0 0 12px var(--red);border-radius:2px}
+.disc{border-radius:999px;background:linear-gradient(100deg,var(--deep),var(--red));box-shadow:0 0 0 1px rgba(255,255,255,.2) inset;text-transform:uppercase;letter-spacing:.06em}
+.sbug{display:flex;flex-wrap:wrap;gap:0;margin-top:14px;width:max-content;max-width:100%;background:#0b0206;border:1px solid rgba(255,255,255,.14);border-radius:8px;overflow:hidden;box-shadow:inset 0 -3px 0 var(--red)}
+.sbug>div{display:flex;align-items:baseline;gap:8px;padding:9px 16px;border-right:1px solid rgba(255,255,255,.1)}
+.sbug>div:last-child{border-right:0}
+.sbug small{font:600 13px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#ffb3c6}
+.sbug b{font:900 26px/1 "Big Shoulders Display",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.sbug b.live{color:var(--pink);text-shadow:0 0 14px rgba(255,45,111,.6)}
+.crest{position:relative;flex:none;width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;background:radial-gradient(circle at 30% 25%,hsl(var(--h,340) 80% 62%),hsl(var(--h,340) 60% 20%));box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.45)}
+.crest b{font:900 13px/1 "Big Shoulders Display",sans-serif;color:#fff;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.crest img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;border-radius:50%;background:#fff}
+.crest:hover{animation:crestSpin .7s ease}
+@keyframes crestSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.crest.lg{width:52px;height:52px}.crest.lg b{font-size:18px}
+#v-home .ptitle{background:linear-gradient(90deg,rgba(137,4,12,.55),rgba(137,4,12,0) 70%);border-bottom:0}
+#v-home .ptitle h3{text-transform:uppercase;letter-spacing:.05em;font-size:22px}
+#v-home .panel{border-radius:12px;overflow:hidden;border-color:rgba(255,255,255,.14)}
+#h-nums{counter-reset:star}
+#h-nums .spot{counter-increment:star;padding-left:64px;min-height:96px}
+#h-nums .spot::before{content:counter(star);position:absolute;left:0;top:0;bottom:0;width:48px;display:grid;place-items:center;border-radius:0;background:var(--red);opacity:1;font:900 30px/1 "Big Shoulders Display",sans-serif;color:#fff;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}
+#h-nums .spot::after{display:none}
+#h-nums .spot b{font-size:40px}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rrow:last-child{border-bottom:0}
+.rteam{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0;line-height:1.2;overflow-wrap:anywhere}
+.rteam.r{flex-direction:row-reverse;text-align:right}
+.rscore{font:900 26px/1 "Big Shoulders Display",sans-serif;background:#0b0206;border-radius:6px;padding:6px 10px;box-shadow:inset 0 -3px 0 var(--red);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rscore small{font:600 12px/1 "Barlow Condensed",sans-serif;color:var(--mut);margin-left:4px;letter-spacing:.05em}
+.lrow .rk{border-radius:4px}
+@media(max-width:600px){.sbug{width:100%}.sbug>div{flex:1 1 46%;border-bottom:1px solid rgba(255,255,255,.1)}.rteam{font-size:14px}.rscore{font-size:22px}}
+</style>
+<style id="v3">
+.top .bar{height:80px;gap:28px}
+.top .nav{gap:6px;justify-content:flex-end}
+.top .nav a{font-size:17px;letter-spacing:.06em;padding:12px 18px;min-height:48px}
+.top .disc{padding:12px 20px;font-size:16px}
+@media(max-width:700px){.top .bar{height:auto}.top .nav{justify-content:flex-start;gap:4px}.top .nav a{padding:10px 14px;font-size:16px}}
+
+/* v3 home: league dashboard (table, fixtures, player and goalie stats, results) */
+#fixtures{display:none}
+.hm-date{font:600 14px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#ffb3c6;margin:4px 0 14px}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media(max-width:900px){.dash{grid-template-columns:minmax(0,1fr)}}
+.ht{font-size:15px}.ht th{text-align:left}.ht td{text-align:left}.ht td.num{text-align:right}.ht th:nth-child(n+3){text-align:right}
+.ht tbody tr:nth-child(-n+4) td:first-child{color:var(--pink)}
+.hfx{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hfx:last-child{border-bottom:0}
+.hfx .wk{font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;color:#ffb3c6;min-width:44px}
+.hfx .vs{font:800 16px/1 "Big Shoulders Display",sans-serif;color:var(--mut)}
+.hfx .rteam.r{flex-direction:row-reverse;text-align:right}
+.hl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.hl:last-child{border-bottom:0}
+.hl .rk{font:800 16px/1 "Big Shoulders Display",sans-serif;color:var(--pink)}
+.hl .who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.hl .who small{display:block;font:500 12px/1.2 "Barlow Condensed",sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl .v{font:800 20px/1 "Big Shoulders Display",sans-serif}
+.pl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pl3 .lsub,.pl2 .lsub{font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#ffb3c6;padding-bottom:6px;border-bottom:2px solid var(--red);margin-bottom:4px}
+@media(max-width:600px){.pl3{grid-template-columns:minmax(0,1fr)}.pl2{grid-template-columns:minmax(0,1fr)}.hfx{grid-template-columns:auto minmax(0,1fr);}.hfx .vs{display:none}.hfx .rteam.r{grid-column:1/-1}}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -586,7 +689,7 @@ function fixtureCards(){
 }
 
 function ticker(){const rs=D.results.filter(r=>r.s===D.current).slice().reverse();const h=rs.map(r=>`<span>${esc(r.home)}<b class="num">${r.hs}–${r.as_}</b>${esc(r.away)}${r.dec!=='REG'?' · '+esc(r.dec):''}</span>`).join('');$('#ticker').innerHTML=h+h}
-function nums(){const L=D.leaders[D.current],top=D.power[0],hot=D.risers[0];
+function nums(){return;const L=D.leaders[D.current],top=D.power[0],hot=D.risers[0];
   const tm=n=>(P[n]||{}).team||'';
   const box=(lab,v,n,cu,sub)=>n?`<button class="spot" data-p="${esc(n)}"><span class="sl">${esc(lab)}</span><b class="num" ${cu?`data-cu="${esc(v)}"`:''}>${esc(v)}</b><span class="sn">${badge(tm(n))}<span class="tn">${esc(n)}</span></span><span class="ss">${esc(sub||tm(n))}</span></button>`:'';
   const f=k=>LCATS.find(x=>x[0]===k)[2];const g=(k)=>L[k]&&L[k][0];
@@ -600,18 +703,20 @@ function nums(){const L=D.leaders[D.current],top=D.power[0],hot=D.risers[0];
     g('HIT')&&box('Big hitter',g('HIT').v,g('HIT').name,1),
     (g('SVP')||g('SV'))&&(g('SVP')?box('Top goalie · save %',f('SVP')(g('SVP').v),g('SVP').name,0):box('Most saves',g('SV').v,g('SV').name,1))];
   $('#h-nums').innerHTML=items.filter(Boolean).join('')}
+const crest=(t,cls='')=>{const n=String(t||'');const h=[...n].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%360;const ini=n.split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase()||'?';const slug=n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `<span class="crest ${cls}" style="--h:${h}" aria-hidden="true"><b>${esc(ini)}</b><img src="logos/${esc(slug)}.png" alt="" loading="lazy" onerror="this.remove()"></span>`};
 function home(){
-  $('#h-stand').innerHTML=standTable(D.standings[D.current],true);
-  const t=D.totw[D.totw.length-1];$('#h-totw-wk').textContent=t?`${SN[t.s]} · Week ${t.w}`:'';
-  const tl=l=>(l||[]).map(x=>`<div class="lrow"><span class="rk cond" style="font-size:14px">${esc(x.pos[0])}</span><span class="who">${pbtn(x.name)}<small>${esc(x.team)} · ${esc(x.line)}</small></span><span class="v num">${x.score.toFixed(0)}</span></div>`).join('');
-  $('#h-totw').innerHTML=t?`<div class="lsub">Team 1</div>${tl(t.team)}${t.team2&&t.team2.length?`<div class="lsub">Team 2</div>${tl(t.team2)}`:''}`:'';
-  const rf=(l)=>l.length?l.map(r=>`<div class="lrow"><span class="rk num">${r.rating}</span><span class="who">${pbtn(r.name)}</span>${dl(r.d)}</div>`).join(''):'<p class="mut">No rating moves this week.</p>';
-  $('#h-rise').innerHTML=rf(D.risers);$('#h-fall').innerHTML=rf(D.fallers);
-  const rs=D.results.filter(r=>r.s===D.current).slice(-6).reverse();
-  $('#h-res').innerHTML=rs.map(r=>`<div class="lrow" style="grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)"><span>${esc(r.home)}</span><b class="num">${r.hs}–${r.as_}${r.dec!=='REG'?` <small class="mut">${esc(r.dec)}</small>`:''}</b><span style="text-align:right">${esc(r.away)}</span></div>`).join('');
-  const L=D.leaders[D.current];
-  const blk=cats=>`<div class="grid3">${cats.map(([k,l])=>`<div><div class="cond mut">${l}</div>${lrows(L[k]||[],LCATS.find(x=>x[0]===k)[2],5)}</div>`).join('')}</div>`;
-  $('#h-lead').innerHTML=`<div class="lsub">Skaters</div>${blk([['P','Points'],['G','Goals'],['A','Assists']])}<div class="lsub">Goalies</div>${blk([['SVP','Save % (3+ GP)'],['SV','Saves'],['GSAX','Goals saved above expected']])}`;
+  const cur=D.current, sr=D.results.filter(r=>r.s===cur), L=D.leaders[cur]||{};
+  document.querySelectorAll('[data-discord]').forEach(x=>x.href=D.discord);
+  const st=(D.standings[cur]||[]).slice(0,6);
+  $('#h-table').innerHTML=st.length?`<table class="ht"><thead><tr><th>#</th><th>Team</th><th>GP</th><th>W</th><th>L</th><th>PTS</th></tr></thead><tbody>${st.map(r=>`<tr><td class="num">${r.rank}</td><td><span class="rteam">${crest(r.team)}<span>${esc(r.team)}</span></span></td><td class="num">${r.gp}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table>`:'<p class="mut">No standings yet.</p>';
+  const mv=(D.moves||[]).filter(m=>m.s===cur).slice(-5).reverse();
+  $('#h-moves').innerHTML=mv.length?mv.map(m=>`<div class="mv"><span class="mt ${esc(m.type)}">${esc(m.type)}</span><span>${esc(m.text)}</span></div>`).join(''):'<p class="mut">No trades or releases logged yet.</p>';
+  const up=(D.fixtures||[]).filter(x=>x.s===cur&&!fxDone(x)).slice(0,4);
+  $('#h-fx').innerHTML=up.length?up.map(x=>`<div class="hfx"><span class="wk">WK ${x.w}</span><span class="rteam">${crest(x.home)}<span>${esc(x.home)}</span></span><b class="vs">vs</b><span class="rteam r">${crest(x.away)}<span>${esc(x.away)}</span></span></div>`).join(''):'<p class="mut">No fixtures posted yet.</p>';
+  $('#h-res').innerHTML=sr.slice(-4).reverse().map(r=>`<div class="rrow"><span class="rteam">${crest(r.home)}<span>${esc(r.home)}</span></span><span class="rscore">${r.hs}–${r.as_}${r.dec!=='REG'?`<small>${esc(r.dec)}</small>`:''}</span><span class="rteam r">${crest(r.away)}<span>${esc(r.away)}</span></span></div>`).join('')||'<p class="mut">No results yet.</p>';
+  const pl=(list,fmt)=>(list||[]).slice(0,5).map((r,i)=>`<div class="hl"><span class="rk">${i+1}</span><span class="who">${pbtn(r.name)}<small>${esc(r.team)}</small></span><span class="v num">${fmt(r.v)}</span></div>`).join('')||'<p class="mut">No data yet.</p>';
+  $('#h-pts').innerHTML=pl(L.P,v=>v);
+  $('#h-sv').innerHTML=pl(L.SVP,v=>v.toFixed(3).replace(/^0/,''));
 }
 
 function standings(){const ss=Object.keys(D.standings).reverse();const go=s=>$('#st-table').innerHTML=standTable(D.standings[s]);seg($('#st-seg'),ss.map(s=>[s,SN[s]]),ss[0],go);go(ss[0])}
@@ -818,7 +923,7 @@ else{let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFra
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;d.players.forEach(p=>P[p.name]=p);$('#loading').remove();
   const ld=d.standings[d.current][0];const lw=liveWeek();const inprog=lw&&d.results.some(r=>r.s===d.current&&r.w==lw);$('#hsub').textContent=`${SN[d.current]} · ${inprog?`Week ${lw} in progress`:`Week ${d.week} complete`} · ${ld.team} lead on ${ld.pts} pts`;
   $('#upd').textContent='Updated '+new Date(d.updated+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-  [fixtureCards,ticker,nums,home,standings,fixtures,leaders,players,power,awards,bracket,moves,history,draftBoard,rules].forEach(f=>{try{f()}catch(err){console.error(f.name,err)}});route();
+  [home,standings,fixtures,leaders,players,power,awards,bracket,moves,history,draftBoard,rules].forEach(f=>{try{f()}catch(err){console.error(f.name,err)}});route();
 anim($('.view.on'));
 }).catch(err=>{$('#loading').textContent='Could not load league data. Refresh to try again.';console.error(err)});
 }
