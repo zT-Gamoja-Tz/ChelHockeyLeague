@@ -416,8 +416,29 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
  .mu .vs:not(.num){width:40px;height:20px}
  .fxc{padding:14px}
 }
+
+/* draft board */
+.dbd{margin-bottom:18px}
+.dbd h2{margin-bottom:6px}
+.dclock{margin:10px 0 12px;padding:10px 12px;border-radius:8px;background:linear-gradient(100deg,var(--deep),var(--red));font:700 18px/1.2 "Big Shoulders Display",sans-serif;color:#fff;letter-spacing:.02em}
+.dtw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dtb{width:100%;min-width:720px;border-collapse:separate;border-spacing:4px;font-size:13px}
+.dtb th{font:600 12px/1.15 "Barlow Condensed",sans-serif;color:var(--mut);text-align:center;padding:4px 2px;vertical-align:bottom}
+.dtb th.rd{text-align:left;width:52px;color:#fff}
+.dtb td{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:6px 6px;text-align:center;min-width:86px;font-weight:600;line-height:1.15;vertical-align:middle}
+.dtb td.open{color:var(--mut);font-weight:500;font-style:italic}
+.dtb td.clock{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.dtb td small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.dtb td.trd{background:rgba(251,52,73,.12)}
+@media(max-width:600px){.dbd{padding:12px}.dclock{font-size:16px}}
 </style>
-  <section class="view" id="v-draft" aria-label="Draft sign-up">
+  <section class="view" id="v-draft" aria-label="Draft board and sign-up">
+    <div class="dbd card">
+      <h2>Draft board</h2>
+      <p class="mut" id="db-sum"></p>
+      <div class="dclock" id="db-clock"></div>
+      <div class="dtw"><table class="dtb" id="db-grid"></table></div>
+    </div>
     <div class="grid2">
       <div>
         <h2 style="margin-bottom:10px">Season 3 draft sign-up</h2>
@@ -640,6 +661,24 @@ function moves(){
   $('#mv-picks').innerHTML=`<table><thead><tr><th>Team</th><th></th><th>Picks</th></tr></thead><tbody>${Object.entries(D.picks).map(([t,n])=>`<tr><td colspan="2">${team(t)}</td><td class="num">${n}</td></tr>`).join('')}</tbody></table>`;
 }
 
+function draftBoard(){
+  const dr=D.draft; if(!dr) return;
+  const teams=dr.teams, rounds=[...new Set(dr.picks.map(p=>p.rd))].sort((a,b)=>a-b);
+  const at=(rd,t)=>dr.picks.find(p=>p.rd===rd&&p.orig===t);
+  const pickNo=(rd,t)=>(rd-1)*teams.length+teams.indexOf(t)+1;
+  const next=dr.picks.find(p=>!p.player&&p.status!=='Used');
+  $('#db-sum').textContent=`${dr.made} of ${dr.total} picks made · ${dr.free_agents} free agents available · draft order follows the league Draft Picks list`;
+  $('#db-clock').innerHTML=next?`On the clock: Round ${next.rd} · Pick ${pickNo(next.rd,next.orig)} · ${esc(next.held)}`:'Draft complete';
+  let h='<thead><tr><th class="rd">Rd</th>'+teams.map(t=>`<th>${esc(t)}</th>`).join('')+'</tr></thead><tbody>';
+  rounds.forEach(rd=>{h+=`<tr><th class="rd">${rd}</th>`;teams.forEach(t=>{
+    const p=at(rd,t); if(!p){h+='<td class="open">—</td>';return}
+    const cls=[!p.player?'open':'', next&&next.rd===rd&&next.orig===t?'clock':'', p.held!==p.orig?'trd':''].join(' ');
+    const body=p.player?esc(p.player):'OPEN';
+    const note=p.held!==p.orig?`<small>via ${esc(p.held)}</small>`:'';
+    h+=`<td class="${cls.trim()}">${body}${note}</td>`});h+='</tr>'});
+  $('#db-grid').innerHTML=h+'</tbody>';
+}
+
 function history(){
   const ss=Object.keys(D.standings).reverse();
   const go=s=>{const h=(D.history||{})[s]||{};const st=D.standings[s];const done=s!==D.current;
@@ -727,7 +766,7 @@ else{let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFra
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;d.players.forEach(p=>P[p.name]=p);$('#loading').remove();
   const ld=d.standings[d.current][0];const lw=liveWeek();const inprog=lw&&d.results.some(r=>r.s===d.current&&r.w==lw);$('#hsub').textContent=`${SN[d.current]} · ${inprog?`Week ${lw} in progress`:`Week ${d.week} complete`} · ${ld.team} lead on ${ld.pts} pts`;
   $('#upd').textContent='Updated '+new Date(d.updated+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-  [fixtureCards,ticker,nums,home,standings,fixtures,leaders,players,power,awards,bracket,moves,history].forEach(f=>{try{f()}catch(err){console.error(f.name,err)}});route();
+  [fixtureCards,ticker,nums,home,standings,fixtures,leaders,players,power,awards,bracket,moves,history,draftBoard].forEach(f=>{try{f()}catch(err){console.error(f.name,err)}});route();
 anim($('.view.on'));
 }).catch(err=>{$('#loading').textContent='Could not load league data. Refresh to try again.';console.error(err)});
 }
