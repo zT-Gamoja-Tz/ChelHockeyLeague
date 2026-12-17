@@ -76,6 +76,23 @@ button,select,input,textarea{font:inherit;color:inherit}
 @media(max-width:600px){.h4-steps,.h4-grid{grid-template-columns:1fr}.h4-hero{padding:56px 0}.h4-h{font-size:32px}.h4-btn{width:100%}.h4-cta-band h2{font-size:36px}}
 @media(prefers-reduced-motion:reduce){.h4-step,.h4-grid .panel{animation:none}.h4-step:hover,.h4-btn:hover{transform:none}}
 </style>
+<style id="v5">
+.subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 24px;border-bottom:1px solid var(--line)}
+.subnav::-webkit-scrollbar{display:none}
+.subnav[hidden]{display:none}
+.subnav a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 16px;text-decoration:none;font:700 16px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s}
+.subnav a:hover{color:#fff}
+.subnav a[aria-current]{color:#fff;border-bottom-color:var(--red)}
+.wk-h{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 12px;flex-wrap:wrap}
+.wk-h h3{font:800 26px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:0}
+.tlink{color:inherit;text-decoration:none}
+.tlink:hover .tn,.tlink:hover span:last-child{color:var(--pink)}
+.tm-hero{display:flex;gap:18px;align-items:center;padding:20px;border-radius:14px;background:linear-gradient(120deg,var(--deep),var(--plum2) 70%);border:1px solid var(--line)}
+.tm-hero h2{font:900 clamp(34px,6vw,52px)/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:6px 0}
+.chip{font:700 13px/1 "Barlow Condensed",sans-serif;padding:6px 8px;border-radius:5px;background:var(--plum2);border:1px solid var(--line);white-space:nowrap}
+.chip.Trade{background:var(--red);border-color:var(--red)}.chip.Signing{background:#1e6b46}.chip.Release{background:#5b2a62}
+@media(max-width:600px){.tm-hero{flex-direction:column;text-align:center}}
+</style>
 </head>
 <body>
 <div class="icebg" id="icebg" aria-hidden="true"><svg viewBox="0 0 2000 850" aria-hidden="true"><g fill="none" stroke-width="6">
@@ -217,7 +234,43 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 <main class="wrap band" id="main">
   <div id="loading" role="status"><div class="puck"></div><p class="mut" style="text-align:center">Dropping the puck…</p></div>
 
-  <section class="view" id="v-home" aria-label="Home">
+  <nav class="subnav" id="subnav" aria-label="Sections within this page" hidden></nav>
+  <section class="view" id="v-schedule" data-g="schedule" data-sub="schedule" aria-label="Schedule">
+    <div class="vh"><h2>Schedule</h2><span class="mut cond">Six opponents, each home and away · 12 regular-season games</span></div>
+    <div id="sc-list"></div>
+  </section>
+  <section class="view" id="v-skaters" data-g="stats" data-sub="skaters" aria-label="Skater ratings">
+    <div class="vh"><h2>Skater ratings</h2><span class="mut cond">Ranked against skaters only</span></div>
+    <div class="ctl">
+      <input type="search" id="sk-q" placeholder="Search gamertag" aria-label="Search skaters">
+      <select id="sk-pos" aria-label="Position"><option value="">All positions</option><option>Centre</option><option>Wing</option><option>Defence</option></select>
+      <select id="sk-team" aria-label="Team"><option value="">All teams</option></select>
+    </div>
+    <div class="tw"><table class="st" id="sk-table"></table></div>
+    <p class="mut cond" style="margin-top:10px">Players appear once they have 6 games. Ratings are built from career totals, with recent form giving a small nudge.</p>
+  </section>
+  <section class="view" id="v-goalies" data-g="stats" data-sub="goalies" aria-label="Goalie ratings">
+    <div class="vh"><h2>Goalie ratings</h2><span class="mut cond">Ranked against goalies only</span></div>
+    <div class="ctl">
+      <input type="search" id="gk-q" placeholder="Search gamertag" aria-label="Search goalies">
+      <select id="gk-team" aria-label="Team"><option value="">All teams</option></select>
+    </div>
+    <div class="tw"><table class="st" id="gk-table"></table></div>
+    <p class="mut cond" style="margin-top:10px">Goalies are rated only on goalie games. GSAx = goals saved above expected, with 1 in 8 shots expected to go in.</p>
+  </section>
+  <section class="view" id="v-team" data-g="team" aria-label="Team page">
+    <a href="#standings/table" class="cond mut">← Back to standings</a>
+    <div id="tm-head" style="margin:14px 0 22px"></div>
+    <div class="grid2">
+      <div class="panel"><div class="ptitle"><h3>Roster</h3></div><div class="pbody scroll" id="tm-roster"></div></div>
+      <div class="panel"><div class="ptitle"><h3>Recent results</h3></div><div class="pbody" id="tm-res"></div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel"><div class="ptitle"><h3>Upcoming</h3></div><div class="pbody" id="tm-fx"></div></div>
+      <div class="panel"><div class="ptitle"><h3>Trades &amp; releases</h3></div><div class="pbody" id="tm-mv"></div></div>
+    </div>
+  </section>
+<section class="view" id="v-home" data-g="home" aria-label="Home">
     <div class="h4-sec">
       <div class="h4-kicker">New to the CHL?</div>
       <h2 class="h4-h">How the league works</h2>
@@ -249,14 +302,14 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
     </div>
   </section>
 
-  <section class="view" id="v-standings" aria-label="Standings">
+  <section class="view" id="v-standings" data-g="standings" data-sub="table" aria-label="Standings">
     <div class="vh"><h2>Standings</h2><div class="seg" id="st-seg"></div></div>
     <div class="panel scroll"><div class="pbody" id="st-table"></div></div>
     <p class="mut cond" style="margin-top:10px">Win 2 pts · OT/SO loss 1 pt · DNF counts as a regulation result · Tiebreak: points, wins, goal difference · Top 4 make the playoffs</p>
   </section>
 
-  <section class="view" id="v-fixtures" aria-label="Fixtures and results">
-    <div class="vh"><h2>Fixtures &amp; results</h2><div class="seg" id="fx-seg"></div></div>
+  <section class="view" id="v-fixtures" data-g="schedule" data-sub="results" aria-label="Results">
+    <div class="vh"><h2>Results</h2><div class="seg" id="fx-seg"></div></div>
     <div id="fx-list"></div>
   </section>
 
@@ -284,7 +337,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .rt{display:inline-block;min-width:34px;padding:3px 6px;border-radius:5px;background:var(--deep);font-weight:700;text-align:center}
 .rt.p{background:none;color:var(--mut);font-weight:400}
 </style>
-  <section class="view" id="v-leaders" aria-label="Stats">
+  <section class="view" id="v-leaders" data-g="stats" data-sub="leaders" aria-label="Stats leaders">
     <div class="vh"><h2>Stats</h2><div class="seg" id="ld-seg"></div></div>
     <div class="lstrip" id="ld-strip" aria-label="Category leaders"></div>
     <div class="ctl">
@@ -328,16 +381,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .slot .tm{overflow:hidden}
 .dlt{font:700 15px/1 "Barlow Condensed",sans-serif;white-space:nowrap}.dlt.up{color:var(--up)}.dlt.dn{color:var(--down)}.dlt.z{color:var(--mut)}
 </style>
-  <section class="view" id="v-players" aria-label="Players">
-    <div class="vh"><h2>Players</h2><span class="mut cond" id="pl-count"></span></div>
-    <div class="filters">
-      <input id="pl-q" type="search" placeholder="Search gamertag" aria-label="Search players">
-      <select id="pl-pos" aria-label="Position"><option value="">All positions</option><option>Centre</option><option>Wing</option><option>Defence</option><option>Goalie</option></select>
-      <select id="pl-team" aria-label="Team"><option value="">All teams</option></select>
-      <select id="pl-sort" aria-label="Sort"><option value="r">Sort: rating</option><option value="p">Sort: points</option><option value="n">Sort: name</option></select>
-    </div>
-    <div class="cards" id="pl-grid"></div>
-  </section>
+
 
 <style>
 .prow{display:grid;grid-template-columns:36px minmax(0,1fr) auto 64px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -347,7 +391,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .prow .rk{font:800 20px/1 "Big Shoulders Display",sans-serif;color:var(--mut)}
 .how{margin-top:20px;padding:16px 18px}.how ul{margin:8px 0 0;padding-left:20px}.how li{margin:4px 0}
 </style>
-  <section class="view" id="v-power" aria-label="Power ranking">
+  <section class="view" id="v-power" data-g="stats" data-sub="power" aria-label="Power ranking">
     <div class="vh"><h2>Power ranking</h2><span class="mut cond" id="pw-wk"></span></div>
     <div class="grid2">
       <div class="panel"><div class="ptitle"><h3>Top 15 players</h3></div><div class="pbody" id="pw-top"></div></div>
@@ -382,10 +426,12 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .slot .ln{font-size:14px;color:var(--mut);margin-top:8px}
 .slot .sc{position:absolute;right:12px;top:10px;font:900 26px/1 "Big Shoulders Display",sans-serif;opacity:.9}
 </style>
-  <section class="view" id="v-awards" aria-label="Team of the week">
+  <section class="view" id="v-awards" data-g="awards" data-sub="totw" aria-label="Team of the week">
     <div class="vh"><h2>Team of the Week</h2><div class="seg" id="aw-seg"></div></div>
     <div id="aw-week"></div>
-    <div class="vh" style="margin-top:36px"><h2>Team of the Season</h2><div class="seg" id="ts-seg"></div></div>
+  </section>
+  <section class="view" id="v-tots" data-g="awards" data-sub="tots" aria-label="Team of the season">
+    <div class="vh"><h2>Team of the Season</h2><div class="seg" id="ts-seg"></div></div>
     <div class="xi" id="aw-season"></div>
     <p class="mut cond" style="margin-top:10px">Team of the Week (Team 1 and Team 2) and Team of the Season are picked on total impact: game rating × games played. The big number is the average game rating. No player appears in both weekly teams.</p>
   </section>
@@ -402,7 +448,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .final{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
 @media(max-width:600px){.brk{grid-template-columns:minmax(0,1fr)}.brk svg{display:none}.brk .col{gap:12px}.brk .fin{margin-top:12px}}
 </style>
-  <section class="view" id="v-bracket" aria-label="Playoff bracket">
+  <section class="view" id="v-bracket" data-g="standings" data-sub="playoffs" aria-label="Playoff bracket">
     <div class="vh"><h2>Playoff bracket</h2><span class="mut cond" id="br-note"></span></div>
     <div class="brk" id="br"></div>
     <p class="mut cond" style="margin-top:14px">Top 4 qualify · 1 v 4, 2 v 3 · Semis and the Final are best of 3 · Semi-final losers play for 3rd</p>
@@ -413,7 +459,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .chip{font:700 13px/1 "Barlow Condensed",sans-serif;padding:6px 8px;border-radius:5px;background:var(--plum2);border:1px solid var(--line);white-space:nowrap}
 .chip.Trade{background:var(--red);border-color:var(--red)}.chip.Signing{background:#1e6b46}.chip.Release{background:#5b2a62}
 </style>
-  <section class="view" id="v-moves" aria-label="Transactions">
+  <section class="view" id="v-moves" data-g="trades" data-sub="trades" aria-label="Trades">
     <div class="vh"><h2>Trades &amp; signings</h2></div>
     <div class="grid2">
       <div class="panel"><div class="ptitle"><h3>Recent moves</h3></div><div class="pbody" id="mv-list"></div></div>
@@ -421,7 +467,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
     </div>
   </section>
 
-  <section class="view" id="v-history" aria-label="History">
+  <section class="view" id="v-history" data-g="standings" data-sub="history" aria-label="History">
     <div class="vh"><h2>League history</h2><div class="seg" id="hi-seg"></div></div>
     <div id="hi-body"></div>
     <div class="vh" style="margin-top:36px"><h2>All-time leaders</h2></div>
@@ -486,7 +532,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .rb mark{background:rgba(251,52,73,.35);color:#fff;border-radius:3px;padding:0 2px}
 @media(max-width:600px){.rb.kv{grid-template-columns:1fr;gap:2px}}
 </style>
-  <section class="view" id="v-rules" aria-label="Rules">
+  <section class="view" id="v-rules" data-g="rules" aria-label="Rules">
     <h2 style="margin-bottom:6px">Rules</h2>
     <p class="mut" style="margin-bottom:12px">Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.</p>
     <div class="rules-bar">
@@ -496,7 +542,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
     <p class="mut" id="rl-count" style="margin:8px 0 12px"></p>
     <div class="card rules-body" id="rl-body"></div>
   </section>
-  <section class="view" id="v-draft" aria-label="Draft board and sign-up">
+  <section class="view" id="v-draft" data-g="trades" data-sub="draft" aria-label="Draft board and sign-up">
     <div class="dbd card">
       <h2>Draft board</h2>
       <p class="mut" id="db-sum"></p>
@@ -622,9 +668,10 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 @media(max-width:600px){.sbug{width:100%}.sbug>div{flex:1 1 46%;border-bottom:1px solid rgba(255,255,255,.1)}.rteam{font-size:14px}.rscore{font-size:22px}}
 </style>
 <style id="v3">
-.top .bar{height:80px;gap:28px}
+.top .bar{height:80px;gap:20px}
 .top .nav{gap:6px;justify-content:flex-end}
-.top .nav a{font-size:17px;letter-spacing:.06em;padding:12px 18px;min-height:48px}
+.top .nav a{font-size:16px;letter-spacing:.04em;padding:12px 11px;min-height:48px}
+@media(max-width:1180px){.top .nav a{font-size:15px;padding:12px 8px}.top .logo span{display:none}}
 .top .disc{padding:12px 20px;font-size:16px}
 @media(max-width:700px){.top .bar{height:auto}.top .nav{justify-content:flex-start;gap:4px}.top .nav a{padding:10px 14px;font-size:16px}}
 
@@ -655,11 +702,13 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VIEWS=[['home','Home'],['standings','Standings'],['fixtures','Results'],['leaders','Stats'],['players','Players'],['power','Power ranking'],['awards','Team of the Week'],['bracket','Bracket'],['moves','Trades'],['history','History'],['rules','Rules'],['draft','Draft sign-up']];
+const VIEWS=[['home','Home'],['schedule','Schedule'],['standings','Standings'],['stats','Stats'],['awards','Awards'],['trades','Trades &amp; Draft'],['rules','Rules']];
+const SUBS={schedule:[['schedule','Schedule'],['results','Results']],standings:[['table','Table'],['playoffs','Playoffs'],['history','History']],stats:[['leaders','Leaders'],['skaters','Skater ratings'],['goalies','Goalie ratings'],['power','Power ranking']],awards:[['totw','Team of the Week'],['tots','Team of the Season']],trades:[['trades','Trades'],['draft','Draft board &amp; sign-up']]};
+const LEGACY={fixtures:'schedule/results',leaders:'stats/leaders',power:'stats/power',awards:'awards/totw',bracket:'standings/playoffs',history:'standings/history',moves:'trades/trades',draft:'trades/draft',players:'stats/skaters'};
 const TCOL={'Good Vibes Hockey':'#e0a100','Baaah!':'#2c8f5a','LV Obliteration Unit':'#5a3fd1','Slovak Lions':'#1f6fd1','Red Reaper':'#c8102e','Nyyttikestit':'#0f8c9c','Cheshire Wildcats':'#d1567a','Slovenské Legendy':'#7a5230','Crawlers':'#58606b','Nyytitjakestit':'#444','Free Agent':'#4a3350'};
 const init=t=>{const w=String(t).replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
-const badge=t=>`<span class="badge" style="background:${TCOL[t]||'#6b2a5f'}" aria-hidden="true">${esc(init(t||'FA'))}</span>`;
-const team=t=>`<span class="tm">${badge(t)}<span class="tn">${esc(t)}</span></span>`;
+const badge=t=>crest(t);
+const team=t=>`<a class="tm tlink" href="#team/${encodeURIComponent(t)}">${badge(t)}<span class="tn">${esc(t)}</span></a>`;
 const SN={S1:'Season 1',S2:'Season 2',S3:'Season 3',ALL:'All-time'};
 const dl=d=>d>0?`<span class="dlt up">▲ ${d}</span>`:d<0?`<span class="dlt dn">▼ ${-d}</span>`:`<span class="dlt z">–</span>`;
 const pbtn=n=>`<button class="pbtn" data-p="${esc(n)}">${esc(n)}</button>`;
@@ -708,12 +757,12 @@ function home(){
   const cur=D.current, sr=D.results.filter(r=>r.s===cur), L=D.leaders[cur]||{};
   document.querySelectorAll('[data-discord]').forEach(x=>x.href=D.discord);
   const st=(D.standings[cur]||[]).slice(0,6);
-  $('#h-table').innerHTML=st.length?`<table class="ht"><thead><tr><th>#</th><th>Team</th><th>GP</th><th>W</th><th>L</th><th>PTS</th></tr></thead><tbody>${st.map(r=>`<tr><td class="num">${r.rank}</td><td><span class="rteam">${crest(r.team)}<span>${esc(r.team)}</span></span></td><td class="num">${r.gp}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table>`:'<p class="mut">No standings yet.</p>';
+  $('#h-table').innerHTML=st.length?`<table class="ht"><thead><tr><th>#</th><th>Team</th><th>GP</th><th>W</th><th>L</th><th>PTS</th></tr></thead><tbody>${st.map(r=>`<tr><td class="num">${r.rank}</td><td>${tlk(r.team)}</td><td class="num">${r.gp}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table>`:'<p class="mut">No standings yet.</p>';
   const mv=(D.moves||[]).filter(m=>m.s===cur).slice(-5).reverse();
-  $('#h-moves').innerHTML=mv.length?mv.map(m=>`<div class="mv"><span class="mt ${esc(m.type)}">${esc(m.type)}</span><span>${esc(m.text)}</span></div>`).join(''):'<p class="mut">No trades or releases logged yet.</p>';
+  $('#h-moves').innerHTML=mv.length?mv.map(m=>`<div class="mv"><span class="chip ${esc(m.type)}">${esc(m.type)}</span><span>${esc(m.text)}</span></div>`).join(''):'<p class="mut">No trades or releases logged yet.</p>';
   const up=(D.fixtures||[]).filter(x=>x.s===cur&&!fxDone(x)).slice(0,4);
-  $('#h-fx').innerHTML=up.length?up.map(x=>`<div class="hfx"><span class="wk">WK ${x.w}</span><span class="rteam">${crest(x.home)}<span>${esc(x.home)}</span></span><b class="vs">vs</b><span class="rteam r">${crest(x.away)}<span>${esc(x.away)}</span></span></div>`).join(''):'<p class="mut">No fixtures posted yet.</p>';
-  $('#h-res').innerHTML=sr.slice(-4).reverse().map(r=>`<div class="rrow"><span class="rteam">${crest(r.home)}<span>${esc(r.home)}</span></span><span class="rscore">${r.hs}–${r.as_}${r.dec!=='REG'?`<small>${esc(r.dec)}</small>`:''}</span><span class="rteam r">${crest(r.away)}<span>${esc(r.away)}</span></span></div>`).join('')||'<p class="mut">No results yet.</p>';
+  $('#h-fx').innerHTML=up.length?up.map(x=>`<div class="hfx"><span class="wk">WK ${x.w}</span>${tlk(x.home)}<b class="vs">vs</b>${tlk(x.away,1)}</div>`).join(''):'<p class="mut">No fixtures posted yet.</p>';
+  $('#h-res').innerHTML=sr.slice(-4).reverse().map(r=>`<div class="rrow">${tlk(r.home)}<span class="rscore">${r.hs}–${r.as_}${r.dec!=='REG'?`<small>${esc(r.dec)}</small>`:''}</span>${tlk(r.away,1)}</div>`).join('')||'<p class="mut">No results yet.</p>';
   const pl=(list,fmt)=>(list||[]).slice(0,5).map((r,i)=>`<div class="hl"><span class="rk">${i+1}</span><span class="who">${pbtn(r.name)}<small>${esc(r.team)}</small></span><span class="v num">${fmt(r.v)}</span></div>`).join('')||'<p class="mut">No data yet.</p>';
   $('#h-pts').innerHTML=pl(L.P,v=>v);
   $('#h-sv').innerHTML=pl(L.SVP,v=>v.toFixed(3).replace(/^0/,''));
@@ -721,12 +770,17 @@ function home(){
 
 function standings(){const ss=Object.keys(D.standings).reverse();const go=s=>$('#st-table').innerHTML=standTable(D.standings[s]);seg($('#st-seg'),ss.map(s=>[s,SN[s]]),ss[0],go);go(ss[0])}
 
-function fixtures(){
-  const up=[...new Set((D.fixtures||[]).filter(x=>x.s===D.current&&!fxDone(x)).map(x=>x.s+'|'+x.w))].reverse();
-  const wks=[...up,...new Set(D.results.map(r=>r.s+'|'+r.w))].filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>{const [s1,w1]=a.split('|'),[s2,w2]=b.split('|');return (s2.slice(1)-s1.slice(1))||(w2-w1)});
-  const go=k=>{const [s,w]=k.split('|');if(up.includes(k)){const fx=D.fixtures.filter(x=>x.s===s&&x.w==w).sort((a,b)=>fxDone(a)-fxDone(b));const nd=fx.filter(fxDone).length;$('#fx-list').innerHTML=`<p class="cond mut" style="margin-top:0">${nd?`${nd} of ${fx.length} fixtures complete`:`Upcoming · ${fx.length} fixtures`}</p><div class="grid3">${fx.map((x,i)=>fxCard(x,i,'panel fxp')).join('')}</div>`;return}const rs=D.results.filter(r=>r.s===s&&r.w==w);const ser={};rs.forEach(r=>{const key=[r.home,r.away].sort().join('|');(ser[key]=ser[key]||[]).push(r)});
+function schedule(){
+  const cur=D.current, ws=[...new Set((D.fixtures||[]).filter(x=>x.s===cur).map(x=>x.w))].sort((a,b)=>a-b);
+  $('#sc-list').innerHTML=ws.length?ws.map(w=>{const fx=D.fixtures.filter(x=>x.s===cur&&x.w==w).sort((a,b)=>fxDone(a)-fxDone(b));const nd=fx.filter(fxDone).length;
+    return `<div class="wk-h"><h3>Match week ${w}</h3><span class="cond mut">${nd?`${nd} of ${fx.length} complete`:`${fx.length} fixtures`}</span></div><div class="grid3">${fx.map((x,i)=>fxCard(x,i,'panel fxp')).join('')}</div>`}).join(''):'<p class="mut">No fixtures posted yet.</p>';
+}
+function results(){
+  const ks=[...new Set(D.results.map(r=>r.s+'|'+r.w))].sort((a,b)=>{const [s1,w1]=a.split('|'),[s2,w2]=b.split('|');return (s2.slice(1)-s1.slice(1))||(w2-w1)});
+  const go=k=>{const [s,w]=k.split('|');const rs=D.results.filter(r=>r.s===s&&r.w==w);const ser={};rs.forEach(r=>{const key=[r.home,r.away].sort().join('|');(ser[key]=ser[key]||[]).push(r)});
     $('#fx-list').innerHTML=`<div class="grid3">${Object.values(ser).map(g=>`<div class="panel" style="padding:14px 16px">${g.map(r=>`<div class="mu" style="margin:8px 0"><span class="t">${badge(r.home)}<span style="min-width:0">${esc(r.home)}</span></span><span class="vs num">${r.hs}–${r.as_}</span><span class="t">${badge(r.away)}<span style="min-width:0">${esc(r.away)}</span></span></div><div class="cond mut" style="text-align:center;font-size:13px">${esc(r.id)}${r.dec!=='REG'?' · '+esc(r.dec):''}${r.forfeit?' · Forfeit':''}</div>`).join('')}</div>`).join('')}</div>`};
-  const def=up.length?up[up.length-1]:wks.find(k=>!up.includes(k));seg($('#fx-seg'),wks.slice(0,10).map(k=>{const [s,w]=k.split('|');return [k,`${s} · Wk ${w}${up.includes(k)?(D.results.some(r=>r.s===s&&r.w==w)?' · live':' · upcoming'):''}`]}),def,go);go(def);
+  if(!ks.length){$('#fx-list').innerHTML='<p class="mut">No results yet.</p>';$('#fx-seg').innerHTML='';return}
+  seg($('#fx-seg'),ks.slice(0,12).map(k=>{const [s,w]=k.split('|');return [k,`${SN[s]||s} · Wk ${w}`]}),ks[0],go);go(ks[0]);
 }
 
 const SKC=[['gp','GP',0],['g','G',0],['a','A',0],['p','P',0],['pm','+/-',3],['sh','SH',0],['shp','SH%',2],['hit','HIT',0],['blk','BLK',0],['tk','TK',0],['gv','GV',0],['tkgv','TK/GV',4],['pas','PAS%',2],['fo','FO%',2],['psec','POSS',5],['rating','RTG',6]];
@@ -758,15 +812,6 @@ function leaders(){
   draw()}
 
 const pts=p=>((p.seasons[D.current]||{}).sk||{}).p||0;
-function players(){
-  const sel=$('#pl-team');[...new Set(D.players.map(p=>p.team))].sort().forEach(t=>sel.insertAdjacentHTML('beforeend',`<option>${esc(t)}</option>`));
-  const draw=()=>{const q=$('#pl-q').value.toLowerCase(),ps=$('#pl-pos').value,tm=$('#pl-team').value,so=$('#pl-sort').value;
-    let l=D.players.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!ps||p.pos===ps)&&(!tm||p.team===tm));
-    l.sort(so==='n'?(a,b)=>a.name.localeCompare(b.name):so==='p'?(a,b)=>pts(b)-pts(a)||(b.rating||0)-(a.rating||0):(a,b)=>(b.rating||0)-(a.rating||0)||b.gp-a.gp);
-    $('#pl-count').textContent=`${l.length} players`;
-    $('#pl-grid').innerHTML=l.map(p=>{const h=p.hist[p.hist.length-1];return `<button class="mini" data-p="${esc(p.name)}"><span class="ovr${p.rating?'':' p'}">${p.rating??'PROV'}</span><span class="nm">${esc(p.name)}</span><span class="sub">${esc(p.pos)} · ${esc(p.style)}</span><span class="ft">${team(p.team)}${p.rating?dl(h?h.d:0):`<span class="dlt z">${p.gp}/6 GP</span>`}</span></button>`}).join('')||'<p class="mut">No players match.</p>'};
-  ['#pl-q','#pl-pos','#pl-team','#pl-sort'].forEach(s=>$(s).addEventListener('input',draw));draw();
-}
 
 function power(){
   $('#pw-wk').textContent=`After ${SN[D.current]} · Week ${D.week}`;
@@ -901,17 +946,57 @@ $('#df').addEventListener('submit',async e=>{e.preventDefault();const v=id=>$('#
 });
 $('#d-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#d-text').textContent);$('#d-copy').textContent='Copied'}catch(err){$('#d-copy').textContent='Select and copy the text above'}};
 
+const tlk=(t,r)=>`<a class="rteam tlink${r?' r':''}" href="#team/${encodeURIComponent(t)}">${crest(t)}<span>${esc(t)}</span></a>`;
+function ratings(kind){
+  const pre=kind==='sk'?'sk':'gk', key=kind==='sk'?'srating':'grating', ck=kind;
+  const C=kind==='sk'?[['gp','GP',0],['g','G',0],['a','A',0],['p','P',0],['pm','+/-',3],['hit','HIT',0],['blk','BLK',0],['tk','TK',0],['gv','GV',0]]:[['gp','GP',0],['sv','SV',0],['svp','SV%',1],['gsax','GSAx',3],['ga','GA',0]];
+  const teams=[...new Set(D.players.filter(p=>p[key]!=null).map(p=>p.team))].sort();
+  $('#'+pre+'-team').insertAdjacentHTML('beforeend',teams.map(t=>`<option>${esc(t)}</option>`).join(''));
+  const draw=()=>{const q=$('#'+pre+'-q').value.toLowerCase(),tm=$('#'+pre+'-team').value,ps=kind==='sk'?$('#sk-pos').value:'';
+    const R=D.players.filter(p=>p[key]!=null&&(!q||p.name.toLowerCase().includes(q))&&(!tm||p.team===tm)&&(!ps||p.pos===ps)).sort((a,b)=>(b[key]-a[key])||a.name.localeCompare(b.name));
+    $('#'+pre+'-table').innerHTML=`<thead><tr><th>#</th><th>Player</th><th>Team</th>${kind==='sk'?'<th>Pos</th>':''}<th>RTG</th>${C.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map((p,i)=>{const c=((p.career||{})[ck])||{};return `<tr><td class="num">${i+1}</td><td>${pbtn(p.name)}</td><td>${team(p.team)}</td>${kind==='sk'?`<td class="cond">${esc(p.pos)}</td>`:''}<td class="num"><span class="rt">${p[key]}</span></td>${C.map(([k,,t])=>`<td class="num">${esc(fmtV(c[k],t))}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${C.length+5}" class="mut" style="text-align:left">No players match these filters.</td></tr>`}</tbody>`;};
+  ['#'+pre+'-q','#'+pre+'-team',...(kind==='sk'?['#sk-pos']:[])].forEach(x=>$(x).addEventListener('input',draw));
+  draw();
+}
+function teamPage(name){
+  if(!D) return;
+  const cur=D.current, st=(D.standings[cur]||[]).find(r=>r.team===name);
+  const roster=D.players.filter(p=>p.team===name).sort((a,b)=>(b.rating||0)-(a.rating||0)||a.name.localeCompare(b.name));
+  const res=D.results.filter(r=>r.s===cur&&(r.home===name||r.away===name)).slice(-6).reverse();
+  const fx=(D.fixtures||[]).filter(x=>x.s===cur&&(x.home===name||x.away===name)&&!fxDone(x)).slice(0,4);
+  const mv=(D.moves||[]).filter(m=>m.text.includes(name)).slice(-6).reverse();
+  $('#tm-head').innerHTML=`<div class="tm-hero">${crest(name,'lg')}<div><div class="cond mut">${esc(SN[cur]||cur)} · Team page</div><h2>${esc(name)}</h2><div class="cond" style="font-size:18px">${st?`Rank ${st.rank} · ${st.w}-${st.l}${st.otl?'-'+st.otl:''} · ${st.pts} pts · GD ${st.gd>0?'+':''}${st.gd}`:'Not in the table yet'}</div></div></div>`;
+  $('#tm-roster').innerHTML=roster.length?roster.map((p,i)=>`<div class="lrow"><span class="rk">${i+1}</span><span class="who">${pbtn(p.name)}<small>${esc(p.pos)} · ${esc(p.style)}</small></span><span class="v num">${p.rating??'PROV'}</span></div>`).join(''):'<p class="mut">No players on this roster.</p>';
+  $('#tm-res').innerHTML=res.length?res.map(r=>`<div class="rrow">${tlk(r.home)}<span class="rscore">${r.hs}–${r.as_}${r.dec!=='REG'?`<small>${esc(r.dec)}</small>`:''}</span>${tlk(r.away,1)}</div>`).join(''):'<p class="mut">No results yet.</p>';
+  $('#tm-fx').innerHTML=fx.length?fx.map(x=>`<div class="hfx"><span class="wk">WK ${x.w}</span>${tlk(x.home)}<b class="vs">vs</b>${tlk(x.away,1)}</div>`).join(''):'<p class="mut">No upcoming fixtures.</p>';
+  $('#tm-mv').innerHTML=mv.length?mv.map(m=>`<div class="mv"><span class="chip ${esc(m.type)}">${esc(m.type)}</span><span>${esc(m.text)}</span><span class="cond mut num">${esc(m.s)} Wk ${esc(m.w)}</span></div>`).join(''):'<p class="mut">No trades or releases logged.</p>';
+}
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* router */
 $('#nav').innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" data-v="${k}">${l}</a>`).join('');
-let lastV=null,stT=0;
-function route(){$('#modal').classList.remove('on');const k=(location.hash||'#home').slice(1);const v=VIEWS.some(x=>x[0]===k)?k:'home';
-  if(lastV&&lastV!==v&&!RM&&D){const st=$('#sting');st.classList.remove("run");void st.offsetWidth;st.classList.add("run");clearTimeout(stT);stT=setTimeout(()=>st.classList.remove("run"),800);lastV=v;setTimeout(()=>show(v),330);return}
-  lastV=v;show(v)}
-function show(v){
-  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));
-  $('#hero').style.display=v==='home'?'':'none';const a=$(`#nav a[data-v="${v}"]`);a&&a.scrollIntoView({block:'nearest',inline:'center'});if(D&&v!=='home')window.scrollTo({top:0});if(D)anim($('#v-'+v))}
+let lastKey=null,stT=0;
+function parseHash(){const raw=decodeURIComponent((location.hash||'#home').slice(1));const i=raw.indexOf('/');return i<0?[raw,'']:[raw.slice(0,i),raw.slice(i+1)]}
+function route(){
+  $('#modal').classList.remove('on');
+  const [g,s]=parseHash();
+  if(LEGACY[g]&&!s){location.replace('#'+LEGACY[g]);return}
+  const grp=g==='team'?'team':(VIEWS.some(x=>x[0]===g)?g:'home');
+  const subs=SUBS[grp]||[];
+  const sub=subs.length?(subs.some(x=>x[0]===s)?s:subs[0][0]):'';
+  if(grp==='team'&&D) teamPage(s);
+  const key=grp+'/'+sub+(grp==='team'?'/'+s:'');
+  if(lastKey&&lastKey!==key&&!RM&&D){const st=$('#sting');st.classList.remove("run");void st.offsetWidth;st.classList.add("run");clearTimeout(stT);stT=setTimeout(()=>st.classList.remove("run"),800);lastKey=key;setTimeout(()=>show(grp,sub),330);return}
+  lastKey=key;show(grp,sub)}
+function show(grp,sub){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.dataset.g===grp&&(!x.dataset.sub||x.dataset.sub===sub)));
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===grp));
+  const subs=SUBS[grp]||[], sn=$('#subnav');
+  sn.hidden=!subs.length;
+  sn.innerHTML=subs.map(([k,l])=>`<a href="#${grp}/${k}" data-s="${k}"${k===sub?' aria-current="page"':''}>${l}</a>`).join('');
+  $('#hero').style.display=grp==='home'?'':'none';
+  if(D&&grp!=='home')window.scrollTo({top:0});
+  if(D)anim(document.querySelector('.view.on'));
+}
 function anim(root){if(RM||!root)return;root.querySelectorAll('.panel,.lrow,tbody tr,.mini,.prow,.slot,.lcard,.spot,.mv').forEach((el,i)=>{if(i>40)return;el.style.animation='none';void el.offsetWidth;el.style.animation=`rise .5s cubic-bezier(.2,.8,.2,1) ${i*28}ms both`});
   root.querySelectorAll('[data-cu]').forEach(el=>{const t=+el.dataset.cu;if(!isFinite(t))return;const t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/900);el.textContent=Math.round(t*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 window.ANIM=anim;
@@ -923,7 +1008,7 @@ else{let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFra
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;d.players.forEach(p=>P[p.name]=p);$('#loading').remove();
   const ld=d.standings[d.current][0];const lw=liveWeek();const inprog=lw&&d.results.some(r=>r.s===d.current&&r.w==lw);$('#hsub').textContent=`${SN[d.current]} · ${inprog?`Week ${lw} in progress`:`Week ${d.week} complete`} · ${ld.team} lead on ${ld.pts} pts`;
   $('#upd').textContent='Updated '+new Date(d.updated+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-  [home,standings,fixtures,leaders,players,power,awards,bracket,moves,history,draftBoard,rules].forEach(f=>{try{f()}catch(err){console.error(f.name,err)}});route();
+  [home,standings,schedule,results,leaders,()=>ratings('sk'),()=>ratings('gk'),power,awards,bracket,moves,history,draftBoard,rules].forEach(f=>{try{f()}catch(err){console.error(f.name,err)}});route();
 anim($('.view.on'));
 }).catch(err=>{$('#loading').textContent='Could not load league data. Refresh to try again.';console.error(err)});
 }
