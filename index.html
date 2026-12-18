@@ -415,12 +415,16 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
   <section class="view" id="v-power" data-g="stats" data-sub="power" aria-label="Power ranking">
     <div class="vh"><h2>Power ranking</h2><span class="mut cond" id="pw-wk"></span></div>
     <div class="grid2">
-      <div class="panel"><div class="ptitle"><h3>Top 15 players</h3></div><div class="pbody" id="pw-top"></div></div>
+      <div class="panel"><div class="ptitle"><h3>Main power ranking</h3><span class="mut cond">All rated players</span></div><div class="pbody" id="pw-top"></div></div>
       <div style="display:grid;gap:20px;align-content:start">
         <div class="panel"><div class="ptitle"><h3>Biggest buffs</h3></div><div class="pbody" id="pw-rise"></div></div>
         <div class="panel"><div class="ptitle"><h3>Biggest nerfs</h3></div><div class="pbody" id="pw-fall"></div></div>
       </div>
     </div>
+    <div class="vh" style="margin-top:28px"><h2>By position</h2><span class="mut cond">Ranked within each position</span></div>
+    <div class="grid2" id="pw-pos"></div>
+    <div class="vh" style="margin-top:28px"><h2>Team power ranking</h2><span class="mut cond">Average rating of each team's rated players</span></div>
+    <div class="panel"><div class="pbody" id="pw-team"></div></div>
     <details class="panel how"><summary class="cond" style="cursor:pointer;font-size:18px">How ratings work</summary>
       <ul>
         <li>Ratings run from 58 to 98. A typical player sits around 77–84.</li>
@@ -800,8 +804,8 @@ function standings(){const ss=Object.keys(D.standings).reverse();const go=s=>$('
 
 function schedule(){
   const cur=D.current, ws=[...new Set((D.fixtures||[]).filter(x=>x.s===cur).map(x=>x.w))].sort((a,b)=>a-b);
-  $('#sc-list').innerHTML=ws.length?ws.map(w=>{const fx=D.fixtures.filter(x=>x.s===cur&&x.w==w).sort((a,b)=>fxDone(a)-fxDone(b));const nd=fx.filter(fxDone).length;
-    return `<div class="wk-h"><h3>Match week ${w}</h3><span class="cond mut">${nd?`${nd} of ${fx.length} complete`:`${fx.length} fixtures`}</span></div><div class="grid3">${fx.map((x,i)=>fxCard(x,i,'panel fxp')).join('')}</div>`}).join(''):'<p class="mut">No fixtures posted yet.</p>';
+  $('#sc-list').innerHTML=(ws.length?ws.map(w=>{const fx=D.fixtures.filter(x=>x.s===cur&&x.w==w).sort((a,b)=>fxDone(a)-fxDone(b));const nd=fx.filter(fxDone).length;
+    return `<div class="wk-h"><h3>Match week ${w}</h3><span class="cond mut">${nd?`${nd} of ${fx.length} complete`:`${fx.length} fixtures`}</span></div><div class="grid3">${fx.map((x,i)=>fxCard(x,i,'panel fxp')).join('')}</div>`}).join(''):'<p class="mut">No fixtures posted yet.</p>')+playoffSchedule();
 }
 function results(){
   const ks=[...new Set(D.results.map(r=>r.s+'|'+r.w))].sort((a,b)=>{const [s1,w1]=a.split('|'),[s2,w2]=b.split('|');return (s2.slice(1)-s1.slice(1))||(w2-w1)});
@@ -843,9 +847,21 @@ const pts=p=>((p.seasons[D.current]||{}).sk||{}).p||0;
 
 function power(){
   $('#pw-wk').textContent=`After ${SN[D.current]} · Week ${D.week}`;
-  $('#pw-top').innerHTML=D.power.map((p,i)=>`<div class="prow"><span class="bar" style="width:calc((100% - 46px) * ${((p.rating-58)/40).toFixed(3)});animation-delay:${i*50}ms"></span><span class="rk">${i+1}</span><span class="who" style="line-height:1.2">${pbtn(p.name)}<small style="display:block" class="mut">${esc(p.team)} · ${esc(p.pos)}</small></span>${dl(p.d)}<span class="r num">${p.rating}</span></div>`).join('');
-  const rf=l=>l.length?l.map(r=>`<div class="prow" style="grid-template-columns:minmax(0,1fr) auto 64px">${pbtn(r.name)}${dl(r.d)}<span class="r num">${r.rating}</span></div>`).join(''):'<p class="mut">None this week.</p>';
-  $('#pw-rise').innerHTML=rf(D.risers);$('#pw-fall').innerHTML=rf(D.fallers);
+  const chg=p=>{const h=p.hist&&p.hist.length?p.hist[p.hist.length-1]:null;return h&&h.s===D.current&&h.w===D.week?h.d:0};
+  const rated=D.players.filter(p=>p.rating!=null).map(p=>({...p,d:chg(p)})).sort((a,b)=>b.rating-a.rating||a.name.localeCompare(b.name));
+  const bar=(p,i)=>`<span class="bar" style="width:calc((100% - 46px) * ${((p.rating-58)/40).toFixed(3)});animation-delay:${i*40}ms"></span>`;
+  const row=(p,i,withBar)=>`<div class="prow">${withBar?bar(p,i):''}<span class="rk">${i+1}</span><span class="who" style="line-height:1.2">${pbtn(p.name)}<small style="display:block" class="mut">${esc(p.team)} · ${esc(p.pos)}</small></span>${dl(p.d)}<span class="r num">${p.rating}</span></div>`;
+  $('#pw-top').innerHTML=rated.map((p,i)=>row(p,i,true)).join('')||'<p class="mut">No rated players yet.</p>';
+
+  const order=['Centre','Wing','Defence','Goalie'];
+  const poss=[...new Set(rated.map(p=>p.pos))].sort((a,b)=>(order.indexOf(a)<0?9:order.indexOf(a))-(order.indexOf(b)<0?9:order.indexOf(b)));
+  $('#pw-pos').innerHTML=poss.map(ps=>{const list=rated.filter(p=>p.pos===ps);
+    return `<div class="panel"><div class="ptitle"><h3>${esc(ps)}</h3><span class="mut cond">${list.length} rated</span></div><div class="pbody">${list.map((p,i)=>row(p,i,false)).join('')}</div></div>`}).join('');
+
+  const st=D.standings[D.current]||[];
+  const teams=st.map(t=>{const rs=rated.filter(p=>p.team===t.team);const avg=rs.length?rs.reduce((a,p)=>a+p.rating,0)/rs.length:null;return {t,rs,avg}})
+    .sort((a,b)=>(b.avg??-1)-(a.avg??-1)||a.t.team.localeCompare(b.t.team));
+  $('#pw-team').innerHTML=teams.map((x,i)=>`<div class="prow" style="grid-template-columns:36px minmax(0,1fr) 84px 64px"><span class="rk">${i+1}</span><span class="who" style="line-height:1.2">${team(x.t.team)}<small style="display:block" class="mut">${(x.t.pct*100).toFixed(1)}% points</small></span><span class="cond mut num" style="text-align:right">${x.rs.length} rated</span><span class="r num">${x.avg==null?'—':x.avg.toFixed(1)}</span></div>`).join('');
 }
 
 const xi=l=>l.map((x,i)=>`<div class="slot" style="animation-delay:${i*80}ms"><span class="ps">${esc(x.pos)}</span><span class="sc num">${x.score.toFixed(0)}</span>${`<button class="pbtn nm" data-p="${esc(x.name)}">${esc(x.name)}</button>`}<div class="tm" style="font-size:14px">${badge(x.team)}${esc(x.team)}</div><div class="ln">${x.gp} GP · ${esc(x.line)}</div></div>`).join('');
@@ -855,27 +871,40 @@ function awards(){
   const ss=Object.keys(D.tots).reverse();const g2=s=>$('#aw-season').innerHTML=xi(D.tots[s]);seg($('#ts-seg'),ss.map(s=>[s,SN[s]+(s===D.current?' (so far)':'')]),ss[0],g2);g2(ss[0]);
 }
 
-function bracket(){
+function playoffState(){
   const cur=D.current, st=D.standings[cur]||[];
-  const byName=n=>st.find(t=>t.team===n);
-  $('#br-note').textContent='Seeds from the final regular-season table · results from the season sheet';
   const po=(D.results||[]).filter(x=>x.s===cur&&x.stage&&x.stage!=='Regular');
-  const serie=(a,b)=>{if(!a||!b)return {a,b,wa:0,wb:0,g:0,done:false,winner:null};let wa=0,wb=0,g=0;
-    po.forEach(x=>{if(!((x.home===a&&x.away===b)||(x.home===b&&x.away===a)))return;g++;const ha=x.home===a?x.hs:x.as_,hb=x.home===a?x.as_:x.hs;if(ha>hb)wa++;else if(hb>ha)wb++});
-    return {a,b,wa,wb,g,done:wa>=2||wb>=2,winner:wa>=2?a:wb>=2?b:null}};
-  const status=s=>s.done?`Complete · ${esc(s.winner)} won ${Math.max(s.wa,s.wb)}–${Math.min(s.wa,s.wb)}`:s.g?`In progress · ${s.wa}–${s.wb}`:'Upcoming';
-  const row=(name,w)=>{const t=name&&byName(name);return name?`<div class="s">${t?`<span class="sd">${t.rank}</span>`:''}${badge(name)}${esc(name)}<span class="num" style="margin-left:auto">${w}</span></div>`:'<div class="s"><span class="mut">TBD</span></div>'};
-  const box=(lab,s,cls='')=>`<div class="mt ${cls}"><div class="lb">${lab}</div>${row(s.a,s.wa)}${row(s.b,s.wb)}<div class="lb">${status(s)}</div></div>`;
+  const serie=(a,b)=>{if(!a||!b)return {a,b,wa:0,wb:0,g:0,games:[],done:false,winner:null};
+    const games=po.filter(x=>(x.home===a&&x.away===b)||(x.home===b&&x.away===a));let wa=0,wb=0;
+    games.forEach(x=>{const ha=x.home===a?x.hs:x.as_,hb=x.home===a?x.as_:x.hs;if(ha>hb)wa++;else if(hb>ha)wb++});
+    return {a,b,wa,wb,g:games.length,games,done:wa>=2||wb>=2,winner:wa>=2?a:wb>=2?b:null}};
   const hs_=Math.floor(st.length/2), top=st.slice(0,hs_).map(t=>t.team), bot=st.slice(hs_).map(t=>t.team);
   const sf=arr=>arr.length>=4?[serie(arr[0],arr[arr.length-1]),serie(arr[1],arr[arr.length-2])]:[serie(null,null),serie(null,null)];
   const [w1,w2]=sf(top), [c1,c2]=sf(bot);
   const wf=serie(w1.winner,w2.winner), cf=serie(c1.winner,c2.winner);
+  const all=[['Semi-final 1 · Winners',w1],['Semi-final 2 · Winners',w2],['Final · Winners',wf],['Consolation semi-final 1 · Losers',c1],['Consolation semi-final 2 · Losers',c2],['5th place final · Losers',cf]];
+  return {st,w1,w2,wf,c1,c2,cf,all};
+}
+function seriesStatus(s){return s.done?`Complete · ${esc(s.winner)} won ${Math.max(s.wa,s.wb)}–${Math.min(s.wa,s.wb)}`:s.g?`In progress · ${s.wa}–${s.wb}`:'Upcoming'}
+function bracket(){
+  const {st,w1,w2,wf,c1,c2,all}=playoffState();
+  const byName=n=>st.find(t=>t.team===n);
+  $('#br-note').textContent='Seeds from the final regular-season table · results from the season sheet';
+  const row=(name,w)=>{const t=name&&byName(name);return name?`<div class="s">${t?`<span class="sd">${t.rank}</span>`:''}${badge(name)}${esc(name)}<span class="num" style="margin-left:auto">${w}</span></div>`:'<div class="s"><span class="mut">TBD</span></div>'};
+  const box=(lab,s,cls='')=>`<div class="mt ${cls}"><div class="lb">${lab}</div>${row(s.a,s.wa)}${row(s.b,s.wb)}<div class="lb">${seriesStatus(s)}</div></div>`;
   const hdr=t=>`<h3 style="font:800 22px/1 'Big Shoulders Display',sans-serif;margin:22px 0 12px">${t}</h3>`;
   const section=(title,a,b,fin,pre,finLab)=>hdr(title)+`<div class="brk"><div class="col">${box(pre+' 1 · best of 3',a)}${box(pre+' 2 · best of 3',b)}</div><svg viewBox="0 0 60 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50H30V150H0M30 100H60" fill="none" stroke="#FB3449" stroke-width="3"/></svg><div class="col fin">${box(finLab,fin,'final')}</div></div>`;
   $('#br').innerHTML=section('Winners bracket',w1,w2,wf,'Semi-final','Final · best of 3')+section('Losers bracket',c1,c2,cf,'Consolation semi-final','5th place · best of 3');
-  const all=[['Semi-final 1 · Winners',w1],['Semi-final 2 · Winners',w2],['Final · Winners',wf],['Consolation semi-final 1',c1],['Consolation semi-final 2',c2],['5th place final',cf]];
   const up=all.filter(([,s])=>s.a&&s.b&&!s.done).map(([l,s])=>`<li><b>${esc(l)}</b>: ${esc(s.a)} v ${esc(s.b)}${s.g?` · ${s.wa}–${s.wb}`:''}</li>`);
   $('#br-up').innerHTML=up.length?hdr('Upcoming playoff fixtures')+`<ul style="margin:0;padding-left:18px;line-height:1.8">${up.join('')}</ul>`:'<p class="mut cond">No playoff fixtures pending.</p>';
+}
+function playoffSchedule(){
+  const {all}=playoffState();
+  if(!all.some(([,s])=>s.g||(s.a&&s.b)))return '';
+  const done=all.filter(([,s])=>s.done).length;
+  const team=n=>n?`${badge(n)}<span style="min-width:0">${esc(n)}</span>`:'<span class="mut">TBD</span>';
+  const card=(l,s)=>`<div class="panel fxp"><div class="cond mut">${l}</div><div class="mu" style="margin:10px 0"><span class="t">${team(s.a)}</span><span class="vs num">${s.a&&s.b?`${s.wa}–${s.wb}`:'–'}</span><span class="t">${team(s.b)}</span></div><div class="cond mut">${s.a&&s.b?seriesStatus(s):'TBD'}</div>${s.games.map((x,i)=>`<div class="cond" style="margin-top:6px"><span class="mut">Game ${i+1}</span> · ${esc(x.home)} ${x.hs}–${x.as_} ${esc(x.away)}${x.forfeit?` · <span class="mut">Forfeit</span>`:''}</div>`).join('')}</div>`;
+  return `<div class="wk-h" style="margin-top:28px"><h3>Playoffs</h3><span class="cond mut">${done} of ${all.length} series complete</span></div><div class="grid3">${all.map(([l,s])=>card(l,s)).join('')}</div>`;
 }
 
 function moves(){
@@ -1733,7 +1762,7 @@ cs:{
 "Team of the Week (Team 1 and Team 2) and Team of the Season are picked on total impact: game rating × games played. The big number is the average game rating. No player appears in both weekly teams.":"Tým týdne (Tým 1 a Tým 2) a Tým sezóny se vybírají podle celkového dopadu: hodnocení za zápas × počet odehraných zápasů. Velké číslo je průměrné hodnocení za zápas. Žádný hráč není ve dvou týdenních týmech.",
 "Team 1":"Tým 1","Team 2":"Tým 2",
 "Top 4 qualify · 1 v 4, 2 v 3 · Semis and the Final are best of 3 · Semi-final losers play for 3rd":"Top 4 postupují · 1 v 4, 2 v 3 · Semifinále a finále na 3 vítězství · Poražení semifinalisté hrají o 3. místo",
-"Final · best of 3":"Finále · na 3 vítězství","3rd place":"3. místo","Projected: if the regular season ended today":"Předpoklad: pokud by základní část skončila dnes",
+"Final · best of 3":"Finále · na 3 vítězství","TBD":"Určí se","Forfeit":"Kontumace","3rd place":"3. místo","Projected: if the regular season ended today":"Předpoklad: pokud by základní část skončila dnes",
 "Trades & signings":"Přestupy a podpisy","Recent moves":"Poslední přestupy","Draft picks held":"Držené draftové volby","History ":"Historie ","League history":"Historie ligy","All-time leaders":"Všech dob přední hráči","All-time":"Celkem",
 "Champions":"Vítězové","To be confirmed":"Bude upřesněno","In progress":"Probíhá","Regular-season winner":"Vítěz základní části","(leading)":"(vede)","Teams":"Týmy",
 "Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Oficiální pravidla CHL (sezóna 3), převzatá z karty Pravidla ligy. Vyberte kategorii nebo hledejte.",
@@ -1794,7 +1823,7 @@ fi:{
 "Team of the Week (Team 1 and Team 2) and Team of the Season are picked on total impact: game rating × games played. The big number is the average game rating. No player appears in both weekly teams.":"Viikon joukkue (Joukkue 1 ja Joukkue 2) ja Kauden joukkue valitaan kokonaisvaikutuksen perusteella: ottelukohtainen arvosana × pelatut ottelut. Iso luku on keskimääräinen ottelukohtainen arvosana. Kukaan pelaaja ei ole kummassakaan viikkojoukkueessa.",
 "Team 1":"Joukkue 1","Team 2":"Joukkue 2",
 "Top 4 qualify · 1 v 4, 2 v 3 · Semis and the Final are best of 3 · Semi-final losers play for 3rd":"Neljä parasta etenee · 1 v 4, 2 v 3 · Välierät ja finaali parhaaksi kolmesta · Välierähäviäjät pelaavat 3. sijasta",
-"Final · best of 3":"Finaali · parhaaksi kolmesta","3rd place":"3. sija","Projected: if the regular season ended today":"Ennuste: jos runkosarja päättyisi tänään",
+"Final · best of 3":"Finaali · parhaaksi kolmesta","TBD":"Selviää","Forfeit":"Hylätty","3rd place":"3. sija","Projected: if the regular season ended today":"Ennuste: jos runkosarja päättyisi tänään",
 "Trades & signings":"Siirrot ja sopimukset","Recent moves":"Viimeisimmät siirrot","Draft picks held":"Hallussa olevat varausvuorot","History ":"Historia ","League history":"Liigan historia","All-time leaders":"Kaikkien aikojen kärkipelaajat","All-time":"Kaikki kaudet",
 "Champions":"Mestarit","To be confirmed":"Vahvistetaan","In progress":"Käynnissä","Regular-season winner":"Runkosarjan voittaja","(leading)":"(johtaa)","Teams":"Joukkueet",
 "Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Virallinen CHL-säännöstö (kausi 3), liigan Säännöt-välilehdeltä. Valitse kategoria tai hae.",
@@ -1812,6 +1841,14 @@ fi:{
 }
 };
 const I18N_PAT=[
+[/^(\d+) of (\d+) series complete$/,{cs:'$1 z $2 sérií dokončeno',fi:'$1/$2 sarjaa valmis'}],
+[/^Semi-final (\d) · Winners$/,{cs:'Semifinále $1 · vítězná větev',fi:'Välierä $1 · voittajien lohko'}],
+[/^Final · Winners$/,{cs:'Finále · vítězná větev',fi:'Finaali · voittajien lohko'}],
+[/^Consolation semi-final (\d) · Losers$/,{cs:'Semifinále poražených $1 · poražená větev',fi:'Häviäjien välierä $1 · häviäjien lohko'}],
+[/^5th place final · Losers$/,{cs:'O 5. místo · poražená větev',fi:'Sijoituksesta 5 · häviäjien lohko'}],
+[/^Complete · (.+) won (\d)–(\d)$/,{cs:'Dokončeno · $1 vyhrál $2–$3',fi:'Valmis · $1 voitti $2–$3'}],
+[/^In progress · (\d)–(\d)$/,{cs:'Probíhá · $1–$2',fi:'Käynnissä · $1–$2'}],
+[/^Game (\d)$/,{cs:'Zápas $1',fi:'Ottelu $1'}],
 [/^Match week (\d+) · Final$/,{cs:'Zápasový týden $1 · konec',fi:'Otteluviikko $1 · loppu'}],
 [/^Match week (\d+) · In progress$/,{cs:'Zápasový týden $1 · probíhá',fi:'Otteluviikko $1 · käynnissä'}],
 [/^Match week (\d+)$/,{cs:'Zápasový týden $1',fi:'Otteluviikko $1'}],
