@@ -787,7 +787,8 @@ function home(){
   const mv=(D.moves||[]).filter(m=>m.s===cur).slice(-5).reverse();
   $('#h-moves').innerHTML=mv.length?mv.map(m=>`<div class="mv"><span class="chip ${esc(m.type)}">${esc(m.type)}</span><span>${esc(m.text)}</span></div>`).join(''):'<p class="mut">No trades or releases logged yet.</p>';
   const up=(D.fixtures||[]).filter(x=>x.s===cur&&!fxDone(x)).slice(0,4);
-  $('#h-fx').innerHTML=up.length?up.map(x=>`<div class="hfx"><span class="wk">WK ${x.w}</span>${tlk(x.home)}<b class="vs">vs</b>${tlk(x.away,1)}</div>`).join(''):'<p class="mut">No fixtures posted yet.</p>';
+  const hfxRows=[...up.map(x=>`<div class="hfx"><span class="wk">WK ${x.w}</span>${tlk(x.home)}<b class="vs">vs</b>${tlk(x.away,1)}</div>`),...upcomingPlayoffs().map(([,x])=>`<div class="hfx"><span class="wk">Playoffs</span>${tlk(x.a)}<b class="vs">vs</b>${tlk(x.b,1)}</div>`)].slice(0,4);
+  $('#h-fx').innerHTML=hfxRows.length?hfxRows.join(''):'<p class="mut">No fixtures posted yet.</p>';
   $('#h-res').innerHTML=sr.slice(-4).reverse().map(r=>`<div class="rrow">${tlk(r.home)}<span class="rscore">${r.hs}–${r.as_}${r.dec!=='REG'?`<small>${esc(r.dec)}</small>`:''}</span>${tlk(r.away,1)}</div>`).join('')||'<p class="mut">No results yet.</p>';
   const pl=(list,fmt)=>(list||[]).slice(0,5).map((r,i)=>`<div class="hl"><span class="rk">${i+1}</span><span class="who">${pbtn(r.name)}<small>${esc(r.team)}</small></span><span class="v num">${fmt(r.v)}</span></div>`).join('')||'<p class="mut">No data yet.</p>';
   $('#h-pts').innerHTML=pl(L.P,v=>v);
@@ -898,6 +899,7 @@ function bracket(){
   const up=all.filter(([,s])=>s.a&&s.b&&!s.done).map(([l,s])=>`<li><b>${esc(l)}</b>: ${esc(s.a)} v ${esc(s.b)}${s.g?` · ${s.wa}–${s.wb}`:''}</li>`);
   $('#br-up').innerHTML=up.length?hdr('Upcoming playoff fixtures')+`<ul style="margin:0;padding-left:18px;line-height:1.8">${up.join('')}</ul>`:'<p class="mut cond">No playoff fixtures pending.</p>';
 }
+function upcomingPlayoffs(){return playoffState().all.filter(([,x])=>x.a&&x.b&&!x.done)}
 function playoffSchedule(){
   const {all}=playoffState();
   if(!all.some(([,s])=>s.g||(s.a&&s.b)))return '';
