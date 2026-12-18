@@ -93,6 +93,20 @@ button,select,input,textarea{font:inherit;color:inherit}
 .chip.Trade{background:var(--red);border-color:var(--red)}.chip.Signing{background:#1e6b46}.chip.Release{background:#5b2a62}
 @media(max-width:600px){.tm-hero{flex-direction:column;text-align:center}}
 </style>
+<style id="v6">
+.cutrow td{padding:6px 10px;font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#ffd5e0;background:rgba(251,52,73,.14);border-top:1px dashed var(--red);border-bottom:1px dashed var(--red)}
+.snap{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.snap>div{padding:12px 14px;border-radius:10px;background:var(--plum2);border:1px solid var(--line)}
+.snap b{display:block;font:900 28px/1.1 "Big Shoulders Display",sans-serif;margin-top:4px}
+.rules-body{background:#1d0622;border:1px solid var(--line);border-radius:12px;padding:20px 24px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.rules-body .rb{color:#f3eaf5}
+.rules-body .rb.kv b{color:#e3c9dc}
+</style>
+<style id="v7">
+.lang{flex:none;margin-left:auto}
+.lang button{min-height:40px;padding:8px 12px;font-size:15px;letter-spacing:.06em}
+.top .nav{margin-left:12px}
+</style>
 </head>
 <body>
 <div class="icebg" id="icebg" aria-hidden="true"><svg viewBox="0 0 2000 850" aria-hidden="true"><g fill="none" stroke-width="6">
@@ -139,6 +153,7 @@ button,select,input,textarea{font:inherit;color:inherit}
       <div><b>CHL</b><span>Chel Hockey League</span></div>
     </a>
     <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <div class="seg lang" id="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="cs" aria-pressed="false">CZ</button><button type="button" data-l="fi" aria-pressed="false">FI</button></div>
     <a class="disc" href="https://discord.gg/Ta8H2gxk9n">Join Discord</a>
   </div>
 </header>
@@ -260,7 +275,8 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
   </section>
   <section class="view" id="v-team" data-g="team" aria-label="Team page">
     <a href="#standings/table" class="cond mut">← Back to standings</a>
-    <div id="tm-head" style="margin:14px 0 22px"></div>
+    <div id="tm-head" style="margin:14px 0 16px"></div>
+    <div class="snap" id="tm-snap"></div>
     <div class="grid2">
       <div class="panel"><div class="ptitle"><h3>Roster</h3></div><div class="pbody scroll" id="tm-roster"></div></div>
       <div class="panel"><div class="ptitle"><h3>Recent results</h3></div><div class="pbody" id="tm-res"></div></div>
@@ -269,6 +285,11 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
       <div class="panel"><div class="ptitle"><h3>Upcoming</h3></div><div class="pbody" id="tm-fx"></div></div>
       <div class="panel"><div class="ptitle"><h3>Trades &amp; releases</h3></div><div class="pbody" id="tm-mv"></div></div>
     </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel"><div class="ptitle"><h3>Season leaders</h3></div><div class="pbody" id="tm-lead"></div></div>
+      <div class="panel"><div class="ptitle"><h3>Club records</h3></div><div class="pbody" id="tm-recs"></div></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><div class="ptitle"><h3>Record holders · all seasons</h3></div><div class="pbody" id="tm-holders"></div></div>
   </section>
 <section class="view" id="v-home" data-g="home" aria-label="Home">
     <div class="h4-sec">
@@ -305,7 +326,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
   <section class="view" id="v-standings" data-g="standings" data-sub="table" aria-label="Standings">
     <div class="vh"><h2>Standings</h2><div class="seg" id="st-seg"></div></div>
     <div class="panel scroll"><div class="pbody" id="st-table"></div></div>
-    <p class="mut cond" style="margin-top:10px">Win 2 pts · OT/SO loss 1 pt · DNF counts as a regulation result · Tiebreak: points, wins, goal difference · Top 4 make the playoffs</p>
+    <p class="mut cond" style="margin-top:10px">Win 2 pts · OT/SO loss 1 pt · Regulation loss 0 · Level on points: wins, then goal difference · Home and Away show W–L · Top 4 make the playoffs</p>
   </section>
 
   <section class="view" id="v-fixtures" data-g="schedule" data-sub="results" aria-label="Results">
@@ -768,7 +789,13 @@ function home(){
   $('#h-sv').innerHTML=pl(L.SVP,v=>v.toFixed(3).replace(/^0/,''));
 }
 
-function standings(){const ss=Object.keys(D.standings).reverse();const go=s=>$('#st-table').innerHTML=standTable(D.standings[s]);seg($('#st-seg'),ss.map(s=>[s,SN[s]]),ss[0],go);go(ss[0])}
+function homeAway(s){const rec={};D.results.filter(r=>r.s===s&&(!r.stage||r.stage==='Regular')).forEach(r=>{const h=rec[r.home]=rec[r.home]||{hw:0,hl:0,aw:0,al:0},a=rec[r.away]=rec[r.away]||{hw:0,hl:0,aw:0,al:0};if(r.hs>r.as_){h.hw++;a.al++}else{h.hl++;a.aw++}});return rec}
+function standTableFull(s){
+  const rows=D.standings[s]||[], rec=homeAway(s), cut=Math.ceil(rows.length/2);
+  const body=rows.map((r,i)=>{const q=rec[r.team]||{hw:0,hl:0,aw:0,al:0};return `<tr><td class="num">${r.rank}</td><td>${team(r.team)}</td><td class="num">${r.gp}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num">${r.otl}</td><td class="num"><b>${r.pts}</b></td><td class="num hide-s">${(r.pct*100).toFixed(1)}%</td><td class="num">${r.gf}</td><td class="num">${r.ga}</td><td class="num">${r.gd>0?'+':''}${r.gd}</td><td class="num hide-s">${r.gp?(r.gf/r.gp).toFixed(2):'–'}</td><td class="num hide-s">${q.hw}–${q.hl}</td><td class="num hide-s">${q.aw}–${q.al}</td></tr>${i+1===cut?`<tr class="cutrow"><td colspan="14">Playoff line · top ${cut} to the Winners bracket</td></tr>`:''}`}).join('');
+  return `<table><thead><tr><th>#</th><th>Team</th><th>GP</th><th>W</th><th>L</th><th>OTL</th><th>PTS</th><th class="hide-s">PTS%</th><th>GF</th><th>GA</th><th>GD</th><th class="hide-s">GF/G</th><th class="hide-s">Home</th><th class="hide-s">Away</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+function standings(){const ss=Object.keys(D.standings).reverse();const go=s=>$('#st-table').innerHTML=standTableFull(s);seg($('#st-seg'),ss.map(s=>[s,SN[s]]),ss[0],go);go(ss[0])}
 
 function schedule(){
   const cur=D.current, ws=[...new Set((D.fixtures||[]).filter(x=>x.s===cur).map(x=>x.w))].sort((a,b)=>a-b);
@@ -856,20 +883,663 @@ function draftBoard(){
   $('#db-grid').innerHTML=h+'</tbody>';
 }
 
+/*RULES_TR:START*/
+const RULES_TR={
+ "cs": {
+  "Overview": "Přehled",
+  "OVERVIEW & KEY SETTINGS": "PŘEHLED A KLÍČOVÁ NASTAVENÍ",
+  "TEAM TIERS & ABILITY RESTRICTIONS": "ÚROVNĚ TÝMŮ A OMEZENÍ SCHOPNOSTÍ",
+  "WALK-ONS, TRADES & ROSTER RULES": "WALK-ON HRÁČI, PŘESTUPY A PRAVIDLA SOUPISKY",
+  "END-OF-SEASON REGULATIONS": "PRAVIDLA NA KONEC SEZÓNY",
+  "ROSTER MANAGEMENT & PLAYER ELIGIBILITY": "SPRÁVA SOUPISKY A ZPŮSOBILOST HRÁČŮ",
+  "MATCH DAY REGULATIONS": "PRAVIDLA ZÁPASOVÉHO DNE",
+  "FAIR PLAY & LEAGUE INTEGRITY": "FAIR PLAY A INTEGRITA LIGY",
+  "DISCIPLINARY PROCEDURES": "DISCIPLINÁRNÍ ŘÍZENÍ",
+  "GENERAL RULES & FINAL PROVISIONS": "OBECNÁ PRAVIDLA A ZÁVĚREČNÁ USTANOVENÍ",
+  "OFFICIAL RULEBOOK (Season 3)": "OFICIÁLNÍ PRAVIDLA (sezóna 3)",
+  "One league. One standard. Every CHL team, GM and registered player plays by these rules. Participation in the CHL means accepting them.": "Jedna liga. Jeden standard. Každý tým CHL, GM a registrovaný hráč hraje podle těchto pravidel. Účast v CHL znamená jejich přijetí.",
+  "CONTENTS": "OBSAH",
+  "LEAGUE FORMAT 1 TEAM TIERS & ABILITY RESTRICTIONS 2 WALK-ONS, TRADES & ROSTER RULES 3 END-OF-SEASON REGULATIONS 4 ROSTER MANAGEMENT & PLAYER ELIGIBILITY 5 MATCH DAY REGULATIONS 6 FAIR PLAY & LEAGUE INTEGRITY 7 DISCIPLINARY PROCEDURES 8 GENERAL RULES & FINAL PROVISIONS": "FORMÁT LIGY 1 ÚROVNĚ TÝMŮ A OMEZENÍ SCHOPNOSTÍ 2 WALK-ON HRÁČI, PŘESTUPY A PRAVIDLA SOUPISKY 3 PRAVIDLA NA KONEC SEZÓNY 4 SPRÁVA SOUPISKY A ZPŮSOBILOST HRÁČŮ 5 PRAVIDLA ZÁPASOVÉHO DNE 6 FAIR PLAY A INTEGRITA LIGY 7 DISCIPLINÁRNÍ ŘÍZENÍ 8 OBECNÁ PRAVIDLA A ZÁVĚREČNÁ USTANOVENÍ",
+  "KEY SETTINGS": "KLÍČOVÁ NASTAVENÍ",
+  "MATCH DAYS": "ZÁPASOVÉ DNY",
+  "Tuesday & Thursday, 21:30 CET · 5-minute periods · the home team hosts": "Úterý a čtvrtek, 21:30 CET · 5minutové periody · hostí domácí tým",
+  "POINTS": "BODY",
+  "Win: 2 pts · Overtime or shootout loss: 1 pt · Regulation loss: 0 pts": "Výhra: 2 body · prohra v prodloužení nebo nájezdech: 1 bod · prohra v základní hrací době: 0 bodů",
+  "TIEBREAK": "ROZHODUJÍCÍ KRITÉRIA",
+  "Teams level on points are split by wins first, then goal difference": "Týmy se stejným počtem bodů se řadí nejprve podle výher, poté podle gólového rozdílu",
+  "ROSTERS": "SOUPISKY",
+  "Up to 7 permanently registered players per team. Walk-Ons don't count towards this and are allocated by the league.": "Až 7 trvale registrovaných hráčů na tým. Walk-On hráči se do tohoto počtu nezapočítávají a přiděluje je liga.",
+  "ROSTER LOCK": "ZAMČENÍ SOUPISKY",
+  "A player locks to his team after 4 regular-season appearances and can then only leave through a release.": "Hráč se po 4 zápasech základní části zamkne ke svému týmu a poté může odejít pouze uvolněním.",
+  "ABILITIES": "SCHOPNOSTI",
+  "Pro 0 · Competitive 1 · Core 2 · Development 3 Superstar Abilities per skater. Goalies can always use up to 3.": "Pro 0 · Competitive 1 · Core 2 · Development 3 Superstar schopnosti na bruslaře. Brankáři mohou vždy použít až 3.",
+  "NO-SHOWS": "NEDOSTAVENÍ",
+  "10-minute grace period, then an automatic forfeit loss.": "10minutová karenční doba, poté automatická kontumační prohra.",
+  "RATINGS": "HODNOCENÍ",
+  "Explained on the Ratings page. A player needs 6 games before his first rating.": "Vysvětleno na stránce Hodnocení. Hráč potřebuje 6 zápasů, než získá první hodnocení.",
+  "LEAGUE FORMAT · REGULAR SEASON": "FORMÁT LIGY · ZÁKLADNÍ ČÁST",
+  "THE POTS": "KOŠE",
+  "To create a balanced schedule, every team is placed in one of four pots based on its current level.": "Aby byl rozpis vyvážený, je každý tým zařazen do jednoho ze čtyř košů podle své aktuální úrovně.",
+  "🥇 PRO": "🥇 PRO",
+  "🥈 COMPETITIVE": "🥈 COMPETITIVE",
+  "🥉 CORE": "🥉 CORE",
+  "🌱 DEVELOPMENT": "🌱 DEVELOPMENT",
+  "To be confirmed": "Bude upřesněno",
+  "OPPONENTS": "SOUPEŘI",
+  "Teams don't play every team. Each team plays 6 of the other 7, spread across the pots to give everyone a balanced and competitive schedule.": "Týmy nehrají proti všem. Každý tým hraje 6 z ostatních 7, rozložených přes koše tak, aby měl každý vyvážený a soutěživý rozpis.",
+  "HOME & AWAY": "DOMA A VENKU",
+  "Each of your 6 opponents is played twice: 🏠 1 home game · ✈️ 1 away game": "S každým ze 6 soupeřů se hrají dva zápasy: 🏠 1 doma · ✈️ 1 venku",
+  "GAMES": "ZÁPASY",
+  "12 regular-season games per team (6 opponents × 2). Teams can have played different numbers of games at any point, so check GP and PTS % in the standings.": "12 zápasů základní části na tým (6 soupeřů × 2). Týmy mohou mít kdykoli odehrán různý počet zápasů, proto kontrolujte GP a PTS % v tabulce.",
+  "LEAGUE FORMAT · 🏆 PLAYOFFS": "FORMÁT LIGY · 🏆 PLAY-OFF",
+  "QUALIFICATION": "KVALIFIKACE",
+  "At the end of the regular season, teams are split by their final position in the standings.": "Na konci základní části se týmy rozdělí podle svého konečného pořadí v tabulce.",
+  "WINNERS BRACKET": "VÍTĚZNÁ VĚTEV",
+  "Top 50% of the standings (places 1–4 with 8 teams)": "Horních 50 % tabulky (místa 1–4 při 8 týmech)",
+  "LOSERS BRACKET": "PORAŽENECKÁ VĚTEV",
+  "Bottom 50% of the standings (places 5–8 with 8 teams)": "Dolních 50 % tabulky (místa 5–8 při 8 týmech)",
+  "SERIES FORMAT": "FORMÁT SÉRIÍ",
+  "Every playoff series is Best of 3.": "Každá play-off série se hraje na 3 vítězné zápasy.",
+  "CHL OFFICIAL LEAGUE RULEBOOK": "OFICIÁLNÍ PRAVIDLA LIGY CHL",
+  "This rulebook governs all CHL teams, General Managers (GMs) and registered players. It establishes the official regulations for team tiers, player builds, Superstar Abilities, rosters, trades, releases, Walk-Ons, Entry Drafts and competitive matches.": "Tato pravidla platí pro všechny týmy CHL, generální manažery (GM) a registrované hráče. Stanovují oficiální předpisy pro úrovně týmů, buildy hráčů, Superstar schopnosti, soupisky, přestupy, uvolnění, Walk-On hráče, vstupní drafty a soutěžní zápasy.",
+  "All players and GMs are responsible for understanding and following these rules.": "Všichni hráči a GM odpovídají za pochopení a dodržování těchto pravidel.",
+  "Each team is assigned an official tier. The team's tier determines how many Superstar Abilities each individual skater is permitted to equip.": "Každému týmu je přidělena oficiální úroveň. Úroveň týmu určuje, kolik Superstar schopností smí každý bruslař použít.",
+  "1.1 TEAM ABILITY LIMITS": "1.1 LIMITY SCHOPNOSTÍ TÝMU",
+  "PRO TEAMS": "TÝMY PRO",
+  "Maximum 0 Superstar Abilities per skater. No Superstar Abilities permitted.": "Maximálně 0 Superstar schopností na bruslaře. Superstar schopnosti nejsou povoleny.",
+  "COMPETITIVE TEAMS": "TÝMY COMPETITIVE",
+  "Maximum 1 Superstar Ability per skater.": "Maximálně 1 Superstar schopnost na bruslaře.",
+  "CORE TEAMS": "TÝMY CORE",
+  "Maximum 2 Superstar Abilities per skater.": "Maximálně 2 Superstar schopnosti na bruslaře.",
+  "DEVELOPMENT TEAMS": "TÝMY DEVELOPMENT",
+  "Maximum 3 Superstar Abilities per skater.": "Maximálně 3 Superstar schopnosti na bruslaře.",
+  "1.2 SKATER ABILITY RESTRICTIONS": "1.2 OMEZENÍ SCHOPNOSTÍ BRUSLAŘŮ",
+  "The ability limit applies individually to every skater.": "Limit schopností platí individuálně pro každého bruslaře.",
+  "Red, Blue and Gold Superstar Abilities all count towards the permitted limit.": "Červené, modré a zlaté Superstar schopnosti se všechny počítají do povoleného limitu.",
+  "Players may equip fewer abilities than their maximum allowance.": "Hráči mohou použít méně schopností, než je jejich maximum.",
+  "Players cannot exceed their team's assigned ability limit.": "Hráči nesmí překročit limit schopností přidělený jejich týmu.",
+  "Players must select abilities from their registered play style's approved list.": "Hráči musí vybírat schopnosti ze schváleného seznamu svého registrovaného herního stylu.",
+  "Players cannot equip abilities assigned to another play style.": "Hráči nesmí použít schopnosti přiřazené jinému hernímu stylu.",
+  "Players cannot use abilities that are not included in the official CHL ability assignments.": "Hráči nesmí používat schopnosti, které nejsou v oficiálním přehledu schopností CHL.",
+  "1.3 APPROVED PLAY-STYLE ABILITIES": "1.3 SCHVÁLENÉ SCHOPNOSTI PRO HERNÍ STYLY",
+  "The following lists are exhaustive. No abilities outside these lists are permitted.": "Následující seznamy jsou úplné. Schopnosti mimo tyto seznamy nejsou povoleny.",
+  "1.4 GOALIE ABILITY RESTRICTIONS": "1.4 OMEZENÍ SCHOPNOSTÍ BRANKÁŘŮ",
+  "Goalies are exempt from team-tier ability restrictions.": "Brankáři jsou vyjmuti z omezení schopností podle úrovně týmu.",
+  "All goalies may equip a maximum of THREE Superstar Abilities.": "Všichni brankáři mohou použít maximálně TŘI Superstar schopnosti.",
+  "This applies regardless of whether their team is Pro, Competitive, Core or Development.": "Platí to bez ohledu na to, zda je jejich tým Pro, Competitive, Core nebo Development.",
+  "Goalies may select any Superstar Abilities.": "Brankáři si mohou vybrat libovolné Superstar schopnosti.",
+  "Goalies are not restricted by the skater play-style ability lists.": "Brankáře neomezují seznamy schopností herních stylů bruslařů.",
+  "Goalies cannot exceed three Superstar Abilities.": "Brankáři nesmí překročit tři Superstar schopnosti.",
+  "Example: A Pro team's skaters cannot use abilities, but its goalie may still equip three.": "Příklad: bruslaři týmu Pro nemohou použít žádné schopnosti, jeho brankář však může použít tři.",
+  "1.5 PLAYER BUILD CHANGES": "1.5 ZMĚNY BUILDU HRÁČE",
+  "Players may change their player build at any time during the season.": "Hráči mohou změnit svůj build kdykoli během sezóny.",
+  "Players may change their position, play style, attributes and Superstar Abilities.": "Hráči mohou měnit svou pozici, herní styl, atributy a Superstar schopnosti.",
+  "No league administration approval is required for compliant build changes.": "Pro změny buildu, které pravidla splňují, není potřeba schválení správy ligy.",
+  "All builds must comply with the player's registered team's tier.": "Všechny buildy musí odpovídat úrovni registrovaného týmu hráče.",
+  "Players must use a legal build before entering a competitive match.": "Hráči musí mít před vstupem do soutěžního zápasu legální build.",
+  "Players cannot change builds during a competitive match to bypass restrictions.": "Hráči nesmí měnit build během soutěžního zápasu, aby obešli omezení.",
+  "1.6 BUILD ENFORCEMENT": "1.6 VYNUCOVÁNÍ PRAVIDEL PRO BUILDY",
+  "League administration may request screenshots or evidence of any player's build.": "Správa ligy může vyžádat snímky obrazovky nebo jiné důkazy o buildu kteréhokoli hráče.",
+  "Players must cooperate with build inspections.": "Hráči musí spolupracovat při kontrolách buildu.",
+  "Any player found using an illegal build is in breach of league regulations.": "Hráč, který použije nelegální build, porušuje pravidla ligy.",
+  "An illegal build may result in a match forfeit.": "Nelegální build může vést ke kontumaci zápasu.",
+  "The player must correct the build before participating in another competitive match.": "Hráč musí build opravit, než se zúčastní dalšího soutěžního zápasu.",
+  "Deliberate or repeated violations may result in suspension or further disciplinary action.": "Úmyslná nebo opakovaná porušení mohou vést k pozastavení nebo dalšímu disciplinárnímu opatření.",
+  "2.1 ROSTER LIMITS": "2.1 LIMITY SOUPISKY",
+  "Each team may have a maximum of SEVEN permanently registered players.": "Každý tým může mít nejvýše SEDM trvale registrovaných hráčů.",
+  "Walk-Ons do not count towards the seven-player permanent roster limit.": "Walk-On hráči se do limitu sedmi trvale registrovaných hráčů nepočítají.",
+  "All players must be officially registered before participating in competitive matches.": "Všichni hráči musí být oficiálně registrováni, než se zúčastní soutěžních zápasů.",
+  "A player cannot represent multiple teams during the same season.": "Hráč nemůže v jedné sezóně reprezentovat více týmů.",
+  "Teams are responsible for maintaining accurate and up-to-date rosters.": "Týmy odpovídají za vedení přesných a aktuálních soupisek.",
+  "2.2 FOUR-GAME ROSTER LOCK": "2.2 ČTYŘZÁPASOVÝ ZÁMEK SOUPISKY",
+  "A player becomes permanently locked to their team after completing FOUR competitive regular-season appearances. The following rules apply:": "Hráč se trvale zamkne ke svému týmu po odehrání ČTYŘ soutěžních zápasů základní části. Platí tato pravidla:",
+  "Only competitive regular-season appearances count.": "Počítají se pouze soutěžní zápasy základní části.",
+  "Playoff appearances do not count.": "Zápasy play-off se nepočítají.",
+  "Friendly matches do not count.": "Přátelské zápasy se nepočítají.",
+  "Training games do not count.": "Tréninkové hry se nepočítají.",
+  "A player must actually participate for an appearance to count.": "Zápas se počítá, pouze pokud hráč skutečně hrál.",
+  "Being registered, scheduled or listed as a substitute without playing does not count.": "Registrace, naplánování nebo zapsání mezi náhradníky bez hry se nepočítají.",
+  "Once a player reaches four qualifying appearances, they cannot be traded for the remainder of that season.": "Jakmile hráč dosáhne čtyř započitatelných zápasů, nelze ho pro zbytek sezóny přestoupit.",
+  "Locked players can only leave through an official release.": "Uzamčení hráči mohou odejít pouze oficiálním uvolněním.",
+  "The four-game lock applies regardless of the player's position, performance or reason for joining the team.": "Čtyřzápasový zámek platí bez ohledu na pozici hráče, jeho výkon nebo důvod, proč se do týmu připojil.",
+  "2.3 TRADES": "2.3 PŘESTUPY",
+  "Trades are permitted before a player completes four competitive regular-season appearances. Every trade must follow these conditions:": "Přestupy jsou povoleny, dokud hráč neodehraje čtyři soutěžní zápasy základní části. Každý přestup musí splňovat tyto podmínky:",
+  "Player-for-player trades only.": "Pouze výměna hráč za hráče.",
+  "Both GMs must explicitly agree.": "Oba GM musí výslovně souhlasit.",
+  "League administration must be informed and must record the trade before it takes effect.": "Správa ligy musí být informována a musí přestup zaznamenat, než nabude účinnosti.",
+  "No additional players, draft picks, money or other compensation may be included.": "Nesmí být zahrnuti žádní další hráči, draftové volby, peníze ani jiná protihodnota.",
+  "Conditional trades are prohibited.": "Podmíněné přestupy jsou zakázány.",
+  "Trades cannot be reversed once officially approved.": "Přestupy nelze po oficiálním schválení vrátit zpět.",
+  "Both players become registered to their new teams for the remainder of the season.": "Oba hráči se stávají registrovanými hráči svých nových týmů pro zbytek sezóny.",
+  "The following players cannot be traded:": "Tito hráči nemohou být přestoupeni:",
+  "Players who have completed four regular-season appearances.": "Hráči, kteří odehráli čtyři zápasy základní části.",
+  "Walk-Ons.": "Walk-On hráči.",
+  "Released players.": "Uvolnění hráči.",
+  "Trades cannot be used to bypass roster restrictions or player eligibility rules.": "Přestupy nelze použít k obcházení omezení soupisky nebo pravidel způsobilosti.",
+  "2.4 PLAYER RELEASES": "2.4 UVOLNĚNÍ HRÁČŮ",
+  "A GM may release any permanently registered player at any point during the season.": "GM může kdykoli během sezóny uvolnit kteréhokoli trvale registrovaného hráče.",
+  "A release is permanent for the remainder of that season.": "Uvolnění je pro zbytek sezóny trvalé.",
+  "Released players cannot join another team during the same season.": "Uvolnění hráči se nemohou připojit k jinému týmu během téže sezóny.",
+  "Released players cannot return to their original team during that season.": "Uvolnění hráči se během této sezóny nemohou vrátit do svého původního týmu.",
+  "The releasing team receives the number one available Entry Draft player as a replacement.": "Tým, který hráče uvolnil, dostane jako náhradu nejlepšího dostupného hráče vstupního draftu.",
+  "This replacement player enters the team as a Walk-On.": "Tento náhradní hráč přichází do týmu jako Walk-On hráč.",
+  "A release cannot be reversed once processed.": "Uvolnění nelze po zpracování vrátit zpět.",
+  "Released players become eligible for the following season's Entry Draft.": "Uvolnění hráči se stávají způsobilými pro vstupní draft následující sezóny.",
+  "2.5 WALK-ONS": "2.5 WALK-ON HRÁČI",
+  "Walk-Ons are temporary replacement players allocated through the official league system.": "Walk-On hráči jsou dočasní náhradníci přidělovaní prostřednictvím oficiálního systému ligy.",
+  "Walk-Ons fill vacant roster positions.": "Walk-On hráči zaplňují volná místa v soupisce.",
+  "Walk-Ons can participate until the end of the current season, unless removed by league administration.": "Walk-On hráči mohou hrát až do konce aktuální sezóny, pokud je správa ligy neodebere.",
+  "Walk-Ons cannot be traded.": "Walk-On hráče nelze přestoupit.",
+  "Walk-Ons are not permanently owned by the team.": "Walk-On hráči nejsou týmu trvale přiděleni.",
+  "Walk-Ons cannot transfer themselves to another team.": "Walk-On hráči se nemohou sami přesunout do jiného týmu.",
+  "Walk-Ons do not automatically retain their position next season.": "Walk-On hráči si automaticky nezachovávají pozici pro příští sezónu.",
+  "Walk-Ons can enter the following season's Entry Draft.": "Walk-On hráči se mohou zúčastnit vstupního draftu následující sezóny.",
+  "Walk-Ons are temporary replacements, not permanent signings.": "Walk-On hráči jsou dočasní náhradníci, nikoli trvalé posily.",
+  "3.1 RETURNING TEAMS": "3.1 VRACEJÍCÍ SE TÝMY",
+  "If a team confirms its participation in the following season:": "Pokud tým potvrdí účast v následující sezóně:",
+  "Its existing permanent roster carries over.": "Jeho stávající trvalá soupiska přechází do další sezóny.",
+  "All permanently registered players remain with that team.": "Všichni trvale registrovaní hráči zůstávají u tohoto týmu.",
+  "Players cannot independently leave their team.": "Hráči nemohou samostatně opustit svůj tým.",
+  "Players can only move through the official trade or release systems.": "Hráči se mohou přesouvat pouze prostřednictvím oficiálních systémů přestupů a uvolnění.",
+  "Vacant permanent roster positions can be filled through the Entry Draft.": "Volná trvalá místa v soupisce lze obsadit prostřednictvím vstupního draftu.",
+  "Teams with fewer than seven permanent players may draft available eligible players.": "Týmy s méně než sedmi trvalými hráči mohou draftovat dostupné způsobilé hráče.",
+  "Walk-Ons do not automatically become permanent players.": "Walk-On hráči se automaticky nestávají trvalými hráči.",
+  "A returning team's permanent roster remains locked unless an authorised roster transaction takes place.": "Trvalá soupiska vracejícího se týmu zůstává uzamčena, pokud neproběhne schválená změna soupisky.",
+  "3.2 TEAMS THAT FOLD": "3.2 TÝMY, KTERÉ ZANIKNOU",
+  "If a team folds or withdraws from the league:": "Pokud tým zanikne nebo odstoupí z ligy:",
+  "All permanently registered players become eligible for the next Entry Draft.": "Všichni trvale registrovaní hráči se stávají způsobilými pro další vstupní draft.",
+  "Players lose their previous team registration.": "Hráči ztrácejí svou dosavadní registraci k týmu.",
+  "No player automatically transfers to another team.": "Žádný hráč se automaticky nepřestupuje do jiného týmu.",
+  "All eligible players enter the official draft pool.": "Všichni způsobilí hráči vstupují do oficiálního draftovacího fondu.",
+  "3.3 ENTRY DRAFT": "3.3 VSTUPNÍ DRAFT",
+  "The Entry Draft consists of:": "Vstupní draft se skládá z:",
+  "1. New players entering the league.": "1. Nových hráčů vstupujících do ligy.",
+  "2. Returning Walk-Ons.": "2. Vracejících se Walk-On hráčů.",
+  "3. Players from folded teams.": "3. Hráčů ze zaniklých týmů.",
+  "4. Players released during the previous season.": "4. Hráčů uvolněných během předchozí sezóny.",
+  "Draft regulations:": "Pravidla draftu:",
+  "Players can only join teams through the official Entry Draft process.": "Hráči se mohou k týmům připojit pouze prostřednictvím oficiálního vstupního draftu.",
+  "Once drafted, a player becomes permanently registered to that team for the season.": "Po draftování se hráč stává pro danou sezónu trvale registrovaným hráčem daného týmu.",
+  "Drafted players cannot independently select another team.": "Draftovaní hráči si nemohou sami vybrat jiný tým.",
+  "Drafted players are subject to the four-game roster lock.": "Na draftované hráče se vztahuje čtyřzápasový zámek soupisky.",
+  "Drafted players cannot be transferred outside the official trade system.": "Draftované hráče nelze přestoupit mimo oficiální systém přestupů.",
+  "All draft selections must be officially recorded by league administration.": "Všechny draftové volby musí být oficiálně zaznamenány správou ligy.",
+  "3.4 NO MID-SEASON SIGNINGS": "3.4 ŽÁDNÉ PODPISY ZA SEZÓNY",
+  "Players cannot independently sign for teams during an active season. The permitted methods of joining a team are:": "Hráči se nemohou během aktivní sezóny samostatně upsat k týmům. Povolené způsoby, jak se k týmu připojit, jsou:",
+  "1. Official player-for-player trade.": "1. Oficiální přestup hráč za hráče.",
+  "2. Official Walk-On allocation.": "2. Oficiální přidělení Walk-On hráče.",
+  "3. Official Entry Draft selection, where the league has made eligible players available.": "3. Oficiální výběr při vstupním draftu, pokud liga zpřístupnila způsobilé hráče.",
+  "Direct signings, unofficial transfers, private recruitment agreements and attempts to bypass the roster system are prohibited.": "Přímé podepisování, neoficiální přestupy, soukromé náborové dohody a pokusy obejít systém soupisek jsou zakázány.",
+  "4.1 GM RESPONSIBILITIES": "4.1 ODPOVĚDNOST GM",
+  "Every GM is responsible for:": "Každý GM odpovídá za:",
+  "Maintaining an accurate team roster.": "Vedení přesné soupisky týmu.",
+  "Ensuring all players are eligible.": "Zajištění, že jsou všichni hráči způsobilí.",
+  "Ensuring players follow the correct ability restrictions.": "Zajištění, že hráči dodržují správná omezení schopností.",
+  "Reporting trades and releases.": "Hlášení přestupů a uvolnění.",
+  "Ensuring Walk-Ons are officially allocated.": "Zajištění oficiálního přidělení Walk-On hráčů.",
+  "Reporting roster changes to league administration.": "Hlášení změn soupisky správě ligy.",
+  "Ensuring no ineligible player participates in competitive matches.": "Zajištění, že se do soutěžních zápasů nezapojí žádný nezpůsobilý hráč.",
+  "4.2 PLAYER ELIGIBILITY": "4.2 ZPŮSOBILOST HRÁČŮ",
+  "A player cannot represent two teams during the same season.": "Hráč nemůže v téže sezóně reprezentovat dva týmy.",
+  "Players cannot use alternate accounts to bypass registration restrictions.": "Hráči nesmějí používat vedlejší účty k obcházení pravidel registrace.",
+  "Players cannot play under another player's registered identity.": "Hráči nesmějí hrát pod registrovanou identitou jiného hráče.",
+  "Players cannot arrange unofficial transfers between teams.": "Hráči nesmějí domlouvat neoficiální přestupy mezi týmy.",
+  "Players must follow the ability restrictions of their currently registered team.": "Hráči musí dodržovat omezení schopností svého aktuálně registrovaného týmu.",
+  "League administration has final authority to determine player eligibility.": "Správa ligy má konečnou pravomoc určit způsobilost hráče.",
+  "4.3 VACANT ROSTER POSITIONS": "4.3 VOLNÁ MÍSTA V SOUPISCE",
+  "Teams cannot privately sign available players.": "Týmy nemohou dostupné hráče podepisovat soukromě.",
+  "All selections must be approved and recorded by league administration.": "Všechny výběry musí schválit a zaznamenat správa ligy.",
+  "Drafted players become permanently registered to their new team for that season.": "Draftovaní hráči se pro danou sezónu stávají trvale registrovanými hráči svého nového týmu.",
+  "5.1 OFFICIAL MATCH SCHEDULE": "5.1 OFICIÁLNÍ ROZPIS ZÁPASŮ",
+  "Tuesday & Thursday": "Úterý a čtvrtek",
+  "START TIME": "ZAČÁTEK",
+  "21:30 CET": "21:30 CET",
+  "PERIOD LENGTH": "DÉLKA PERIODY",
+  "5 minutes": "5 minut",
+  "SERVER HOST": "HOSTITEL SERVERU",
+  "Home team": "Domácí tým",
+  "All fixtures must be played at the official scheduled time unless both GMs agree to an alternative arrangement.": "Všechna utkání se musí odehrát v oficiálně naplánovaný čas, pokud oba GM nedohodnou jiné řešení.",
+  "5.2 MATCH HOSTING": "5.2 HOSTOVÁNÍ ZÁPASU",
+  "The home team is responsible for creating and hosting the match.": "Domácí tým odpovídá za vytvoření a hostování zápasu.",
+  "The home team must select the correct match settings.": "Domácí tým musí vybrat správná herní nastavení.",
+  "Both teams are responsible for checking the settings before the match begins.": "Oba týmy odpovídají za kontrolu nastavení před začátkem zápasu.",
+  "Incorrect settings must be corrected before play starts.": "Nesprávná nastavení musí být opravena, než začne hra.",
+  "Any disputes regarding hosting or match settings must be reported to league administration.": "Spory týkající se hostování nebo nastavení zápasu musí být nahlášeny správě ligy.",
+  "5.3 REARRANGING FIXTURES": "5.3 PŘESUNY ZÁPASŮ",
+  "Fixtures may only be rearranged with agreement from both GMs.": "Zápasy lze přesunout pouze s dohodou obou GM.",
+  "Both teams must agree on the replacement date and time.": "Oba týmy se musí dohodnout na náhradním datu a čase.",
+  "The agreed arrangement must be communicated to league administration.": "Dohodnutý termín musí být sdělen správě ligy.",
+  "Once confirmed, the replacement date and time become the official fixture.": "Po potvrzení se náhradní datum a čas stávají oficiálním termínem zápasu.",
+  "Neither team may unilaterally change an agreed arrangement.": "Žádný tým nesmí dohodnutý termín změnit jednostranně.",
+  "A team cannot repeatedly delay a fixture without reasonable agreement from its opponent and league administration.": "Tým nesmí opakovaně odkládat zápas bez přiměřené dohody se soupeřem a správou ligy.",
+  "5.4 NO-SHOW POLICY: 10-MINUTE GRACE PERIOD": "5.4 PRAVIDLO NEDOSTAVENÍ: 10MINUTOVÁ KARENČNÍ DOBA",
+  "Teams must be ready to play at the scheduled start time.": "Týmy musí být připraveny hrát v naplánovaný čas začátku.",
+  "A team that fails to attend has a maximum of TEN MINUTES from the agreed start time to arrive and be ready.": "Tým, který se nedostaví, má nejvýše DESET MINUT od dohodnutého začátku na to, aby dorazil a byl připraven.",
+  "If a team has not arrived and is not ready to play after the ten-minute grace period, the opposing team may report a no-show.": "Pokud tým po desetiminutové karenční době nedorazil a není připraven hrát, může soupeř nahlásit nedostavení.",
+  "The absent team receives an automatic forfeit loss.": "Nepřítomný tým dostane automatickou kontumační prohru.",
+  "The result is recorded as a loss unless league administration approves an exception.": "Výsledek se eviduje jako prohra, pokud správa ligy neschválí výjimku.",
+  "The same ten-minute waiting period applies to rearranged fixtures.": "Stejná desetiminutová čekací doba platí i pro přesunuté zápasy.",
+  "Example: A fixture scheduled for 21:30 has a latest attendance deadline of 21:40.": "Příklad: zápas naplánovaný na 21:30 má poslední termín příchodu v 21:40.",
+  "5.5 REARRANGED FIXTURE NO-SHOWS": "5.5 NEDOSTAVENÍ U PŘESUNUTÝCH ZÁPASŮ",
+  "Agreeing to a rearranged fixture creates a commitment.": "Souhlas s přesunutým zápasem vytváří závazek.",
+  "A team cannot cancel without the opponent's agreement.": "Tým nemůže zápas zrušit bez souhlasu soupeře.",
+  "Failure to attend within ten minutes of the agreed start time results in an automatic forfeit loss.": "Nedostavení se do deseti minut od dohodnutého začátku vede k automatické kontumační prohře.",
+  "The opposing team is not required to agree to another rearrangement.": "Soupeř není povinen souhlasit s dalším přesunem.",
+  "Repeated rearrangement abuse may result in additional disciplinary action.": "Opakované zneužívání přesunů může vést k dalšímu disciplinárnímu opatření.",
+  "The following conduct is prohibited:": "Následující jednání je zakázáno:",
+  "Deliberately using an illegal player build.": "Úmyslné použití nelegálního buildu hráče.",
+  "Fielding an ineligible or unregistered player.": "Nasazení nezpůsobilého nebo neregistrovaného hráče.",
+  "Circumventing roster limits.": "Obcházení limitů soupisky.",
+  "Arranging unofficial trades or transfers.": "Domlouvání neoficiálních přestupů nebo převodů.",
+  "Using Walk-Ons to bypass registration restrictions.": "Použití Walk-On hráčů k obcházení pravidel registrace.",
+  "Sharing accounts or playing under another player's registered identity.": "Sdílení účtů nebo hraní pod registrovanou identitou jiného hráče.",
+  "Deliberately manipulating fixtures or match results.": "Úmyslné manipulování s rozpisem nebo výsledky zápasů.",
+  "Providing false information to league administration.": "Poskytování nepravdivých informací správě ligy.",
+  "Refusing to cooperate with legitimate league investigations.": "Odmítání spolupráce s oprávněným vyšetřováním ligy.",
+  "Exploiting loopholes to gain an unfair competitive advantage.": "Zneužívání mezer v pravidlech k získání nepoctivé soutěžní výhody.",
+  "All players and GMs are expected to compete fairly and respect the integrity of the competition.": "Od všech hráčů a GM se očekává férová soutěž a respekt k integritě soutěže.",
+  "League administration is responsible for investigating reported rule violations and determining appropriate sanctions.": "Správa ligy odpovídá za vyšetřování hlášených porušení pravidel a za určení odpovídajících sankcí.",
+  "7.1 OFFENCES AND POTENTIAL PUNISHMENTS": "7.1 PŘESTUPKY A MOŽNÉ TRESTY",
+  "ILLEGAL PLAYER BUILD": "NELEGÁLNÍ BUILD HRÁČE",
+  "UNREGISTERED PLAYER": "NEREGISTROVANÝ HRÁČ",
+  "INELIGIBLE PLAYER": "NEZPŮSOBILÝ HRÁČ",
+  "ILLEGAL TRADE": "NELEGÁLNÍ PŘESTUP",
+  "UNAUTHORISED SIGNING": "NEOPRÁVNĚNÝ PODPIS",
+  "ROSTER MANIPULATION": "MANIPULACE SOUPISKOU",
+  "NO-SHOW": "NEDOSTAVENÍ",
+  "REPEATED RULE VIOLATIONS": "OPAKOVANÁ PORUŠENÍ PRAVIDEL",
+  "REFUSAL TO COOPERATE": "ODMÍTNUTÍ SPOLUPRÁCE",
+  "Match forfeit": "Kontumační prohra zápasu",
+  "Trade reversal": "Zrušení přestupu",
+  "Player removal": "Odebrání hráče",
+  "Forfeit / suspension": "Kontumace / pozastavení",
+  "Automatic forfeit": "Automatická kontumace",
+  "Suspension / removal": "Pozastavení / odebrání",
+  "Disciplinary action": "Disciplinární opatření",
+  "7.2 INVESTIGATIONS": "7.2 VYŠETŘOVÁNÍ",
+  "League administration may request screenshots, match recordings, player builds or other evidence.": "Správa ligy může vyžádat snímky obrazovky, nahrávky zápasů, buildy hráčů nebo jiné důkazy.",
+  "Players and GMs must cooperate with investigations.": "Hráči a GM musí při vyšetřování spolupracovat.",
+  "League administration may review evidence before issuing a decision.": "Správa ligy může před vydáním rozhodnutí prověřit důkazy.",
+  "Deliberate deception or withholding relevant evidence may be treated as an additional violation.": "Úmyslné klamání nebo zadržování relevantních důkazů může být považováno za další porušení.",
+  "All reported breaches will be assessed based on the available evidence.": "Všechna nahlášená porušení budou posouzena podle dostupných důkazů.",
+  "7.3 FINAL AUTHORITY": "7.3 KONEČNÁ PRAVOMOC",
+  "League administration has final authority over rule interpretation.": "Správa ligy má konečnou pravomoc při výkladu pravidel.",
+  "GMs cannot independently override league regulations.": "GM nemohou samostatně přepsat pravidla ligy.",
+  "No team can approve an exception that affects another team's rights without league approval.": "Žádný tým nemůže schválit výjimku, která ovlivňuje práva jiného týmu, bez schválení ligou.",
+  "Decisions and approved exceptions must be recorded.": "Rozhodnutí a schválené výjimky musí být zaznamenány.",
+  "Any amendments to the rulebook must be communicated to all participating teams.": "Všechny změny pravidel musí být sděleny všem zúčastněným týmům.",
+  "1. Every player and GM is responsible for understanding the CHL rulebook.": "1. Každý hráč a GM odpovídá za pochopení pravidel CHL.",
+  "2. Not knowing a rule is not an acceptable defence.": "2. Neznání pravidla není přijatelná obrana.",
+  "3. No player, GM or team is above the rules.": "3. Žádný hráč, GM ani tým nestojí nad pravidly.",
+  "4. Rules apply equally to every participating team.": "4. Pravidla platí stejně pro každý zúčastněný tým.",
+  "5. Any action not explicitly permitted within the rulebook must receive league administration approval before being carried out.": "5. Každá akce, která není v pravidlech výslovně povolena, musí před provedením schválit správa ligy.",
+  "6. No team may exploit technicalities or loopholes to gain an unfair competitive advantage.": "6. Žádný tým nesmí zneužívat technikality nebo mezery v pravidlech k získání nepoctivé soutěžní výhody.",
+  "7. League administration reserves the right to investigate suspected breaches.": "7. Správa ligy si vyhrazuje právo prošetřit podezřelá porušení.",
+  "8. Any approved exception must be documented.": "8. Každá schválená výjimka musí být zdokumentována.",
+  "9. League administration may amend regulations when necessary, with changes communicated to all teams.": "9. Správa ligy může podle potřeby pravidla upravit, přičemž změny budou sděleny všem týmům.",
+  "10. These regulations apply throughout the entire season.": "10. Tato pravidla platí po celou sezónu.",
+  "ONE LEAGUE. ONE STANDARD.": "JEDNA LIGA. JEDEN STANDARD.",
+  "This document is the governing rulebook for all CHL teams, GMs and registered players. Participation in the CHL constitutes acceptance of these regulations. League administration has final authority over all official league matters.": "Tento dokument je závazný řád pro všechny týmy CHL, GM a registrované hráče. Účast v CHL znamená přijetí těchto pravidel. Správa ligy má konečnou pravomoc ve všech oficiálních záležitostech ligy.",
+  "COMPETITIVE INTEGRITY • FAIR PLAY • ACCOUNTABILITY": "INTEGRITA SOUTĚŽE • FAIR PLAY • ODPOVĚDNOST",
+  "Players must be selected through the official Entry Draft process.": "Hráči musí být vybráni prostřednictvím oficiálního vstupního draftu.",
+  "POWER FORWARD": "POWER FORWARD",
+  "DANGLER": "DANGLER",
+  "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable": "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable",
+  "SNIPER": "SNIPER",
+  "TWO-WAY DEFENDER / FORWARD": "TWO-WAY DEFENDER / FORWARD",
+  "Big Rig · Unstoppable · Warrior · Spark Plug": "Big Rig · Unstoppable · Warrior · Spark Plug",
+  "Tape to Tape · Send It · Ankle Breaker": "Tape to Tape · Send It · Ankle Breaker",
+  "Rocket · Send It · Pressure+ · One Timer": "Rocket · Send It · Pressure+ · One Timer",
+  "DEFENSIVE D-MAN": "DEFENSIVE D-MAN",
+  "Quick Release · One Timer · Backhand Beauty · Rocket": "Quick Release · One Timer · Backhand Beauty · Rocket",
+  "Ankle Breaker · Backhand Beauty · Pressure+": "Ankle Breaker · Backhand Beauty · Pressure+",
+  "OFFENSIVE DEFENDER": "OFFENSIVE DEFENDER",
+  "Quick Pick · Second Wind · Stick 'Em Up · No Contest": "Quick Pick · Second Wind · Stick 'Em Up · No Contest",
+  "Big Tipper · No Contest · Spark Plug · Born Leader": "Big Tipper · No Contest · Spark Plug · Born Leader",
+  "Stick 'Em Up · Quick Pick · No Contest · Warrior": "Stick 'Em Up · Quick Pick · No Contest · Warrior",
+  "ENFORCER": "ENFORCER",
+  "GRINDER": "GRINDER",
+  "PUCK MOVING DEFENSEMAN": "PUCK MOVING DEFENSEMAN",
+  "PLAYMAKER": "PLAYMAKER",
+  "Tape to Tape · Send It · Ankle Breaker · Quick Pick": "Tape to Tape · Send It · Ankle Breaker · Quick Pick"
+ },
+ "fi": {
+  "Overview": "Yleiskatsaus",
+  "OVERVIEW & KEY SETTINGS": "YLEISKATSAUS JA KESKEISET ASETUKSET",
+  "TEAM TIERS & ABILITY RESTRICTIONS": "JOUKKUETASOT JA KYKYRAJOITUKSET",
+  "WALK-ONS, TRADES & ROSTER RULES": "WALK-ON-PELAAJAT, SIIRROT JA KOKOONPANOSÄÄNNÖT",
+  "END-OF-SEASON REGULATIONS": "KAUDEN LOPUN MÄÄRÄYKSET",
+  "ROSTER MANAGEMENT & PLAYER ELIGIBILITY": "KOKOONPANON HALLINTA JA PELAAJIEN KELPOISUUS",
+  "MATCH DAY REGULATIONS": "OTTELUPÄIVÄN MÄÄRÄYKSET",
+  "FAIR PLAY & LEAGUE INTEGRITY": "REILU PELI JA SARJAN EHEYS",
+  "DISCIPLINARY PROCEDURES": "KURINPITOMENETTELY",
+  "GENERAL RULES & FINAL PROVISIONS": "YLEISET SÄÄNNÖT JA LOPPUMÄÄRÄYKSET",
+  "OFFICIAL RULEBOOK (Season 3)": "VIRALLINEN SÄÄNTÖKIRJA (kausi 3)",
+  "One league. One standard. Every CHL team, GM and registered player plays by these rules. Participation in the CHL means accepting them.": "Yksi sarja. Yksi standardi. Jokainen CHL-joukkue, GM ja rekisteröity pelaaja pelaa näiden sääntöjen mukaan. CHL:ään osallistuminen tarkoittaa niiden hyväksymistä.",
+  "CONTENTS": "SISÄLTÖ",
+  "LEAGUE FORMAT 1 TEAM TIERS & ABILITY RESTRICTIONS 2 WALK-ONS, TRADES & ROSTER RULES 3 END-OF-SEASON REGULATIONS 4 ROSTER MANAGEMENT & PLAYER ELIGIBILITY 5 MATCH DAY REGULATIONS 6 FAIR PLAY & LEAGUE INTEGRITY 7 DISCIPLINARY PROCEDURES 8 GENERAL RULES & FINAL PROVISIONS": "SARJAN MUOTO 1 JOUKKUETASOT JA KYKYRAJOITUKSET 2 WALK-ON-PELAAJAT, SIIRROT JA KOKOONPANOSÄÄNNÖT 3 KAUDEN LOPUN MÄÄRÄYKSET 4 KOKOONPANON HALLINTA JA PELAAJIEN KELPOISUUS 5 OTTELUPÄIVÄN MÄÄRÄYKSET 6 REILU PELI JA SARJAN EHEYS 7 KURINPITOMENETTELY 8 YLEISET SÄÄNNÖT JA LOPPUMÄÄRÄYKSET",
+  "KEY SETTINGS": "KESKEISET ASETUKSET",
+  "MATCH DAYS": "OTTELUPÄIVÄT",
+  "Tuesday & Thursday, 21:30 CET · 5-minute periods · the home team hosts": "Tiistaisin ja torstaisin klo 21.30 CET · 5 minuutin erät · kotijoukkue isännöi",
+  "POINTS": "PISTEET",
+  "Win: 2 pts · Overtime or shootout loss: 1 pt · Regulation loss: 0 pts": "Voitto: 2 p · tappio jatkoajalla tai rangaistuslaukauksilla: 1 p · tappio säännöllisellä peliajalla: 0 p",
+  "TIEBREAK": "TASAPISTEIDEN JÄRJESTYS",
+  "Teams level on points are split by wins first, then goal difference": "Tasapisteissä joukkueet järjestetään ensin voittojen ja sitten maalierotuksen mukaan",
+  "ROSTERS": "KOKOONPANOT",
+  "Up to 7 permanently registered players per team. Walk-Ons don't count towards this and are allocated by the league.": "Enintään 7 pysyvästi rekisteröityä pelaajaa joukkuetta kohden. Walk-on-pelaajat eivät lasketa tähän rajaan, ja sarja osoittaa heidät.",
+  "ROSTER LOCK": "KOKOONPANON LUKITUS",
+  "A player locks to his team after 4 regular-season appearances and can then only leave through a release.": "Pelaaja lukittuu joukkueeseensa neljän runkosarjaottelun jälkeen, ja sen jälkeen hän voi lähteä vain vapautuksen kautta.",
+  "ABILITIES": "KYVYT",
+  "Pro 0 · Competitive 1 · Core 2 · Development 3 Superstar Abilities per skater. Goalies can always use up to 3.": "Pro 0 · Competitive 1 · Core 2 · Development 3 Superstar-kykyä luistelijaa kohden. Maalivahdit voivat aina käyttää enintään 3.",
+  "NO-SHOWS": "POISSAOLOT",
+  "10-minute grace period, then an automatic forfeit loss.": "10 minuutin armonaika, minkä jälkeen automaattinen tappio.",
+  "RATINGS": "ARVIOINNIT",
+  "Explained on the Ratings page. A player needs 6 games before his first rating.": "Selitetty Arvioinnit-sivulla. Pelaajalla pitää olla 6 peliä ennen ensimmäistä arviointiaan.",
+  "LEAGUE FORMAT · REGULAR SEASON": "SARJAN MUOTO · RUNKOSARJA",
+  "THE POTS": "KORIT",
+  "To create a balanced schedule, every team is placed in one of four pots based on its current level.": "Tasapainoisen aikataulun takaamiseksi jokainen joukkue sijoitetaan yhteen neljästä koriin nykyisen tasonsa mukaan.",
+  "🥇 PRO": "🥇 PRO",
+  "🥈 COMPETITIVE": "🥈 COMPETITIVE",
+  "🥉 CORE": "🥉 CORE",
+  "🌱 DEVELOPMENT": "🌱 DEVELOPMENT",
+  "To be confirmed": "Vahvistetaan myöhemmin",
+  "OPPONENTS": "VASTUSTAJAT",
+  "Teams don't play every team. Each team plays 6 of the other 7, spread across the pots to give everyone a balanced and competitive schedule.": "Joukkueet eivät pelaa jokaista joukkuetta vastaan. Jokainen joukkue pelaa 6 muuta seitsemästä, jakautuen koreihin, jotta aikataulu on tasapainoinen ja kilpaileva.",
+  "HOME & AWAY": "KOTI JA VIERAS",
+  "Each of your 6 opponents is played twice: 🏠 1 home game · ✈️ 1 away game": "Jokaista 6 vastustajaasi vastaan pelataan kaksi kertaa: 🏠 1 kotipeli · ✈️ 1 vieraspeli",
+  "GAMES": "PELIT",
+  "12 regular-season games per team (6 opponents × 2). Teams can have played different numbers of games at any point, so check GP and PTS % in the standings.": "12 runkosarjapeliä joukkuetta kohden (6 vastustajaa × 2). Joukkueilla voi milloin tahansa olla erilainen määrä pelejä, joten tarkista PO ja PISTE-% sarjataulukosta.",
+  "LEAGUE FORMAT · 🏆 PLAYOFFS": "SARJAN MUOTO · 🏆 PUDOTUSPELIT",
+  "QUALIFICATION": "KARSINTA",
+  "At the end of the regular season, teams are split by their final position in the standings.": "Runkosarjan päätteeksi joukkueet jaetaan lopullisen sijoituksensa mukaan.",
+  "WINNERS BRACKET": "VOITTAJIEN LOHKO",
+  "Top 50% of the standings (places 1–4 with 8 teams)": "Taulukon ylempi 50 % (sijat 1–4, kun joukkueita on 8)",
+  "LOSERS BRACKET": "HÄVIJÖIDEN LOHKO",
+  "Bottom 50% of the standings (places 5–8 with 8 teams)": "Taulukon alempi 50 % (sijat 5–8, kun joukkueita on 8)",
+  "SERIES FORMAT": "SARJAMUOTO",
+  "Every playoff series is Best of 3.": "Jokainen pudotuspelisarja pelataan paremmuussarjana 2 voittoon.",
+  "CHL OFFICIAL LEAGUE RULEBOOK": "CHL:N VIRALLINEN SÄÄNTÖKIRJA",
+  "This rulebook governs all CHL teams, General Managers (GMs) and registered players. It establishes the official regulations for team tiers, player builds, Superstar Abilities, rosters, trades, releases, Walk-Ons, Entry Drafts and competitive matches.": "Tämä säännöstö koskee kaikkia CHL-joukkueita, general managereita (GM) ja rekisteröityjä pelaajia. Se määrittää virallisesti joukkuetasot, pelaajabuildit, Superstar-kyvyt, kokoonpanot, siirrot, vapautukset, walk-on-pelaajat, tulokkaiden draftit ja kilpailulliset ottelut.",
+  "All players and GMs are responsible for understanding and following these rules.": "Kaikki pelaajat ja GM:t vastaavat näiden sääntöjen ymmärtämisestä ja noudattamisesta.",
+  "Each team is assigned an official tier. The team's tier determines how many Superstar Abilities each individual skater is permitted to equip.": "Jokaiselle joukkueelle määritetään virallinen taso. Joukkueen taso määrää, kuinka monta Superstar-kykyä kukin luistelija saa käyttää.",
+  "1.1 TEAM ABILITY LIMITS": "1.1 JOUKKUEEN KYKYRAJAT",
+  "PRO TEAMS": "PRO-JOUKKUEET",
+  "Maximum 0 Superstar Abilities per skater. No Superstar Abilities permitted.": "Enintään 0 Superstar-kykyä luistelijaa kohden. Superstar-kyvyt eivät ole sallittuja.",
+  "COMPETITIVE TEAMS": "COMPETITIVE-JOUKKUEET",
+  "Maximum 1 Superstar Ability per skater.": "Enintään 1 Superstar-kyky luistelijaa kohden.",
+  "CORE TEAMS": "CORE-JOUKKUEET",
+  "Maximum 2 Superstar Abilities per skater.": "Enintään 2 Superstar-kykyä luistelijaa kohden.",
+  "DEVELOPMENT TEAMS": "DEVELOPMENT-JOUKKUEET",
+  "Maximum 3 Superstar Abilities per skater.": "Enintään 3 Superstar-kykyä luistelijaa kohden.",
+  "1.2 SKATER ABILITY RESTRICTIONS": "1.2 LUISTELIJOIDEN KYKYRAJOITUKSET",
+  "The ability limit applies individually to every skater.": "Kykyraja koskee jokaista luistelijaa yksilöllisesti.",
+  "Red, Blue and Gold Superstar Abilities all count towards the permitted limit.": "Punaiset, siniset ja kultaiset Superstar-kyvyt lasketaan kaikki sallittuun rajaan.",
+  "Players may equip fewer abilities than their maximum allowance.": "Pelaajat voivat käyttää vähemmän kykyjä kuin enimmäismäärä sallii.",
+  "Players cannot exceed their team's assigned ability limit.": "Pelaajat eivät saa ylittää joukkueelleen määrättyä kykyrajaa.",
+  "Players must select abilities from their registered play style's approved list.": "Pelaajien on valittava kykynsä rekisteröidyn pelityylinsä hyväksytystä listasta.",
+  "Players cannot equip abilities assigned to another play style.": "Pelaajat eivät saa käyttää toiselle pelityylille määrättyjä kykyjä.",
+  "Players cannot use abilities that are not included in the official CHL ability assignments.": "Pelaajat eivät saa käyttää kykyjä, jotka eivät kuulu CHL:n virallisiin kykymäärityksiin.",
+  "1.3 APPROVED PLAY-STYLE ABILITIES": "1.3 HYVÄKSYTYT PELITYYLIKYVYT",
+  "The following lists are exhaustive. No abilities outside these lists are permitted.": "Seuraavat listat ovat tyhjentäviä. Näiden listojen ulkopuolisia kykyjä ei sallita.",
+  "1.4 GOALIE ABILITY RESTRICTIONS": "1.4 MAALIVAHTIEN KYKYRAJOITUKSET",
+  "Goalies are exempt from team-tier ability restrictions.": "Maalivahdit ovat vapautettuja joukkuetason kykyrajoituksista.",
+  "All goalies may equip a maximum of THREE Superstar Abilities.": "Kaikki maalivahdit voivat käyttää enintään KOLMEA Superstar-kykyä.",
+  "This applies regardless of whether their team is Pro, Competitive, Core or Development.": "Tämä koskee kaikkia riippumatta siitä, onko heidän joukkueensa Pro, Competitive, Core vai Development.",
+  "Goalies may select any Superstar Abilities.": "Maalivahdit voivat valita mitä tahansa Superstar-kykyjä.",
+  "Goalies are not restricted by the skater play-style ability lists.": "Maalivahteja eivät rajoita luistelijoiden pelityylikykylistat.",
+  "Goalies cannot exceed three Superstar Abilities.": "Maalivahdit eivät voi ylittää kolmea Superstar-kykyä.",
+  "Example: A Pro team's skaters cannot use abilities, but its goalie may still equip three.": "Esimerkki: Pro-joukkueen luistelijat eivät voi käyttää kykyjä, mutta sen maalivahti voi silti käyttää kolmea.",
+  "1.5 PLAYER BUILD CHANGES": "1.5 PELAAJIEN BUILDIEN MUUTOKSET",
+  "Players may change their player build at any time during the season.": "Pelaajat voivat muuttaa buildiaan milloin tahansa kauden aikana.",
+  "Players may change their position, play style, attributes and Superstar Abilities.": "Pelaajat voivat muuttaa positiotaan, pelityyliään, ominaisuuksiaan ja Superstar-kykyjään.",
+  "No league administration approval is required for compliant build changes.": "Säännöt täyttävät buildimuutokset eivät vaadi sarjan hallinnon hyväksyntää.",
+  "All builds must comply with the player's registered team's tier.": "Kaikkien buildien on vastattava pelaajan rekisteröidyn joukkueen tasoa.",
+  "Players must use a legal build before entering a competitive match.": "Pelaajilla on oltava laillinen build ennen kilpailullisen ottelun aloittamista.",
+  "Players cannot change builds during a competitive match to bypass restrictions.": "Pelaajat eivät saa vaihtaa buildia kilpailullisen ottelun aikana rajoitusten kiertämiseksi.",
+  "1.6 BUILD ENFORCEMENT": "1.6 BUILDIEN VALVONTA",
+  "League administration may request screenshots or evidence of any player's build.": "Sarjan hallinto voi pyytää kuvakaappauksia tai muuta todistusaineistoa minkä tahansa pelaajan buildista.",
+  "Players must cooperate with build inspections.": "Pelaajien on osallistuttava buildien tarkastuksiin.",
+  "Any player found using an illegal build is in breach of league regulations.": "Pelaaja, jonka havaitaan käyttävän laitonta buildia, rikkoo sarjan sääntöjä.",
+  "An illegal build may result in a match forfeit.": "Laiton build voi johtaa ottelun hylkäämiseen eli automaattiseen tappioon.",
+  "The player must correct the build before participating in another competitive match.": "Pelaajan on korjattava build ennen kuin hän osallistuu seuraavaan kilpailulliseen otteluun.",
+  "Deliberate or repeated violations may result in suspension or further disciplinary action.": "Tahalliset tai toistuvat rikkomukset voivat johtaa pelikieltoon tai muuhun kurinpitotoimeen.",
+  "2.1 ROSTER LIMITS": "2.1 KOKOONPANORAJAT",
+  "Each team may have a maximum of SEVEN permanently registered players.": "Joukkueella voi olla enintään SEITSEMÄN pysyvästi rekisteröityä pelaajaa.",
+  "Walk-Ons do not count towards the seven-player permanent roster limit.": "Walk-on-pelaajat eivät lasketa seitsemän pelaajan pysyvään kokoonpanorajaan.",
+  "All players must be officially registered before participating in competitive matches.": "Kaikkien pelaajien on oltava virallisesti rekisteröityjä ennen kilpailullisiin otteluihin osallistumista.",
+  "A player cannot represent multiple teams during the same season.": "Pelaaja ei voi edustaa useampaa joukkuetta saman kauden aikana.",
+  "Teams are responsible for maintaining accurate and up-to-date rosters.": "Joukkueet vastaavat tarkkojen ja ajantasaisten kokoonpanojen ylläpidosta.",
+  "2.2 FOUR-GAME ROSTER LOCK": "2.2 NELJÄN PELIN KOKOONPANOLUKITUS",
+  "A player becomes permanently locked to their team after completing FOUR competitive regular-season appearances. The following rules apply:": "Pelaaja lukittuu pysyvästi joukkueeseensa, kun hän on pelannut NELJÄ kilpailullista runkosarjaottelua. Seuraavia sääntöjä sovelletaan:",
+  "Only competitive regular-season appearances count.": "Lasketaan vain kilpailulliset runkosarjaottelut.",
+  "Playoff appearances do not count.": "Pudotuspeliottelut eivät lasketa.",
+  "Friendly matches do not count.": "Harjoitusottelut eivät lasketa.",
+  "Training games do not count.": "Harjoituspelit eivät lasketa.",
+  "A player must actually participate for an appearance to count.": "Ottelu lasketaan vain, jos pelaaja oikeasti osallistui siihen.",
+  "Being registered, scheduled or listed as a substitute without playing does not count.": "Rekisteröinti, aikatauluun merkintä tai varamiehenä listaaminen ilman pelaamista ei lasketa.",
+  "Once a player reaches four qualifying appearances, they cannot be traded for the remainder of that season.": "Kun pelaaja saavuttaa neljä hyväksyttävää ottelua, häntä ei voi siirtää loppukauden ajaksi.",
+  "Locked players can only leave through an official release.": "Lukitut pelaajat voivat lähteä vain virallisen vapautuksen kautta.",
+  "The four-game lock applies regardless of the player's position, performance or reason for joining the team.": "Neljän pelin lukitus koskee kaikkia pelaajan position, suorituksen tai syyn joukkueeseen liittymiselle.",
+  "2.3 TRADES": "2.3 SIIRROT",
+  "Trades are permitted before a player completes four competitive regular-season appearances. Every trade must follow these conditions:": "Siirrot ovat sallittuja ennen kuin pelaaja on pelannut neljä kilpailullista runkosarjaottelua. Jokaisen siirron on täytettävä seuraavat ehdot:",
+  "Player-for-player trades only.": "Vain pelaaja-pelaaja-vaihdot.",
+  "Both GMs must explicitly agree.": "Molempien GM:ien on nimenomaisesti sovittava siirrosta.",
+  "League administration must be informed and must record the trade before it takes effect.": "Sarjan hallintoa on tiedotettava, ja sen on kirjattava siirto ennen kuin se astuu voimaan.",
+  "No additional players, draft picks, money or other compensation may be included.": "Mukaan ei saa liittää muita pelaajia, varausvuoroja, rahaa tai muuta korvausta.",
+  "Conditional trades are prohibited.": "Ehdolliset siirrot ovat kiellettyjä.",
+  "Trades cannot be reversed once officially approved.": "Virallisesti hyväksyttyä siirtoa ei voi peruuttaa.",
+  "Both players become registered to their new teams for the remainder of the season.": "Molemmat pelaajat rekisteröidään uusiin joukkueisiinsa loppukaudeksi.",
+  "The following players cannot be traded:": "Seuraavia pelaajia ei voi siirtää:",
+  "Players who have completed four regular-season appearances.": "Pelaajat, jotka ovat pelanneet neljä runkosarjaottelua.",
+  "Walk-Ons.": "Walk-on-pelaajat.",
+  "Released players.": "Vapautetut pelaajat.",
+  "Trades cannot be used to bypass roster restrictions or player eligibility rules.": "Siirtoja ei voi käyttää kokoonpanorajojen tai pelaajien kelpoisuussääntöjen kiertämiseen.",
+  "2.4 PLAYER RELEASES": "2.4 PELAAJIEN VAPAUTUKSET",
+  "A GM may release any permanently registered player at any point during the season.": "GM voi vapauttaa minkä tahansa pysyvästi rekisteröidyn pelaajan milloin tahansa kauden aikana.",
+  "A release is permanent for the remainder of that season.": "Vapautus on pysyvä loppukauden ajan.",
+  "Released players cannot join another team during the same season.": "Vapautetut pelaajat eivät voi liittyä toiseen joukkueeseen saman kauden aikana.",
+  "Released players cannot return to their original team during that season.": "Vapautetut pelaajat eivät voi palata alkuperäiseen joukkueeseensa kyseisen kauden aikana.",
+  "The releasing team receives the number one available Entry Draft player as a replacement.": "Vapauttava joukkue saa korvaajaksi tulokkaiden draftin parhaan vapaana olevan pelaajan.",
+  "This replacement player enters the team as a Walk-On.": "Tämä korvaava pelaaja tulee joukkueeseen walk-on-pelaajana.",
+  "A release cannot be reversed once processed.": "Käsiteltyä vapautusta ei voi peruuttaa.",
+  "Released players become eligible for the following season's Entry Draft.": "Vapautetut pelaajat ovat kelpoisia seuraavan kauden tulokkaiden draftiin.",
+  "2.5 WALK-ONS": "2.5 WALK-ON-PELAAJAT",
+  "Walk-Ons are temporary replacement players allocated through the official league system.": "Walk-on-pelaajat ovat tilapäisiä korvaajia, jotka sarjan virallinen järjestelmä osoittaa.",
+  "Walk-Ons fill vacant roster positions.": "Walk-on-pelaajat täyttävät vapaita kokoonpanopaikkoja.",
+  "Walk-Ons can participate until the end of the current season, unless removed by league administration.": "Walk-on-pelaajat voivat pelata nykyisen kauden loppuun asti, ellei sarjan hallinto poista heitä.",
+  "Walk-Ons cannot be traded.": "Walk-on-pelaajia ei voi siirtää.",
+  "Walk-Ons are not permanently owned by the team.": "Joukkue ei omista walk-on-pelaajia pysyvästi.",
+  "Walk-Ons cannot transfer themselves to another team.": "Walk-on-pelaajat eivät voi siirtyä itse toiseen joukkueeseen.",
+  "Walk-Ons do not automatically retain their position next season.": "Walk-on-pelaajat eivät automaattisesti säilytä paikkaansa seuraavalla kaudella.",
+  "Walk-Ons can enter the following season's Entry Draft.": "Walk-on-pelaajat voivat osallistua seuraavan kauden tulokkaiden draftiin.",
+  "Walk-Ons are temporary replacements, not permanent signings.": "Walk-on-pelaajat ovat tilapäisiä korvaajia, eivät pysyviä sopimuksia.",
+  "3.1 RETURNING TEAMS": "3.1 PALAAVAT JOUKKUEET",
+  "If a team confirms its participation in the following season:": "Jos joukkue vahvistaa osallistumisensa seuraavalle kaudelle:",
+  "Its existing permanent roster carries over.": "Sen nykyinen pysyvä kokoonpano siirtyy seuraavalle kaudelle.",
+  "All permanently registered players remain with that team.": "Kaikki pysyvästi rekisteröidyt pelaajat jäävät joukkueeseen.",
+  "Players cannot independently leave their team.": "Pelaajat eivät voi lähteä joukkueestaan omin päin.",
+  "Players can only move through the official trade or release systems.": "Pelaajat voivat siirtyä vain virallisten siirto- tai vapautusjärjestelmien kautta.",
+  "Vacant permanent roster positions can be filled through the Entry Draft.": "Vapaat pysyvät kokoonpanopaikat voidaan täyttää tulokkaiden draftin kautta.",
+  "Teams with fewer than seven permanent players may draft available eligible players.": "Joukkueet, joilla on alle seitsemän pysyvää pelaajaa, voivat draftata saatavilla olevia kelpoisia pelaajia.",
+  "Walk-Ons do not automatically become permanent players.": "Walk-on-pelaajista ei automaattisesti tule pysyviä pelaajia.",
+  "A returning team's permanent roster remains locked unless an authorised roster transaction takes place.": "Palaavan joukkueen pysyvä kokoonpano pysyy lukittuna, ellei hyväksyttyä kokoonpanomuutosta tehdä.",
+  "3.2 TEAMS THAT FOLD": "3.2 LOPETTAVAT JOUKKUEET",
+  "If a team folds or withdraws from the league:": "Jos joukkue lopettaa tai vetäytyy sarjasta:",
+  "All permanently registered players become eligible for the next Entry Draft.": "Kaikista pysyvästi rekisteröidyistä pelaajista tulee kelpoisia seuraavaan tulokkaiden draftiin.",
+  "Players lose their previous team registration.": "Pelaajat menettävät aiemman joukkuerekisteröintinsä.",
+  "No player automatically transfers to another team.": "Yksikään pelaaja ei siirry automaattisesti toiseen joukkueeseen.",
+  "All eligible players enter the official draft pool.": "Kaikki kelpoiset pelaajat siirtyvät virallisen draftin altaaseen.",
+  "3.3 ENTRY DRAFT": "3.3 TULOKKAIDEN DRAFT",
+  "The Entry Draft consists of:": "Tulokkaiden draft koostuu seuraavista:",
+  "1. New players entering the league.": "1. Sarjaan tulevat uudet pelaajat.",
+  "2. Returning Walk-Ons.": "2. Palaavat walk-on-pelaajat.",
+  "3. Players from folded teams.": "3. Lopettaneiden joukkueiden pelaajat.",
+  "4. Players released during the previous season.": "4. Edellisen kauden aikana vapautetut pelaajat.",
+  "Draft regulations:": "Draft-säännöt:",
+  "Players can only join teams through the official Entry Draft process.": "Pelaajat voivat liittyä joukkueisiin vain virallisen tulokkaiden draftin kautta.",
+  "Once drafted, a player becomes permanently registered to that team for the season.": "Draftauksen jälkeen pelaaja rekisteröidään pysyvästi kyseiseen joukkueeseen kaudeksi.",
+  "Drafted players cannot independently select another team.": "Draftatut pelaajat eivät voi itse valita toista joukkuetta.",
+  "Drafted players are subject to the four-game roster lock.": "Draftattuihin pelaajiin sovelletaan neljän pelin kokoonpanolukitusta.",
+  "Drafted players cannot be transferred outside the official trade system.": "Draftattuja pelaajia ei voi siirtää virallisen siirtojärjestelmän ulkopuolella.",
+  "All draft selections must be officially recorded by league administration.": "Sarjan hallinnon on kirjattava kaikki draft-valinnat virallisesti.",
+  "3.4 NO MID-SEASON SIGNINGS": "3.4 EI SOPIMUKSIA KESKEN KAUDEN",
+  "Players cannot independently sign for teams during an active season. The permitted methods of joining a team are:": "Pelaajat eivät voi itse allekirjoittaa joukkueisiin aktiivisen kauden aikana. Sallitut tavat liittyä joukkueeseen ovat:",
+  "1. Official player-for-player trade.": "1. Virallinen pelaaja-pelaaja-siirto.",
+  "2. Official Walk-On allocation.": "2. Virallinen walk-on-osoitus.",
+  "3. Official Entry Draft selection, where the league has made eligible players available.": "3. Virallinen tulokkaiden draft-valinta, kun sarja on asettanut kelpoisia pelaajia saataville.",
+  "Direct signings, unofficial transfers, private recruitment agreements and attempts to bypass the roster system are prohibited.": "Suorat sopimukset, epäviralliset siirrot, yksityiset rekrytointisopimukset ja yritykset kiertää kokoonpanojärjestelmä ovat kiellettyjä.",
+  "4.1 GM RESPONSIBILITIES": "4.1 GM:IEN VASTUUT",
+  "Every GM is responsible for:": "Jokainen GM vastaa seuraavista:",
+  "Maintaining an accurate team roster.": "Joukkueen kokoonpanon pitäminen ajantasaisena.",
+  "Ensuring all players are eligible.": "Sen varmistaminen, että kaikki pelaajat ovat kelpoisia.",
+  "Ensuring players follow the correct ability restrictions.": "Sen varmistaminen, että pelaajat noudattavat oikeita kykyrajoituksia.",
+  "Reporting trades and releases.": "Siirtojen ja vapautusten ilmoittaminen.",
+  "Ensuring Walk-Ons are officially allocated.": "Sen varmistaminen, että walk-on-pelaajat on osoitettu virallisesti.",
+  "Reporting roster changes to league administration.": "Kokoonpanomuutosten ilmoittaminen sarjan hallinnolle.",
+  "Ensuring no ineligible player participates in competitive matches.": "Sen varmistaminen, ettei kilpailullisiin otteluihin osallistu yhtään ei-kelpoista pelaajaa.",
+  "4.2 PLAYER ELIGIBILITY": "4.2 PELAAJIEN KELPOISUUS",
+  "A player cannot represent two teams during the same season.": "Pelaaja ei voi edustaa kahta joukkuetta saman kauden aikana.",
+  "Players cannot use alternate accounts to bypass registration restrictions.": "Pelaajat eivät saa käyttää vaihtoehtoisia tilejä rekisteröintirajoitusten kiertämiseen.",
+  "Players cannot play under another player's registered identity.": "Pelaajat eivät voi pelata toisen pelaajan rekisteröidyllä henkilöllisyydellä.",
+  "Players cannot arrange unofficial transfers between teams.": "Pelaajat eivät voi sopia epävirallisia siirtoja joukkueiden välillä.",
+  "Players must follow the ability restrictions of their currently registered team.": "Pelaajien on noudatettava tällä hetkellä rekisteröidyn joukkueensa kykyrajoituksia.",
+  "League administration has final authority to determine player eligibility.": "Sarjan hallinnolla on viimeinen sananvalta pelaajien kelpoisuuden määrittämisessä.",
+  "4.3 VACANT ROSTER POSITIONS": "4.3 VAPAAT KOKOONPANOPAIKAT",
+  "Teams cannot privately sign available players.": "Joukkueet eivät voi allekirjoittaa saatavilla olevia pelaajia yksityisesti.",
+  "All selections must be approved and recorded by league administration.": "Sarjan hallinnon on hyväksyttävä ja kirjattava kaikki valinnat.",
+  "Drafted players become permanently registered to their new team for that season.": "Draftatut pelaajat rekisteröidään pysyvästi uuteen joukkueeseensa kyseiselle kaudelle.",
+  "5.1 OFFICIAL MATCH SCHEDULE": "5.1 VIRALLINEN OTTELUAIKATAULU",
+  "Tuesday & Thursday": "Tiistai ja torstai",
+  "START TIME": "ALKAMISAIKA",
+  "21:30 CET": "klo 21.30 CET",
+  "PERIOD LENGTH": "ERÄN PITUUS",
+  "5 minutes": "5 minuuttia",
+  "SERVER HOST": "PALVELIMEN ISÄNTÄ",
+  "Home team": "Kotijoukkue",
+  "All fixtures must be played at the official scheduled time unless both GMs agree to an alternative arrangement.": "Kaikki ottelut on pelattava virallisesti sovittuna aikana, ellei molemmat GM:t sovi toisesta järjestelystä.",
+  "5.2 MATCH HOSTING": "5.2 OTTELUN ISÄNNÖINTI",
+  "The home team is responsible for creating and hosting the match.": "Kotijoukkue vastaa ottelun luomisesta ja isännöinnistä.",
+  "The home team must select the correct match settings.": "Kotijoukkueen on valittava oikeat ottelun asetukset.",
+  "Both teams are responsible for checking the settings before the match begins.": "Molemmat joukkueet vastaavat asetusten tarkistamisesta ennen ottelun alkua.",
+  "Incorrect settings must be corrected before play starts.": "Virheelliset asetukset on korjattava ennen pelin alkua.",
+  "Any disputes regarding hosting or match settings must be reported to league administration.": "Isännöintiä tai ottelun asetuksia koskevat erimielisyydet on ilmoitettava sarjan hallinnolle.",
+  "5.3 REARRANGING FIXTURES": "5.3 OTTELUIDEN SIIRTÄMINEN",
+  "Fixtures may only be rearranged with agreement from both GMs.": "Otteluita voi siirtää vain molempien GM:ien sopimuksella.",
+  "Both teams must agree on the replacement date and time.": "Molempien joukkueiden on sovittava uudesta päivästä ja kellonajasta.",
+  "The agreed arrangement must be communicated to league administration.": "Sovittu järjestely on ilmoitettava sarjan hallinnolle.",
+  "Once confirmed, the replacement date and time become the official fixture.": "Kun uusi päivä ja kellonaika on vahvistettu, niistä tulee virallinen ottelun ajankohta.",
+  "Neither team may unilaterally change an agreed arrangement.": "Kumpikaan joukkue ei saa muuttaa sovittua järjestelyä yksipuolisesti.",
+  "A team cannot repeatedly delay a fixture without reasonable agreement from its opponent and league administration.": "Joukkue ei saa toistuvasti lykätä ottelua ilman kohtuullista sopimusta vastustajan ja sarjan hallinnon kanssa.",
+  "5.4 NO-SHOW POLICY: 10-MINUTE GRACE PERIOD": "5.4 POISSAOLOSÄÄNTÖ: 10 MINUUTIN ARMONAIKA",
+  "Teams must be ready to play at the scheduled start time.": "Joukkueiden on oltava valmiina pelaamaan sovittuna alkamisaikana.",
+  "A team that fails to attend has a maximum of TEN MINUTES from the agreed start time to arrive and be ready.": "Joukkueella, joka ei saavu paikalle, on sovitusta aloitusajasta enintään KYMMENEN MINUUTTIA aikaa saapua ja olla valmiina.",
+  "If a team has not arrived and is not ready to play after the ten-minute grace period, the opposing team may report a no-show.": "Jos joukkue ei ole saapunut eikä ole valmis pelaamaan kymmenen minuutin armonajan jälkeen, vastustaja voi ilmoittaa poissaolosta.",
+  "The absent team receives an automatic forfeit loss.": "Poissaoleva joukkue saa automaattisen hylkäystappion.",
+  "The result is recorded as a loss unless league administration approves an exception.": "Tulos kirjataan tappioksi, ellei sarjan hallinto hyväksy poikkeusta.",
+  "The same ten-minute waiting period applies to rearranged fixtures.": "Sama kymmenen minuutin odotusaika koskee myös siirrettyjä otteluita.",
+  "Example: A fixture scheduled for 21:30 has a latest attendance deadline of 21:40.": "Esimerkki: klo 21.30 alkavan ottelun viimeinen saapumisaika on klo 21.40.",
+  "5.5 REARRANGED FIXTURE NO-SHOWS": "5.5 SIIRRETTYJEN OTTELUIDEN POISSAOLOT",
+  "Agreeing to a rearranged fixture creates a commitment.": "Siirretyn ottelun hyväksyminen luo sitoumuksen.",
+  "A team cannot cancel without the opponent's agreement.": "Joukkue ei voi perua ottelua ilman vastustajan suostumusta.",
+  "Failure to attend within ten minutes of the agreed start time results in an automatic forfeit loss.": "Jos ei saavu kymmenen minuutin kuluessa sovitusta aloitusajasta, seuraa automaattinen hylkäystappio.",
+  "The opposing team is not required to agree to another rearrangement.": "Vastustajan ei tarvitse suostua uuteen siirtoon.",
+  "Repeated rearrangement abuse may result in additional disciplinary action.": "Toistuva siirtojen väärinkäyttö voi johtaa lisäkurinpitotoimiin.",
+  "The following conduct is prohibited:": "Seuraava toiminta on kiellettyä:",
+  "Deliberately using an illegal player build.": "Laittoman pelaajabuildin tahallinen käyttö.",
+  "Fielding an ineligible or unregistered player.": "Ei-kelpoisen tai rekisteröimättömän pelaajan kentälle asettaminen.",
+  "Circumventing roster limits.": "Kokoonpanorajojen kiertäminen.",
+  "Arranging unofficial trades or transfers.": "Epävirallisten siirtojen tai kauppojen järjestäminen.",
+  "Using Walk-Ons to bypass registration restrictions.": "Walk-on-pelaajien käyttö rekisteröintirajoitusten kiertämiseen.",
+  "Sharing accounts or playing under another player's registered identity.": "Tilien jakaminen tai pelaaminen toisen pelaajan rekisteröidyllä henkilöllisyydellä.",
+  "Deliberately manipulating fixtures or match results.": "Otteluaikataulujen tai ottelutulosten tahallinen manipulointi.",
+  "Providing false information to league administration.": "Väärän tiedon antaminen sarjan hallinnolle.",
+  "Refusing to cooperate with legitimate league investigations.": "Yhteistyöstä kieltäytyminen oikeutettujen sarjan tutkimusten kanssa.",
+  "Exploiting loopholes to gain an unfair competitive advantage.": "Lainsäännön aukkojen hyödyntäminen epäreilun kilpailuedun saamiseksi.",
+  "All players and GMs are expected to compete fairly and respect the integrity of the competition.": "Kaikkien pelaajien ja GM:ien odotetaan kilpailevan reilusti ja kunnioittavan kilpailun eheyttä.",
+  "League administration is responsible for investigating reported rule violations and determining appropriate sanctions.": "Sarjan hallinto vastaa ilmoitettujen sääntörikkomusten tutkimisesta ja sopivien seuraamusten määräämisestä.",
+  "7.1 OFFENCES AND POTENTIAL PUNISHMENTS": "7.1 RIKKOMUKSET JA MAHDOLLISET RANGAISTUKSET",
+  "ILLEGAL PLAYER BUILD": "LAITON PELAAJABUILD",
+  "UNREGISTERED PLAYER": "REKISTERÖIMÄTÖN PELAAJA",
+  "INELIGIBLE PLAYER": "EI-KELPOINEN PELAAJA",
+  "ILLEGAL TRADE": "LAITON SIIRTO",
+  "UNAUTHORISED SIGNING": "LUVATON SOPIMUS",
+  "ROSTER MANIPULATION": "KOKOONPANON MANIPULOINTI",
+  "NO-SHOW": "POISSAOLO",
+  "REPEATED RULE VIOLATIONS": "TOISTUVAT SÄÄNTÖRIKKOMUKSET",
+  "REFUSAL TO COOPERATE": "YHTEISTYÖSTÄ KIELTÄYTYMINEN",
+  "Match forfeit": "Ottelun hylkäys",
+  "Trade reversal": "Siirron peruminen",
+  "Player removal": "Pelaajan poisto",
+  "Forfeit / suspension": "Hylkäys / pelikielto",
+  "Automatic forfeit": "Automaattinen hylkäys",
+  "Suspension / removal": "Pelikielto / poisto",
+  "Disciplinary action": "Kurinpitotoimi",
+  "7.2 INVESTIGATIONS": "7.2 TUTKINNAT",
+  "League administration may request screenshots, match recordings, player builds or other evidence.": "Sarjan hallinto voi pyytää kuvakaappauksia, ottelutallenteita, pelaajabuildeja tai muuta todistusaineistoa.",
+  "Players and GMs must cooperate with investigations.": "Pelaajien ja GM:ien on osallistuttava tutkintoihin.",
+  "League administration may review evidence before issuing a decision.": "Sarjan hallinto voi tarkastella todisteita ennen päätöksen antamista.",
+  "Deliberate deception or withholding relevant evidence may be treated as an additional violation.": "Tahallinen harhauttaminen tai olennaisen todistusaineiston salaaminen voidaan katsoa lisärikkomukseksi.",
+  "All reported breaches will be assessed based on the available evidence.": "Kaikki ilmoitetut rikkomukset arvioidaan saatavilla olevan todistusaineiston perusteella.",
+  "7.3 FINAL AUTHORITY": "7.3 LOPULLINEN PÄÄTÖSVALTA",
+  "League administration has final authority over rule interpretation.": "Sarjan hallinnolla on lopullinen päätäntävalta sääntöjen tulkinnasta.",
+  "GMs cannot independently override league regulations.": "GM:t eivät voi itsenäisesti ohittaa sarjan määräyksiä.",
+  "No team can approve an exception that affects another team's rights without league approval.": "Yksikään joukkue ei voi hyväksyä poikkeusta, joka vaikuttaa toisen joukkueen oikeuksiin, ilman sarjan hyväksyntää.",
+  "Decisions and approved exceptions must be recorded.": "Päätökset ja hyväksytyt poikkeukset on kirjattava.",
+  "Any amendments to the rulebook must be communicated to all participating teams.": "Kaikista säännöstön muutoksista on tiedotettava kaikille mukana oleville joukkueille.",
+  "1. Every player and GM is responsible for understanding the CHL rulebook.": "1. Jokainen pelaaja ja GM vastaa CHL:n säännöstön ymmärtämisestä.",
+  "2. Not knowing a rule is not an acceptable defence.": "2. Säännön tuntematta jättäminen ei ole hyväksyttävä puolustus.",
+  "3. No player, GM or team is above the rules.": "3. Mikään pelaaja, GM tai joukkue ei ole sääntöjen yläpuolella.",
+  "4. Rules apply equally to every participating team.": "4. Säännöt koskevat yhtä lailla jokaista mukana olevaa joukkuetta.",
+  "5. Any action not explicitly permitted within the rulebook must receive league administration approval before being carried out.": "5. Jokainen säännöstössä nimenomaisesti sallimaton toimi on hyväksytettävä sarjan hallinnolla ennen toteuttamista.",
+  "6. No team may exploit technicalities or loopholes to gain an unfair competitive advantage.": "6. Joukkue ei saa hyödyntää teknisiä seikkoja tai aukkoja epäreilun kilpailuedun saamiseksi.",
+  "7. League administration reserves the right to investigate suspected breaches.": "7. Sarjan hallinto pidättää oikeuden tutkia epäiltyjä rikkomuksia.",
+  "8. Any approved exception must be documented.": "8. Jokainen hyväksytty poikkeus on dokumentoitava.",
+  "9. League administration may amend regulations when necessary, with changes communicated to all teams.": "9. Sarjan hallinto voi tarvittaessa muuttaa määräyksiä, ja muutoksista tiedotetaan kaikille joukkueille.",
+  "10. These regulations apply throughout the entire season.": "10. Nämä määräykset ovat voimassa koko kauden ajan.",
+  "ONE LEAGUE. ONE STANDARD.": "YKSI SARJA. YKSI STANDARDI.",
+  "This document is the governing rulebook for all CHL teams, GMs and registered players. Participation in the CHL constitutes acceptance of these regulations. League administration has final authority over all official league matters.": "Tämä asiakirja on kaikkia CHL-joukkueita, GM:ejä ja rekisteröityjä pelaajia koskeva säännöstö. CHL:ään osallistuminen tarkoittaa näiden määräysten hyväksymistä. Sarjan hallinnolla on lopullinen päätäntävalta kaikissa virallisissa sarja-asioissa.",
+  "COMPETITIVE INTEGRITY • FAIR PLAY • ACCOUNTABILITY": "KILPAILULLINEN EHEYS • REILU PELI • VASTUULLISUUS",
+  "Players must be selected through the official Entry Draft process.": "Pelaajat on valittava virallisen tulokkaiden draftin kautta.",
+  "POWER FORWARD": "POWER FORWARD",
+  "DANGLER": "DANGLER",
+  "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable": "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable",
+  "SNIPER": "SNIPER",
+  "TWO-WAY DEFENDER / FORWARD": "TWO-WAY DEFENDER / FORWARD",
+  "Big Rig · Unstoppable · Warrior · Spark Plug": "Big Rig · Unstoppable · Warrior · Spark Plug",
+  "Tape to Tape · Send It · Ankle Breaker": "Tape to Tape · Send It · Ankle Breaker",
+  "Rocket · Send It · Pressure+ · One Timer": "Rocket · Send It · Pressure+ · One Timer",
+  "DEFENSIVE D-MAN": "DEFENSIVE D-MAN",
+  "Quick Release · One Timer · Backhand Beauty · Rocket": "Quick Release · One Timer · Backhand Beauty · Rocket",
+  "Ankle Breaker · Backhand Beauty · Pressure+": "Ankle Breaker · Backhand Beauty · Pressure+",
+  "OFFENSIVE DEFENDER": "OFFENSIVE DEFENDER",
+  "Quick Pick · Second Wind · Stick 'Em Up · No Contest": "Quick Pick · Second Wind · Stick 'Em Up · No Contest",
+  "Big Tipper · No Contest · Spark Plug · Born Leader": "Big Tipper · No Contest · Spark Plug · Born Leader",
+  "Stick 'Em Up · Quick Pick · No Contest · Warrior": "Stick 'Em Up · Quick Pick · No Contest · Warrior",
+  "ENFORCER": "ENFORCER",
+  "GRINDER": "GRINDER",
+  "PUCK MOVING DEFENSEMAN": "PUCK MOVING DEFENSEMAN",
+  "PLAYMAKER": "PLAYMAKER",
+  "Tape to Tape · Send It · Ankle Breaker · Quick Pick": "Tape to Tape · Send It · Ankle Breaker · Quick Pick"
+ }
+};
+/*RULES_TR:END*/
 let RULES=null,rlCat='overview';
+// Rulebook text is English in rules.json; Czech and Finnish come from RULES_TR (see build_rules_tr.py).
+const rnorm=s=>String(s).split(/\s+/).join(' ');
+const rt=s=>{if(LANG==='en'||!s)return s||'';const m=RULES_TR[LANG]||{};return m[rnorm(s)]||s};
 function rulesRender(){
   const q=($('#rl-q').value||'').trim().toLowerCase();
-  $('#rl-cats').innerHTML=RULES.categories.map(c=>`<button type="button" data-c="${c.id}" aria-pressed="${c.id===rlCat}">${c.id==='overview'?'Overview':c.label+'. '+c.title.split(' ').slice(0,2).join(' ')}</button>`).join('');
+  $('#rl-cats').innerHTML=RULES.categories.map(c=>`<button type="button" data-c="${c.id}" aria-pressed="${c.id===rlCat}">${c.id==='overview'?esc(rt('Overview')):c.label+'. '+rt(c.title).split(' ').slice(0,2).join(' ')}</button>`).join('');
   const hl=t=>esc(t);
   const cats=q?RULES.categories:RULES.categories.filter(c=>c.id===rlCat);
   let n=0,h='';
   cats.forEach(c=>{
-    const blocks=c.blocks.filter(b=>!q||(b.text+' '+(b.label||'')).toLowerCase().includes(q));
+    const blocks=c.blocks.filter(b=>!q||(rt(b.text)+' '+rt(b.label||'')).toLowerCase().includes(q));
     if(!blocks.length) return; n+=blocks.length;
-    h+=`<h3>${esc(c.title)}</h3>`;
+    h+=`<h3>${esc(rt(c.title))}</h3>`;
     blocks.forEach(b=>{
-      if(b.t==='kv') h+=`<div class="rb kv"><b>${hl(b.label)}</b><span>${hl(b.text)}</span></div>`;
-      else h+=`<div class="rb ${b.t}">${hl(b.text)}</div>`;
+      if(b.t==='kv') h+=`<div class="rb kv"><b>${hl(rt(b.label))}</b><span>${hl(rt(b.text))}</span></div>`;
+      else h+=`<div class="rb ${b.t}">${hl(rt(b.text))}</div>`;
     });
   });
   $('#rl-body').innerHTML=h||'<p class="mut">No rules match that search.</p>';
@@ -958,22 +1628,240 @@ function ratings(kind){
   ['#'+pre+'-q','#'+pre+'-team',...(kind==='sk'?['#sk-pos']:[])].forEach(x=>$(x).addEventListener('input',draw));
   draw();
 }
+const gnum=id=>+((String(id).match(/G(\d+)/)||[0,0])[1]);
+const sortGames=(a,b)=>(a.s>b.s?1:a.s<b.s?-1:0)||(a.w-b.w)||(gnum(a.id)-gnum(b.id));
 function teamPage(name){
   if(!D) return;
-  const cur=D.current, st=(D.standings[cur]||[]).find(r=>r.team===name);
+  const cur=D.current, st=(D.standings[cur]||[]).find(r=>r.team===name), rec=homeAway(cur)[name]||{hw:0,hl:0,aw:0,al:0};
   const roster=D.players.filter(p=>p.team===name).sort((a,b)=>(b.rating||0)-(a.rating||0)||a.name.localeCompare(b.name));
   const res=D.results.filter(r=>r.s===cur&&(r.home===name||r.away===name)).slice(-6).reverse();
   const fx=(D.fixtures||[]).filter(x=>x.s===cur&&(x.home===name||x.away===name)&&!fxDone(x)).slice(0,4);
   const mv=(D.moves||[]).filter(m=>m.text.includes(name)).slice(-6).reverse();
   $('#tm-head').innerHTML=`<div class="tm-hero">${crest(name,'lg')}<div><div class="cond mut">${esc(SN[cur]||cur)} · Team page</div><h2>${esc(name)}</h2><div class="cond" style="font-size:18px">${st?`Rank ${st.rank} · ${st.w}-${st.l}${st.otl?'-'+st.otl:''} · ${st.pts} pts · GD ${st.gd>0?'+':''}${st.gd}`:'Not in the table yet'}</div></div></div>`;
+  const tiles=st&&st.gp?[['Games',st.gp],['Record',`${st.w}-${st.l}-${st.otl}`],['Points %',(st.pct*100).toFixed(1)+'%'],['GF / game',(st.gf/st.gp).toFixed(2)],['GA / game',(st.ga/st.gp).toFixed(2)],['Home',`${rec.hw}–${rec.hl}`],['Away',`${rec.aw}–${rec.al}`],['Goal diff',(st.gd>0?'+':'')+st.gd]]:[];
+  $('#tm-snap').innerHTML=tiles.length?tiles.map(([l,v])=>`<div><span class="cond mut">${l}</span><b class="num">${esc(v)}</b></div>`).join(''):'<p class="mut">No season games yet.</p>';
   $('#tm-roster').innerHTML=roster.length?roster.map((p,i)=>`<div class="lrow"><span class="rk">${i+1}</span><span class="who">${pbtn(p.name)}<small>${esc(p.pos)} · ${esc(p.style)}</small></span><span class="v num">${p.rating??'PROV'}</span></div>`).join(''):'<p class="mut">No players on this roster.</p>';
   $('#tm-res').innerHTML=res.length?res.map(r=>`<div class="rrow">${tlk(r.home)}<span class="rscore">${r.hs}–${r.as_}${r.dec!=='REG'?`<small>${esc(r.dec)}</small>`:''}</span>${tlk(r.away,1)}</div>`).join(''):'<p class="mut">No results yet.</p>';
   $('#tm-fx').innerHTML=fx.length?fx.map(x=>`<div class="hfx"><span class="wk">WK ${x.w}</span>${tlk(x.home)}<b class="vs">vs</b>${tlk(x.away,1)}</div>`).join(''):'<p class="mut">No upcoming fixtures.</p>';
   $('#tm-mv').innerHTML=mv.length?mv.map(m=>`<div class="mv"><span class="chip ${esc(m.type)}">${esc(m.type)}</span><span>${esc(m.text)}</span><span class="cond mut num">${esc(m.s)} Wk ${esc(m.w)}</span></div>`).join(''):'<p class="mut">No trades or releases logged.</p>';
+  // season leaders for players who were with this club this season
+  const sp=D.players.map(p=>({n:p.name,s:(p.seasons[cur]||{})})).filter(x=>x.s.team===name);
+  const sk=sp.filter(x=>x.s.sk&&x.s.sk.gp), gk=sp.filter(x=>x.s.gk&&x.s.gk.gp);
+  const lb=(list,get,label,fmt=v=>v)=>{const r=list.map(x=>({n:x.n,v:get(x)})).filter(x=>x.v!=null&&isFinite(x.v)).sort((a,b)=>b.v-a.v).slice(0,3);return r.length?`<div class="lsub">${label}</div>${r.map((x,i)=>`<div class="lrow"><span class="rk">${i+1}</span><span class="who">${pbtn(x.n)}</span><span class="v num">${fmt(x.v)}</span></div>`).join('')}`:''};
+  $('#tm-lead').innerHTML=[lb(sk,x=>x.s.sk.p,'Points'),lb(sk,x=>x.s.sk.g,'Goals'),lb(sk,x=>x.s.sk.a,'Assists'),lb(gk.filter(x=>x.s.gk.gp>=3),x=>x.s.gk.svp,'Save %',v=>v.toFixed(3).replace(/^0/,'')),lb(gk,x=>x.s.gk.sv,'Saves')].join('')||'<p class="mut">No games for this club this season.</p>';
+  // club records across every season this team has played
+  const games=D.results.filter(r=>(r.home===name||r.away===name)&&!r.forfeit).sort(sortGames);
+  let best=null,worst=null,high=null,run=0,bestRun=null,lastS=null;
+  games.forEach(r=>{const mine=r.home===name?r.hs:r.as_, theirs=r.home===name?r.as_:r.hs, opp=r.home===name?r.away:r.home, tag=`${r.s} · Wk ${r.w} vs ${opp}`;
+    if(mine>theirs&&(!best||mine-theirs>best.m))best={m:mine-theirs,txt:`${mine}–${theirs}`,tag};
+    if(theirs>mine&&(!worst||theirs-mine>worst.m))worst={m:theirs-mine,txt:`${mine}–${theirs}`,tag};
+    if(!high||mine+theirs>high.t)high={t:mine+theirs,txt:`${r.hs}–${r.as_}`,tag};
+    if(r.s!==lastS){run=0;lastS=r.s}
+    if(mine>theirs){run++;if(!bestRun||run>bestRun.n)bestRun={n:run,tag:`${r.s} · from Wk ${r.w}`}}else run=0;});
+  const rr=[best&&['Biggest win',`${best.txt} · ${best.tag}`],worst&&['Heaviest defeat',`${worst.txt} · ${worst.tag}`],high&&['Highest-scoring game',`${high.txt} (${high.t} goals) · ${high.tag}`],bestRun&&['Longest win streak',`${bestRun.n} straight · ${bestRun.tag}`]].filter(Boolean);
+  $('#tm-recs').innerHTML=rr.length?rr.map(([l,v])=>`<div class="mv"><span class="cond mut" style="min-width:150px">${l}</span><span>${esc(v)}</span></div>`).join(''):'<p class="mut">No club records yet.</p>';
+  // record holders: best single season for anyone who played for this club
+  const hold=[];D.players.forEach(p=>Object.entries(p.seasons||{}).forEach(([se,v])=>{if(v.team===name)hold.push({n:p.name,s:se,sk:v.sk,gk:v.gk})}));
+  const hb=(get,label,fmt=v=>v)=>{const r=hold.filter(x=>get(x)!=null&&isFinite(get(x))).sort((a,b)=>get(b)-get(a))[0];return r?[label,`${fmt(get(r))} · ${r.n} · ${SN[r.s]||r.s}`]:null};
+  const hs=[hb(x=>x.sk&&x.sk.g,'Goals in a season'),hb(x=>x.sk&&x.sk.a,'Assists in a season'),hb(x=>x.sk&&x.sk.p,'Points in a season'),hb(x=>x.sk&&x.sk.pm,'Best +/- in a season',v=>(v>0?'+':'')+v),hb(x=>x.gk&&x.gk.sv,'Saves in a season'),hb(x=>x.gk&&x.gk.gp>=3?x.gk.svp:null,'Best save % (3+ GP)',v=>v.toFixed(3).replace(/^0/,'')),hb(x=>x.gk&&x.gk.gp?x.gk.gsax:null,'Best GSAx in a season',v=>(v>0?'+':'')+v.toFixed(1))].filter(Boolean);
+  $('#tm-holders').innerHTML=hs.length?hs.map(([l,v])=>`<div class="mv"><span class="cond mut" style="min-width:190px">${l}</span><span>${esc(v)}</span></div>`).join(''):'<p class="mut">No record holders for this club yet.</p>';
 }
+
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* router */
 $('#nav').innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" data-v="${k}">${l}</a>`).join('');
+
+const I18N={
+cs:{
+"Chel Hockey League home":"Chel Hockey League – domů","Sections":"Sekce","Sections within this page":"Sekce této stránky","Join Discord":"Připojit se na Discord","Join the Discord":"Připojit se na Discord","Language":"Jazyk",
+"Home":"Domů","Schedule":"Rozpis","Standings":"Tabulka","Stats":"Statistiky","Awards":"Ocenění","Trades & Draft":"Přestupy a draft","Rules":"Pravidla",
+"Table":"Tabulka","Playoffs":"Play-off","History":"Historie","Results":"Výsledky","Leaders":"Přední hráči","Skater ratings":"Hodnocení bruslařů","Goalie ratings":"Hodnocení brankářů","Power ranking":"Žebříček síly",
+"Team of the Week":"Tým týdne","Team of the Season":"Tým sezóny","Team of the week":"Tým týdne","Team of the season":"Tým sezóny","Draft board & sign-up":"Draft a přihláška","Draft board":"Draft","Trades":"Přestupy",
+"Chel Hockey League · EASHL 4v4 · Free to join":"Chel Hockey League · EASHL 4v4 · Vstup zdarma",
+"Get drafted. Take the ice. Win the title.":"Nechte se draftovat. Vyjeďte na led. Vyhrajte titul.",
+"Welcome to the league. The CHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.":"Vítejte v lize. CHL je komunitní liga 4v4 v EA NHL hraná na EASHL. Hráče do ligy draftuje GM a pak každý zápasový týden soupeří o místa v play-off a o titul.",
+"Enter the draft":"Přihlásit se do draftu","Dropping the puck…":"Puk letí…",
+"Six opponents, each home and away · 12 regular-season games":"Šest soupeřů, každý doma i venku · 12 zápasů základní části",
+"Skater ratings ":"Hodnocení bruslařů ","Ranked against skaters only":"Hodnoceno pouze mezi bruslaři","Search gamertag":"Hledat hráče","Search skaters":"Hledat bruslaře","Search goalies":"Hledat brankáře",
+"Position":"Pozice","All positions":"Všechny pozice","Centre":"Centr","Wing":"Křídlo","Defence":"Obrana","Goalie":"Brankář","Team":"Tým","All teams":"Všechny týmy",
+"Players appear once they have 6 games. Ratings are built from career totals, with recent form giving a small nudge.":"Hráči se objeví po 6 zápasech. Hodnocení vychází z kariérních součtů, s malým zohledněním aktuální formy.",
+"Goalie ratings ":"Hodnocení brankářů ","Ranked against goalies only":"Hodnoceno pouze mezi brankáři",
+"Goalies are rated only on goalie games. GSAx = goals saved above expected, with 1 in 8 shots expected to go in.":"Brankáři se hodnotí jen podle zápasů v brance. GSAx = zákroky nad očekávání, počítá se s tím, že 1 z 8 střel skončí gólem.",
+"Team page":"Stránka týmu","← Back to standings":"← Zpět do tabulky","Roster":"Soupiska","Recent results":"Nedávné výsledky","Upcoming":"Nadcházející","Trades & releases":"Přestupy a uvolnění",
+"Season leaders":"Přední hráči sezóny","Club records":"Klubové rekordy","Record holders · all seasons":"Držitelé rekordů · všechny sezóny",
+"Games":"Zápasy","Record":"Bilance","Points %":"Body %","GF / game":"VG / zápas","GA / game":"OG / zápas","Home":"Doma","Away":"Venku","Goal diff":"Skórový rozdíl",
+"Biggest win":"Největší výhra","Heaviest defeat":"Největší prohra","Highest-scoring game":"Nejvíce gólů v zápase","Longest win streak":"Nejdelší série výher",
+"Goals in a season":"Góly v sezóně","Assists in a season":"Asistence v sezóně","Points in a season":"Body v sezóně","Best +/- in a season":"Nejlepší +/- v sezóně","Saves in a season":"Zákroky v sezóně","Best save % (3+ GP)":"Nejlepší úspěšnost zákroků (3+ zápasy)","Best GSAx in a season":"Nejlepší GSAx v sezóně",
+"No season games yet.":"Sezóna zatím bez zápasů.","No players on this roster.":"Na soupisce nejsou hráči.","No upcoming fixtures.":"Žádné nadcházející zápasy.","No trades or releases logged.":"Žádné přestupy ani uvolnění.","No games for this club this season.":"Tým tuto sezónu zatím nehrál.","No club records yet.":"Zatím žádné klubové rekordy.","No record holders for this club yet.":"Pro tento klub zatím žádní držitelé rekordů.","No results yet.":"Výsledky zatím nejsou.",
+"New to the CHL?":"Nový v CHL?","How the league works":"Jak liga funguje","Get drafted":"Nechte se draftovat",
+"Join as an individual player or as a team. GMs draft players into the league. Walk-ons and free agents can join during a season.":"Přidejte se jako jednotlivec nebo jako tým. GM do ligy draftují hráče. Walk-ony a volní hráči se mohou připojit během sezóny.",
+"Regular season":"Základní část","Each team plays six opponents, each one home and away. That is 12 regular-season games, with no need to play the whole league.":"Každý tým hraje se šesti soupeři, každým doma i venku. To je 12 zápasů základní části, celá liga se hrát nemusí.",
+"The top half of the table play the Winners bracket and the bottom half the Losers bracket. Every series is best of three.":"Horní polovina tabulky hraje vítězný pavouk, spodní polovina poražený pavouk. Každá série se hraje na tři vítězství.",
+"Points that count":"Body, které se počítají","Win two points, overtime or shootout loss one, regulation loss none. Ranked on points, then wins, then goal difference.":"Výhra dva body, prohra v prodloužení nebo po nájezdech jeden bod, prohra v základní hrací době nula. Pořadí podle bodů, pak výher, pak skórového rozdílu.",
+"Right now":"Právě teď","This week in the league":"Tento týden v lize","Full table":"Celá tabulka","All moves":"Všechny přestupy","Upcoming fixtures":"Nadcházející zápasy","All fixtures":"Všechny zápasy","Latest results":"Nejnovější výsledky","All results":"Všechny výsledky","Points leaders":"Přední hráči v bodech","All stats":"Všechny statistiky","Save % leaders":"Přední hráči v zákrocích","All goalies":"Všichni brankáři",
+"Ready to lace up?":"Jste připraveni nasadit brusle?","Join the Discord to enter the draft, find a team, and get on the ice.":"Připojte se na Discord, přihlaste se do draftu, najděte tým a vyjeďte na led.",
+"Win 2 pts · OT/SO loss 1 pt · Regulation loss 0 · Level on points: wins, then goal difference · Home and Away show W–L · Top 4 make the playoffs":"Výhra 2 b. · prohra v prodl./nájezdech 1 b. · prohra v základní hrací době 0 b. · Při shodě bodů: výhry, pak skórový rozdíl · Doma a venku V–P · Top 4 postupují do play-off",
+"Stats leaders":"Přední statistiky","Stats":"Statistiky","Category leaders":"Přední hráči v kategoriích","Search":"Hledat","Sort by stat":"Řadit podle statistiky","Minimum games":"Minimum zápasů","Any GP":"Libovolný počet zápasů","Totals":"Celkem","Per game":"Na zápas","Skaters":"Hráči v poli","Goalies":"Brankáři",
+"Tap any column to sort. % stats are averages of game values. POSS = puck possession time. GSAx = goals saved above expected, with 1 in 8 shots expected to go in.":"Klepnutím na sloupec řadíte. Procentuální statistiky jsou průměry hodnot za zápas. POSS = čas v držení puku. GSAx = zákroky nad očekávání, počítá se s tím, že 1 z 8 střel skončí gólem.",
+"Points":"Body","Goals":"Góly","Assists":"Asistence","Plus / minus":"Plus / minus","Hits":"Hity","Blocks":"Bloky","Takeaways":"Ukradené kotouče","Faceoff % (3+ games)":"Vhazování % (3+ zápasy)","Fewest giveaways (3+ GP)":"Nejméně ztrát (3+ zápasy)","Save % (3+ GP)":"Úspěšnost zákroků (3+ zápasy)","Saves":"Zákroky","Goals saved above expected":"Zákroky nad očekávání","Faceoff %":"Vhazování %","Fewest giveaways":"Nejméně ztrát","Save %":"Úspěšnost zákroků",
+"Power ranking ":"Žebříček síly ","Top 15 players":"Top 15 hráčů","Biggest buffs":"Největší vzestupy","Biggest nerfs":"Největší pády","How ratings work":"Jak fungují hodnocení",
+"Ratings run from 58 to 98. A typical player sits around 77–84.":"Hodnocení jsou v rozsahu 58 až 98. Typický hráč je kolem 77–84.",
+"Every game is scored. Points count most, then defensive work (blocks, takeaways, hits) and +/-. Pass % and faceoff % count least. Giveaways count against you.":"Každý zápas se hodnotí. Nejvíc se počítají body, pak obranná práce (bloky, ukradené kotouče, hity) a +/-. Úspěšnost přihrávek a vhazování se počítají nejméně. Ztráty se počítají proti vám.",
+"Goalies are scored on save %, total saves and goals saved above expected, where 1 in every 8 shots is expected to go in.":"Brankáři se hodnotí podle úspěšnosti zákroků, celkového počtu zákroků a zákroků nad očekávání, kde se počítá s tím, že 1 z 8 střel skončí gólem.",
+"Each game is weighted by the strength of the opponent, so big games against the top teams count for more.":"Každý zápas se váží podle síly soupeře, takže velké zápasy proti nejlepším týmům se počítají víc.",
+"A player gets a base rating after 6 games. Until then they're shown as Provisional.":"Hráč získá základní hodnocení po 6 zápasech. Do té doby je označen jako předběžný.",
+"After each match week a rating can rise by up to 3 or fall by up to 5. Players lose 1 for each week they don't play.":"Po každém zápasovém týdnu může hodnocení vzrůst nejvýš o 3 nebo klesnout nejvýš o 5. Hráči ztrácejí 1 za každý týden, kdy nehrají.",
+"League admins can apply manual buffs and nerfs, and these are marked on the player's card.":"Správci ligy mohou použít ruční bonusy a postihy, které jsou vyznačeny na kartě hráče.",
+"Team of the Week (Team 1 and Team 2) and Team of the Season are picked on total impact: game rating × games played. The big number is the average game rating. No player appears in both weekly teams.":"Tým týdne (Tým 1 a Tým 2) a Tým sezóny se vybírají podle celkového dopadu: hodnocení za zápas × počet odehraných zápasů. Velké číslo je průměrné hodnocení za zápas. Žádný hráč není ve dvou týdenních týmech.",
+"Team 1":"Tým 1","Team 2":"Tým 2",
+"Top 4 qualify · 1 v 4, 2 v 3 · Semis and the Final are best of 3 · Semi-final losers play for 3rd":"Top 4 postupují · 1 v 4, 2 v 3 · Semifinále a finále na 3 vítězství · Poražení semifinalisté hrají o 3. místo",
+"Final · best of 3":"Finále · na 3 vítězství","3rd place":"3. místo","Projected: if the regular season ended today":"Předpoklad: pokud by základní část skončila dnes",
+"Trades & signings":"Přestupy a podpisy","Recent moves":"Poslední přestupy","Draft picks held":"Držené draftové volby","History ":"Historie ","League history":"Historie ligy","All-time leaders":"Všech dob přední hráči","All-time":"Celkem",
+"Champions":"Vítězové","To be confirmed":"Bude upřesněno","In progress":"Probíhá","Regular-season winner":"Vítěz základní části","(leading)":"(vede)","Teams":"Týmy",
+"Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Oficiální pravidla CHL (sezóna 3), převzatá z karty Pravidla ligy. Vyberte kategorii nebo hledejte.",
+"Rule categories":"Kategorie pravidel","Search the rules":"Hledat v pravidlech","Overview":"Přehled",
+"Season 3 draft sign-up":"Přihláška do draftu sezóny 3","Enter the draft as a player, or enter a full team. Fill this in and post the result in the league Discord so the admins can add you to the pool.":"Přihlaste se do draftu jako hráč nebo přihlaste celý tým. Vyplňte formulář a výsledek pošlete na Discord ligy, aby vás správci mohli přidat do výběru.",
+"Entry type":"Typ přihlášky","Enter as a player":"Přihlásit se jako hráč","Enter as a team":"Přihlásit se jako tým","Gamertag / PSN":"Herní jméno / PSN","Discord name":"Jméno na Discordu","Primary position":"Hlavní pozice","Secondary position":"Vedlejší pozice","None":"Žádná","Platform":"Platforma","Team name":"Název týmu","Availability":"Dostupnost","e.g. Mon and Wed evenings, 19:00–22:00 UK":"např. pondělí a středa večer, 19:00–22:00 UK","Create my entry":"Vytvořit přihlášku","Copy entry":"Kopírovat přihlášku","Open Discord":"Otevřít Discord","How the draft works":"Jak draft funguje",
+"Each squad has 11 spots: 7 drafted and 4 walk-ons.":"Každý soupis má 11 míst: 7 draftovaných a 4 walk-ony.",
+"Drafted players can move freely until they've played 4 games for their club. After that they're locked and can only be traded.":"Draftovaní hráči se mohou volně přesouvat, dokud neodehrají 4 zápasy za svůj klub. Poté jsou uzamčeni a lze je přestoupit jen výměnou.",
+"Walk-ons are part-time, can't be traded, and become draft-eligible after the season.":"Walk-ony hrají jen částečně, nelze je přestoupit a po sezóně se stávají způsobilými k draftu.",
+"Each team holds 7 draft picks for its open drafted spots.":"Každý tým má 7 draftových voleb pro volná místa.",
+"Player card":"Karta hráče","Drag to turn · double-tap to flip":"Táhněte pro otočení · dvojklikem otočte","Flip card":"Otočit kartu","Close":"Zavřít",
+"Add your gamertag and Discord name.":"Vyplňte herní jméno a jméno na Discordu.","Add your team name.":"Vyplňte název týmu.","Entry ready. Copy it and post it in the draft channel on Discord.":"Přihláška je připravena. Zkopírujte ji a pošlete do draft kanálu na Discordu.","Copied":"Zkopírováno","Select and copy the text above":"Označte a zkopírujte text výše","Saved to the league list. Post it in Discord too so the admins see it.":"Uloženo do seznamu ligy. Pošlete ji také na Discord, aby ji správci viděli.",
+"No qualifying players yet.":"Zatím žádní kvalifikovaní hráči.","Fixtures will be posted here as soon as they're announced on Discord.":"Zápasy se zde zveřejní, jakmile budou oznámeny na Discordu.","No standings yet.":"Tabulka zatím není.","No trades or releases logged yet.":"Zatím žádné přestupy ani uvolnění.","No fixtures posted yet.":"Zápasy zatím nejsou zveřejněny.","No data yet.":"Zatím žádná data.","No moves yet this season.":"Tuto sezónu zatím žádné přestupy.","No rules match that search.":"Hledání neodpovídá žádnému pravidlu.","Could not load the rules. Refresh to try again.":"Pravidla se nepodařilo načíst. Obnovte stránku.","Could not load league data. Refresh to try again.":"Data ligy se nepodařilo načíst. Obnovte stránku.",
+"No qualifier yet":"Zatím bez kvalifikanta","None this week.":"Tento týden žádné.","Trend appears after two rated weeks.":"Trend se zobrazí po dvou hodnocených týdnech.","Lifetime":"Kariéra","Lifetime · all stats":"Kariéra · všechny statistiky","Rating trend":"Vývoj hodnocení","By season":"Podle sezóny","Season":"Sezóna","Game log":"Zápisy zápasů","Locked · trade only":"Uzamčen · jen přestup","Drafted · can move":"Draftován · může přestoupit","Walk-on":"Walk-on","Free agent":"Volný hráč","Unranked until 6 games":"Bez pořadí do 6 zápasů","Draft complete":"Draft dokončen","Used":"Použito","Picks":"Volby","Rd":"Kolo","OPEN":"VOLNÉ","Pos":"Pozice","Player":"Hráč","Form":"Forma","Home ":"Doma ",
+"Overview ":"Přehled ","Rules ":"Pravidla ","Skaters ":"Hráči v poli ","Trades &amp; releases":"Přestupy a uvolnění",
+"Trades & signings ":"Přestupy a podpisy ","Draft board and sign-up":"Draft a přihláška","Faceoff % ":"Vhazování % ","Team ":"Tým ","Go":"Jdi"
+},
+fi:{
+"Chel Hockey League home":"Chel Hockey League – etusivu","Sections":"Osiot","Sections within this page":"Tämän sivun osiot","Join Discord":"Liity Discordiin","Join the Discord":"Liity Discordiin","Language":"Kieli",
+"Home":"Etusivu","Schedule":"Aikataulu","Standings":"Sarjataulukko","Stats":"Tilastot","Awards":"Palkinnot","Trades & Draft":"Siirrot ja varaukset","Rules":"Säännöt",
+"Table":"Taulukko","Playoffs":"Pudotuspelit","History":"Historia","Results":"Tulokset","Leaders":"Kärkipelaajat","Skater ratings":"Kenttäpelaajien arvosanat","Goalie ratings":"Maalivahtien arvosanat","Power ranking":"Vahvuuslista",
+"Team of the Week":"Viikon joukkue","Team of the Season":"Kauden joukkue","Team of the week":"Viikon joukkue","Team of the season":"Kauden joukkue","Draft board & sign-up":"Varausjärjestys ja ilmoittautuminen","Draft board":"Varausjärjestys","Trades":"Siirrot",
+"Chel Hockey League · EASHL 4v4 · Free to join":"Chel Hockey League · EASHL 4v4 · Ilmainen liittyä",
+"Get drafted. Take the ice. Win the title.":"Tule varatuksi. Astu jäälle. Voita mestaruus.",
+"Welcome to the league. The CHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.":"Tervetuloa liigaan. CHL on yhteisön ylläpitämä 4v4-liiga EA NHL:ssä, pelattuna EASHL:ssä. GM:t varaavat pelaajat liigaan, ja joka otteluviikko kilpaillaan pudotuspelipaikoista ja kauden mestaruudesta.",
+"Enter the draft":"Ilmoittaudu varaukseen","Dropping the puck…":"Kiekko putoaa…",
+"Six opponents, each home and away · 12 regular-season games":"Kuusi vastustajaa, kotona ja vieraissa · 12 runkosarjan ottelua",
+"Skater ratings ":"Kenttäpelaajien arvosanat ","Ranked against skaters only":"Järjestys vain kenttäpelaajien kesken","Search gamertag":"Hae pelaajaa","Search skaters":"Hae kenttäpelaajia","Search goalies":"Hae maalivahteja",
+"Position":"Pelipaikka","All positions":"Kaikki pelipaikat","Centre":"Keskushyökkääjä","Wing":"Laitahyökkääjä","Defence":"Puolustaja","Goalie":"Maalivahti","Team":"Joukkue","All teams":"Kaikki joukkueet",
+"Players appear once they have 6 games. Ratings are built from career totals, with recent form giving a small nudge.":"Pelaajat näkyvät 6 ottelun jälkeen. Arvosanat perustuvat uran kokonaislukuihin, ja viimeaikainen vire antaa pienen lisän.",
+"Goalie ratings ":"Maalivahtien arvosanat ","Ranked against goalies only":"Järjestys vain maalivahtien kesken",
+"Goalies are rated only on goalie games. GSAx = goals saved above expected, with 1 in 8 shots expected to go in.":"Maalivahdit arvostellaan vain maalivahtiottelujen perusteella. GSAx = torjunnat odotusarvon yli, odotusarvona yksi kahdeksasta laukauksesta menee maaliin.",
+"Team page":"Joukkueen sivu","← Back to standings":"← Takaisin sarjataulukkoon","Roster":"Kokoonpano","Recent results":"Viimeisimmät tulokset","Upcoming":"Tulevat","Trades & releases":"Siirrot ja vapautukset",
+"Season leaders":"Kauden kärkipelaajat","Club records":"Seuran ennätykset","Record holders · all seasons":"Ennätyshaltijat · kaikki kaudet",
+"Games":"Ottelut","Record":"Tilanne","Points %":"Pistepros.","GF / game":"MM / ottelu","GA / game":"PM / ottelu","Home":"Kotona","Away":"Vieraissa","Goal diff":"Maaliero",
+"Biggest win":"Suurin voitto","Heaviest defeat":"Suurin tappio","Highest-scoring game":"Eniten maaleja ottelussa","Longest win streak":"Pisin voittoputki",
+"Goals in a season":"Maalit kaudessa","Assists in a season":"Syötöt kaudessa","Points in a season":"Pisteet kaudessa","Best +/- in a season":"Paras +/- kaudessa","Saves in a season":"Torjunnat kaudessa","Best save % (3+ GP)":"Paras torjuntaprosentti (3+ ottelua)","Best GSAx in a season":"Paras GSAx kaudessa",
+"No season games yet.":"Kautta ei ole vielä otteluita.","No players on this roster.":"Kokoonpanossa ei ole pelaajia.","No upcoming fixtures.":"Ei tulevia otteluita.","No trades or releases logged.":"Ei siirtoja tai vapautuksia.","No games for this club this season.":"Seura ei ole pelannut tällä kaudella.","No club records yet.":"Seuran ennätyksiä ei vielä ole.","No record holders for this club yet.":"Tälle seuralle ei vielä ole ennätyshaltijoita.","No results yet.":"Tuloksia ei vielä ole.",
+"New to the CHL?":"Uusi CHL:ssä?","How the league works":"Näin liiga toimii","Get drafted":"Tule varatuksi",
+"Join as an individual player or as a team. GMs draft players into the league. Walk-ons and free agents can join during a season.":"Liity yksittäisenä pelaajana tai joukkueena. GM:t varaavat pelaajat liigaan. Walk-onit ja vapaat pelaajat voivat liittyä kauden aikana.",
+"Regular season":"Runkosarja","Each team plays six opponents, each one home and away. That is 12 regular-season games, with no need to play the whole league.":"Jokainen joukkue pelaa kuutta vastustajaa vastaan, kerran kotona ja kerran vieraissa. Se on 12 runkosarjan ottelua, eikä koko liigaa tarvitse pelata.",
+"The top half of the table play the Winners bracket and the bottom half the Losers bracket. Every series is best of three.":"Taulukon yläpuoliskko pelaa voittajien lohkossa ja alapuoliskko häviäjien lohkossa. Jokainen sarja pelataan parhaaksi kolmesta.",
+"Points that count":"Pisteet, joilla on merkitystä","Win two points, overtime or shootout loss one, regulation loss none. Ranked on points, then wins, then goal difference.":"Voitosta kaksi pistettä, jatkoajan tai rangaistuslaukausten tappiosta yksi piste, säännöllisen peliajan tappiosta ei pisteitä. Sijoitus pisteiden, voittojen ja maalieron mukaan.",
+"Right now":"Juuri nyt","This week in the league":"Tämä viikko liigassa","Full table":"Koko taulukko","All moves":"Kaikki siirrot","Upcoming fixtures":"Tulevat ottelut","All fixtures":"Kaikki ottelut","Latest results":"Viimeisimmät tulokset","All results":"Kaikki tulokset","Points leaders":"Pistejohtajat","All stats":"Kaikki tilastot","Save % leaders":"Torjuntaprosentin johtajat","All goalies":"Kaikki maalivahdit",
+"Ready to lace up?":"Oletko valmis luistelemaan?","Join the Discord to enter the draft, find a team, and get on the ice.":"Liity Discordiin, ilmoittaudu varaukseen, löydä joukkue ja pääse jäälle.",
+"Win 2 pts · OT/SO loss 1 pt · Regulation loss 0 · Level on points: wins, then goal difference · Home and Away show W–L · Top 4 make the playoffs":"Voitto 2 p. · tappio jatkoajalla tai rangaistuslaukauksilla 1 p. · säännöllisen peliajan tappio 0 p. · Pisteiden tasatessa: voitot, sitten maaliero · Kotona ja vieraissa V–T · Neljä parasta pudotuspeleihin",
+"Stats leaders":"Tilastojohtajat","Stats":"Tilastot","Category leaders":"Kategorioiden kärkipelaajat","Search":"Haku","Sort by stat":"Lajittele tilaston mukaan","Minimum games":"Vähimmäisottelut","Any GP":"Mikä tahansa ottelumäärä","Totals":"Yhteensä","Per game":"Ottelua kohden","Skaters":"Kenttäpelaajat","Goalies":"Maalivahdit",
+"Tap any column to sort. % stats are averages of game values. POSS = puck possession time. GSAx = goals saved above expected, with 1 in 8 shots expected to go in.":"Napauta saraketta lajitellaksesi. Prosenttiluvut ovat ottelukohtaisia keskiarvoja. POSS = kiekon hallussapitoaika. GSAx = torjunnat odotusarvon yli, odotusarvona yksi kahdeksasta laukauksesta menee maaliin.",
+"Points":"Pisteet","Goals":"Maalit","Assists":"Syötöt","Plus / minus":"Plus / miinus","Hits":"Osumat","Blocks":"Blokit","Takeaways":"Kiekkovoitot","Faceoff % (3+ games)":"Aloitusvoitot % (3+ ottelua)","Fewest giveaways (3+ GP)":"Vähiten menetyksiä (3+ ottelua)","Save % (3+ GP)":"Torjuntaprosentti (3+ ottelua)","Saves":"Torjunnat","Goals saved above expected":"Torjunnat odotusarvon yli","Faceoff %":"Aloitusvoitot %","Fewest giveaways":"Vähiten menetyksiä","Save %":"Torjuntaprosentti",
+"Power ranking ":"Vahvuuslista ","Top 15 players":"Top 15 pelaajaa","Biggest buffs":"Suurimmat nousijat","Biggest nerfs":"Suurimmat laskijat","How ratings work":"Miten arvostelut toimivat",
+"Ratings run from 58 to 98. A typical player sits around 77–84.":"Arvosanat ovat 58–98. Tyypillinen pelaaja on noin 77–84.",
+"Every game is scored. Points count most, then defensive work (blocks, takeaways, hits) and +/-. Pass % and faceoff % count least. Giveaways count against you.":"Jokainen ottelu arvostellaan. Pisteet painavat eniten, sitten puolustustyö (blokit, kiekkovoitot, osumat) ja +/-. Syöttö- ja aloitusprosentit painavat vähiten. Menetykset vähentävät arvosanaa.",
+"Goalies are scored on save %, total saves and goals saved above expected, where 1 in every 8 shots is expected to go in.":"Maalivahdit arvostellaan torjuntaprosentin, torjuntojen kokonaismäärän ja odotusarvon ylittävien torjuntojen mukaan. Odotusarvona yksi kahdeksasta laukauksesta menee maaliin.",
+"Each game is weighted by the strength of the opponent, so big games against the top teams count for more.":"Jokainen ottelu painotetaan vastustajan vahvuuden mukaan, joten suuret ottelut parhaita joukkueita vastaan painavat enemmän.",
+"A player gets a base rating after 6 games. Until then they're shown as Provisional.":"Pelaaja saa perusarvosanan 6 ottelun jälkeen. Siihen asti hän on esitetty alustavana.",
+"After each match week a rating can rise by up to 3 or fall by up to 5. Players lose 1 for each week they don't play.":"Jokaisen otteluviikon jälkeen arvosana voi nousta enintään 3 tai laskea enintään 5. Pelaaja menettää 1 jokaisesta viikosta, jolloin ei pelaa.",
+"League admins can apply manual buffs and nerfs, and these are marked on the player's card.":"Liigan ylläpitäjät voivat antaa manuaalisia korotuksia ja laskuja, ja ne merkitään pelaajakorttiin.",
+"Team of the Week (Team 1 and Team 2) and Team of the Season are picked on total impact: game rating × games played. The big number is the average game rating. No player appears in both weekly teams.":"Viikon joukkue (Joukkue 1 ja Joukkue 2) ja Kauden joukkue valitaan kokonaisvaikutuksen perusteella: ottelukohtainen arvosana × pelatut ottelut. Iso luku on keskimääräinen ottelukohtainen arvosana. Kukaan pelaaja ei ole kummassakaan viikkojoukkueessa.",
+"Team 1":"Joukkue 1","Team 2":"Joukkue 2",
+"Top 4 qualify · 1 v 4, 2 v 3 · Semis and the Final are best of 3 · Semi-final losers play for 3rd":"Neljä parasta etenee · 1 v 4, 2 v 3 · Välierät ja finaali parhaaksi kolmesta · Välierähäviäjät pelaavat 3. sijasta",
+"Final · best of 3":"Finaali · parhaaksi kolmesta","3rd place":"3. sija","Projected: if the regular season ended today":"Ennuste: jos runkosarja päättyisi tänään",
+"Trades & signings":"Siirrot ja sopimukset","Recent moves":"Viimeisimmät siirrot","Draft picks held":"Hallussa olevat varausvuorot","History ":"Historia ","League history":"Liigan historia","All-time leaders":"Kaikkien aikojen kärkipelaajat","All-time":"Kaikki kaudet",
+"Champions":"Mestarit","To be confirmed":"Vahvistetaan","In progress":"Käynnissä","Regular-season winner":"Runkosarjan voittaja","(leading)":"(johtaa)","Teams":"Joukkueet",
+"Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Virallinen CHL-säännöstö (kausi 3), liigan Säännöt-välilehdeltä. Valitse kategoria tai hae.",
+"Rule categories":"Sääntöluokat","Search the rules":"Hae säännöistä","Overview":"Yleiskatsaus",
+"Season 3 draft sign-up":"Kauden 3 varaus-ilmoittautuminen","Enter the draft as a player, or enter a full team. Fill this in and post the result in the league Discord so the admins can add you to the pool.":"Ilmoittaudu varaukseen pelaajana tai koko joukkueena. Täytä lomake ja lähetä tulos liigan Discordiin, jotta ylläpitäjät voivat lisätä sinut poolin.",
+"Entry type":"Ilmoittautumisen tyyppi","Enter as a player":"Ilmoittaudu pelaajana","Enter as a team":"Ilmoittaudu joukkueena","Gamertag / PSN":"Pelitunnus / PSN","Discord name":"Discord-nimi","Primary position":"Pääpelipaikka","Secondary position":"Toissijainen pelipaikka","None":"Ei mitään","Platform":"Alusta","Team name":"Joukkueen nimi","Availability":"Saatavuus","e.g. Mon and Wed evenings, 19:00–22:00 UK":"esim. ma ja ke illat, 19:00–22:00 UK","Create my entry":"Luo ilmoittautumiseni","Copy entry":"Kopioi ilmoittautuminen","Open Discord":"Avaa Discord","How the draft works":"Näin varaus toimii",
+"Each squad has 11 spots: 7 drafted and 4 walk-ons.":"Joukkueessa on 11 paikkaa: 7 varattua ja 4 walk-onia.",
+"Drafted players can move freely until they've played 4 games for their club. After that they're locked and can only be traded.":"Varatut pelaajat voivat siirtyä vapaasti, kunnes ovat pelanneet 4 ottelua seurassaan. Sen jälkeen he ovat lukittuja ja heidät voi siirtää vain vaihdolla.",
+"Walk-ons are part-time, can't be traded, and become draft-eligible after the season.":"Walk-onit pelaavat osa-aikaisesti, heitä ei voi vaihtaa, ja he ovat kauden jälkeen varattavissa.",
+"Each team holds 7 draft picks for its open drafted spots.":"Jokaisella joukkueella on 7 varausvuoroa avoimille paikoille.",
+"Player card":"Pelaajakortti","Drag to turn · double-tap to flip":"Vedä kääntääksesi · tuplanapauta kääntääksesi","Flip card":"Käännä kortti","Close":"Sulje",
+"Add your gamertag and Discord name.":"Lisää pelitunnus ja Discord-nimi.","Add your team name.":"Lisää joukkueen nimi.","Entry ready. Copy it and post it in the draft channel on Discord.":"Ilmoittautuminen valmis. Kopioi se ja lähetä Discordin varauskanavalle.","Copied":"Kopioitu","Select and copy the text above":"Valitse ja kopioi yllä oleva teksti","Saved to the league list. Post it in Discord too so the admins see it.":"Tallennettu liigan listalle. Lähetä se myös Discordiin, jotta ylläpitäjät näkevät sen.",
+"No qualifying players yet.":"Ei vielä pätevää pelaajaa.","Fixtures will be posted here as soon as they're announced on Discord.":"Ottelut julkaistaan tänne heti, kun ne ilmoitetaan Discordissa.","No standings yet.":"Sarjataulukkoa ei vielä ole.","No trades or releases logged yet.":"Siirtoja tai vapautuksia ei ole vielä kirjattu.","No fixtures posted yet.":"Otteluita ei ole vielä julkaistu.","No data yet.":"Ei vielä tietoja.","No moves yet this season.":"Tällä kaudella ei vielä siirtoja.","No rules match that search.":"Hakua vastaavia sääntöjä ei löytynyt.","Could not load the rules. Refresh to try again.":"Sääntöjen lataaminen epäonnistui. Lataa sivu uudelleen.","Could not load league data. Refresh to try again.":"Liigan tietojen lataaminen epäonnistui. Lataa sivu uudelleen.",
+"No qualifier yet":"Ei vielä kvalifioitunutta","None this week.":"Ei tällä viikolla.","Trend appears after two rated weeks.":"Trendi näkyy kahden arvostellun viikon jälkeen.","Lifetime":"Ura","Lifetime · all stats":"Ura · kaikki tilastot","Rating trend":"Arvosanan kehitys","By season":"Kausittain","Season":"Kausi","Game log":"Ottelulokit","Locked · trade only":"Lukittu · vain vaihto","Drafted · can move":"Varattu · voi siirtyä","Walk-on":"Walk-on","Free agent":"Vapaa pelaaja","Unranked until 6 games":"Ei sijoitusta ennen 6 ottelua","Draft complete":"Varaus päättynyt","Used":"Käytetty","Picks":"Valinnat","Rd":"Kierros","OPEN":"AVOIN","Pos":"Pelipaikka","Player":"Pelaaja","Form":"Vire","Home ":"Kotona ","Overview ":"Yleiskatsaus ","Rules ":"Säännöt ","Skaters ":"Kenttäpelaajat ","Trades &amp; releases":"Siirrot ja vapautukset","Draft board and sign-up":"Varausjärjestys ja ilmoittautuminen","Faceoff % ":"Aloitusvoitot % ","Team ":"Joukkue ","Go":"Mene"
+}
+};
+const I18N_PAT=[
+[/^Match week (\d+) · Final$/,{cs:'Zápasový týden $1 · konec',fi:'Otteluviikko $1 · loppu'}],
+[/^Match week (\d+) · In progress$/,{cs:'Zápasový týden $1 · probíhá',fi:'Otteluviikko $1 · käynnissä'}],
+[/^Match week (\d+)$/,{cs:'Zápasový týden $1',fi:'Otteluviikko $1'}],
+[/^Week (\d+) final(.*)$/,{cs:'Týden $1 – závěr$2',fi:'Viikko $1 – loppu$2'}],
+[/^(\d+) of (\d+) complete$/,{cs:'$1 z $2 hotovo',fi:'$1/$2 valmis'}],
+[/^(\d+) of (\d+) picks made · (\d+) free agents available · draft order follows the league Draft Picks list$/,{cs:'Provedeno $1 z $2 voleb · k dispozici $3 volných hráčů · pořadí draftu podle seznamu draftových voleb ligy',fi:'Tehty $1/$2 valintaa · saatavilla $3 vapaata pelaajaa · varausjärjestys seuraa liigan varauslistaa'}],
+[/^On the clock: Round (\d+) · Pick (\d+) · (.+)$/,{cs:'Na tahu: kolo $1 · volba $2 · $3',fi:'Vuorossa: kierros $1 · valinta $2 · $3'}],
+[/^(\d+) fixtures$/,{cs:'$1 zápasů',fi:'$1 ottelua'}],
+[/^Upcoming · (\d+) fixtures$/,{cs:'Nadcházející · $1 zápasů',fi:'Tulevat · $1 ottelua'}],
+[/^(\d+) game left$/,{cs:'$1 zápas zbývá',fi:'$1 ottelu jäljellä'}],
+[/^(\d+) games left$/,{cs:'$1 zápasy zbývají',fi:'$1 ottelua jäljellä'}],
+[/^Season (\d) · Team page$/,{cs:'Sezóna $1 · stránka týmu',fi:'Kausi $1 · joukkueen sivu'}],
+[/^Season (\d) · all stats$/,{cs:'Sezóna $1 · všechny statistiky',fi:'Kausi $1 · kaikki tilastot'}],
+[/^Season (\d) · Wk (\d+)$/,{cs:'Sezóna $1 · týden $2',fi:'Kausi $1 · vk $2'}],
+[/^(S\d) Wk (\d+)$/,{cs:'$1 · týden $2',fi:'$1 · vk $2'}],
+[/^Season (\d) \(so far\)$/,{cs:'Sezóna $1 (zatím)',fi:'Kausi $1 (tähän mennessä)'}],
+[/^Season (\d)$/,{cs:'Sezóna $1',fi:'Kausi $1'}],
+[/^Season (\d) · Week (\d+) in progress · (.+) lead on (\d+) pts$/,{cs:'Sezóna $1 · týden $2 probíhá · $3 vede s $4 body',fi:'Kausi $1 · viikko $2 käynnissä · $3 johtaa $4 pisteellä'}],
+[/^Season (\d) · Week (\d+) complete · (.+) lead on (\d+) pts$/,{cs:'Sezóna $1 · týden $2 dohrán · $3 vede s $4 body',fi:'Kausi $1 · viikko $2 päättynyt · $3 johtaa $4 pisteellä'}],
+[/^After Season (\d) · Week (\d+)$/,{cs:'Po sezóně $1 · týden $2',fi:'Kauden $1 jälkeen · viikko $2'}],
+[/^No Season (\d) games yet$/,{cs:'Bez zápasů v sezóně $1',fi:'Ei otteluita kaudella $1'}],
+[/^Rank (\d+) · (.+) pts · GD (.+)$/,{cs:'Pořadí $1 · $2 b. · skórový rozdíl $3',fi:'Sija $1 · $2 p. · maaliero $3'}],
+[/^Playoff line · top (\d+) to the Winners bracket$/,{cs:'Hranice play-off · prvních $1 do vítězného pavouka',fi:'Pudotuspeliraja · parhaat $1 voittajien lohkoon'}],
+[/^Sort: (.+)$/,{cs:'Řadit: $1',fi:'Lajittele: $1'}],
+[/^PROVISIONAL · (.+)$/,{cs:'PŘEDBĚŽNÉ · $1',fi:'ALUSTAVA · $1'}],
+[/^Updated (.+)$/,{cs:'Aktualizováno $1',fi:'Päivitetty $1'}],
+[/^Semi-final (\d) · best of 3$/,{cs:'Semifinále $1 · na 3 vítězství',fi:'Välierä $1 · parhaaksi kolmesta'}],
+[/^EA NHL · EASHL 4v4 · $/,{cs:'EA NHL · EASHL 4v4 · ',fi:'EA NHL · EASHL 4v4 · '}],
+[/^Playoff line · top (\d+) to the Winners bracket$/,{cs:'Hranice play-off · nejlepších $1 do vítězné větve',fi:'Pudotuspelien raja · parhaat $1 voittajien lohkoon'}]
+];
+
+let LANG='en';try{const v=localStorage.getItem('chl-lang');if(v==='cs'||v==='fi')LANG=v}catch(e){}
+function trText(en){
+  if(LANG==='en')return en;
+  const d=I18N[LANG];
+  if(d&&d[en]!=null)return d[en];
+  for(const [re,m] of I18N_PAT){const x=en.match(re);if(!x||!m[LANG])continue;
+    return m[LANG].replace(/\$(\d)/g,(_,i)=>{const v=x[+i]??'';return (d&&d[v]!=null)?d[v]:v})}
+  return en;
+}
+function tlNode(n){
+  const v=n.nodeValue; if(!v||!v.trim())return;
+  if(n.__tr===undefined||v!==n.__tr)n.__en=v.trim();
+  const lead=v.match(/^\s*/)[0], trail=v.match(/\s*$/)[0];
+  const full=lead+trText(n.__en)+trail;
+  n.__tr=full; if(full!==v)n.nodeValue=full;
+}
+function tlEl(e){
+  e.__at=e.__at||{};
+  ['placeholder','aria-label'].forEach(a=>{if(!e.hasAttribute(a))return;const cur=e.getAttribute(a),st=e.__at[a]||(e.__at[a]={en:cur,tr:undefined});
+    if(cur!==st.tr)st.en=cur;const out=trText(st.en);st.tr=out;if(out!==cur)e.setAttribute(a,out)});
+}
+function tlRoot(root){
+  if(root.nodeType===3){tlNode(root);return}
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())tlNode(n);
+  if(root.nodeType===1){if(root.matches('[placeholder],[aria-label]'))tlEl(root);root.querySelectorAll('[placeholder],[aria-label]').forEach(tlEl)}
+}
+function setLang(l){
+  LANG=l;try{localStorage.setItem('chl-lang',l)}catch(e){}
+  document.documentElement.lang=l==='cs'?'cs':l==='fi'?'fi':'en-GB';
+  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));
+  tlRoot(document.body);
+  if(RULES)rulesRender();
+}
+const tlObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tlNode(m.target);else m.addedNodes.forEach(n=>tlRoot(n))}});
+tlObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+$('#lang').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
+setLang(LANG);
 let lastKey=null,stT=0;
 function parseHash(){const raw=decodeURIComponent((location.hash||'#home').slice(1));const i=raw.indexOf('/');return i<0?[raw,'']:[raw.slice(0,i),raw.slice(i+1)]}
 function route(){
