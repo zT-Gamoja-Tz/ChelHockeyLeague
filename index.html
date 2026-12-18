@@ -271,7 +271,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
       <select id="gk-team" aria-label="Team"><option value="">All teams</option></select>
     </div>
     <div class="tw"><table class="st" id="gk-table"></table></div>
-    <p class="mut cond" style="margin-top:10px">Goalies are rated only on goalie games. GSAx = goals saved above expected, with 1 in 8 shots expected to go in.</p>
+    <p class="mut cond" style="margin-top:10px">Goalies are rated only on goalie games. GSAx = goals saved above expected, using the league's goals-against rate per shot as the expected rate.</p>
   </section>
   <section class="view" id="v-team" data-g="team" aria-label="Team page">
     <a href="#standings/table" class="cond mut">← Back to standings</a>
@@ -371,7 +371,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
       <div class="seg" id="ld-mode"></div>
     </div>
     <div class="tw"><table class="st" id="ld-table"></table></div>
-    <p class="mut cond" style="margin-top:10px">Tap any column to sort. % stats are averages of game values. POSS = puck possession time. GSAx = goals saved above expected, with 1 in 8 shots expected to go in.</p>
+    <p class="mut cond" style="margin-top:10px">Tap any column to sort. % stats are averages of game values. POSS = puck possession time. GSAx = goals saved above expected, using the league's goals-against rate per shot as the expected rate.</p>
   </section>
 
 <style>
@@ -903,7 +903,7 @@ function playoffSchedule(){
   if(!all.some(([,s])=>s.g||(s.a&&s.b)))return '';
   const done=all.filter(([,s])=>s.done).length;
   const team=n=>n?`${badge(n)}<span style="min-width:0">${esc(n)}</span>`:'<span class="mut">TBD</span>';
-  const card=(l,s)=>`<div class="panel fxp"><div class="cond mut">${l}</div><div class="mu" style="margin:10px 0"><span class="t">${team(s.a)}</span><span class="vs num">${s.a&&s.b?`${s.wa}–${s.wb}`:'–'}</span><span class="t">${team(s.b)}</span></div><div class="cond mut">${s.a&&s.b?seriesStatus(s):'TBD'}</div>${s.games.map((x,i)=>`<div class="cond" style="margin-top:6px"><span class="mut">Game ${i+1}</span> · ${esc(x.home)} ${x.hs}–${x.as_} ${esc(x.away)}${x.forfeit?` · <span class="mut">Forfeit</span>`:''}</div>`).join('')}</div>`;
+  const card=(l,s)=>`<div class="panel fxp"><div class="cond mut">${l}</div><div class="mu" style="margin:10px 0"><span class="t">${team(s.a)}</span><span class="vs num">${s.a&&s.b?`${s.wa}–${s.wb}`:'–'}</span><span class="t">${team(s.b)}</span></div><div class="cond mut">${s.a&&s.b?seriesStatus(s):'TBD'}</div>${s.games.map((x,i)=>`<div class="cond" style="margin-top:6px"><span class="mut">Game ${i+1}</span> · ${esc(x.home)} ${x.hs}–${x.as_} ${esc(x.away)}</div>`).join('')}</div>`;
   return `<div class="wk-h" style="margin-top:28px"><h3>Playoffs</h3><span class="cond mut">${done} of ${all.length} series complete</span></div><div class="grid3">${all.map(([l,s])=>card(l,s)).join('')}</div>`;
 }
 
@@ -1733,7 +1733,7 @@ cs:{
 "Position":"Pozice","All positions":"Všechny pozice","Centre":"Centr","Wing":"Křídlo","Defence":"Obrana","Goalie":"Brankář","Team":"Tým","All teams":"Všechny týmy",
 "Players appear once they have 6 games. Ratings are built from career totals, with recent form giving a small nudge.":"Hráči se objeví po 6 zápasech. Hodnocení vychází z kariérních součtů, s malým zohledněním aktuální formy.",
 "Goalie ratings ":"Hodnocení brankářů ","Ranked against goalies only":"Hodnoceno pouze mezi brankáři",
-"Goalies are rated only on goalie games. GSAx = goals saved above expected, with 1 in 8 shots expected to go in.":"Brankáři se hodnotí jen podle zápasů v brance. GSAx = zákroky nad očekávání, počítá se s tím, že 1 z 8 střel skončí gólem.",
+"Goalies are rated only on goalie games. GSAx = goals saved above expected, using the league's goals-against rate per shot as the expected rate.":"Brankáři se hodnotí jen podle zápasů v brance. GSAx = zákroky nad očekávání, očekávaný podíl se bere z ligového podílu obdržených gólů na střelu.",
 "Team page":"Stránka týmu","← Back to standings":"← Zpět do tabulky","Roster":"Soupiska","Recent results":"Nedávné výsledky","Upcoming":"Nadcházející","Trades & releases":"Přestupy a uvolnění",
 "Season leaders":"Přední hráči sezóny","Club records":"Klubové rekordy","Record holders · all seasons":"Držitelé rekordů · všechny sezóny",
 "Games":"Zápasy","Record":"Bilance","Points %":"Body %","GF / game":"VG / zápas","GA / game":"OG / zápas","Home":"Doma","Away":"Venku","Goal diff":"Skórový rozdíl",
@@ -1749,7 +1749,7 @@ cs:{
 "Ready to lace up?":"Jste připraveni nasadit brusle?","Join the Discord to enter the draft, find a team, and get on the ice.":"Připojte se na Discord, přihlaste se do draftu, najděte tým a vyjeďte na led.",
 "Win 2 pts · OT/SO loss 1 pt · Regulation loss 0 · Level on points: wins, then goal difference · Home and Away show W–L · Top 4 make the playoffs":"Výhra 2 b. · prohra v prodl./nájezdech 1 b. · prohra v základní hrací době 0 b. · Při shodě bodů: výhry, pak skórový rozdíl · Doma a venku V–P · Top 4 postupují do play-off",
 "Stats leaders":"Přední statistiky","Stats":"Statistiky","Category leaders":"Přední hráči v kategoriích","Search":"Hledat","Sort by stat":"Řadit podle statistiky","Minimum games":"Minimum zápasů","Any GP":"Libovolný počet zápasů","Totals":"Celkem","Per game":"Na zápas","Skaters":"Hráči v poli","Goalies":"Brankáři",
-"Tap any column to sort. % stats are averages of game values. POSS = puck possession time. GSAx = goals saved above expected, with 1 in 8 shots expected to go in.":"Klepnutím na sloupec řadíte. Procentuální statistiky jsou průměry hodnot za zápas. POSS = čas v držení puku. GSAx = zákroky nad očekávání, počítá se s tím, že 1 z 8 střel skončí gólem.",
+"Tap any column to sort. % stats are averages of game values. POSS = puck possession time. GSAx = goals saved above expected, using the league's goals-against rate per shot as the expected rate.":"Klepnutím na sloupec řadíte. Procentuální statistiky jsou průměry hodnot za zápas. POSS = čas v držení puku. GSAx = zákroky nad očekávání, očekávaný podíl se bere z ligového podílu obdržených gólů na střelu.",
 "Points":"Body","Goals":"Góly","Assists":"Asistence","Plus / minus":"Plus / minus","Hits":"Hity","Blocks":"Bloky","Takeaways":"Ukradené kotouče","Faceoff % (3+ games)":"Vhazování % (3+ zápasy)","Fewest giveaways (3+ GP)":"Nejméně ztrát (3+ zápasy)","Save % (3+ GP)":"Úspěšnost zákroků (3+ zápasy)","Saves":"Zákroky","Goals saved above expected":"Zákroky nad očekávání","Faceoff %":"Vhazování %","Fewest giveaways":"Nejméně ztrát","Save %":"Úspěšnost zákroků",
 "Power ranking ":"Žebříček síly ","Top 15 players":"Top 15 hráčů","Biggest buffs":"Největší vzestupy","Biggest nerfs":"Největší pády","How ratings work":"Jak fungují hodnocení",
 "Ratings run from 58 to 98. A typical player sits around 77–84.":"Hodnocení jsou v rozsahu 58 až 98. Typický hráč je kolem 77–84.",
@@ -1794,7 +1794,7 @@ fi:{
 "Position":"Pelipaikka","All positions":"Kaikki pelipaikat","Centre":"Keskushyökkääjä","Wing":"Laitahyökkääjä","Defence":"Puolustaja","Goalie":"Maalivahti","Team":"Joukkue","All teams":"Kaikki joukkueet",
 "Players appear once they have 6 games. Ratings are built from career totals, with recent form giving a small nudge.":"Pelaajat näkyvät 6 ottelun jälkeen. Arvosanat perustuvat uran kokonaislukuihin, ja viimeaikainen vire antaa pienen lisän.",
 "Goalie ratings ":"Maalivahtien arvosanat ","Ranked against goalies only":"Järjestys vain maalivahtien kesken",
-"Goalies are rated only on goalie games. GSAx = goals saved above expected, with 1 in 8 shots expected to go in.":"Maalivahdit arvostellaan vain maalivahtiottelujen perusteella. GSAx = torjunnat odotusarvon yli, odotusarvona yksi kahdeksasta laukauksesta menee maaliin.",
+"Goalies are rated only on goalie games. GSAx = goals saved above expected, using the league's goals-against rate per shot as the expected rate.":"Maalivahdit arvostellaan vain maalivahtiottelujen perusteella. GSAx = torjunnat odotusarvon yli, odotusarvona käytetään liigan päästettyjen maalien osuutta laukauksista.",
 "Team page":"Joukkueen sivu","← Back to standings":"← Takaisin sarjataulukkoon","Roster":"Kokoonpano","Recent results":"Viimeisimmät tulokset","Upcoming":"Tulevat","Trades & releases":"Siirrot ja vapautukset",
 "Season leaders":"Kauden kärkipelaajat","Club records":"Seuran ennätykset","Record holders · all seasons":"Ennätyshaltijat · kaikki kaudet",
 "Games":"Ottelut","Record":"Tilanne","Points %":"Pistepros.","GF / game":"MM / ottelu","GA / game":"PM / ottelu","Home":"Kotona","Away":"Vieraissa","Goal diff":"Maaliero",
@@ -1810,7 +1810,7 @@ fi:{
 "Ready to lace up?":"Oletko valmis luistelemaan?","Join the Discord to enter the draft, find a team, and get on the ice.":"Liity Discordiin, ilmoittaudu varaukseen, löydä joukkue ja pääse jäälle.",
 "Win 2 pts · OT/SO loss 1 pt · Regulation loss 0 · Level on points: wins, then goal difference · Home and Away show W–L · Top 4 make the playoffs":"Voitto 2 p. · tappio jatkoajalla tai rangaistuslaukauksilla 1 p. · säännöllisen peliajan tappio 0 p. · Pisteiden tasatessa: voitot, sitten maaliero · Kotona ja vieraissa V–T · Neljä parasta pudotuspeleihin",
 "Stats leaders":"Tilastojohtajat","Stats":"Tilastot","Category leaders":"Kategorioiden kärkipelaajat","Search":"Haku","Sort by stat":"Lajittele tilaston mukaan","Minimum games":"Vähimmäisottelut","Any GP":"Mikä tahansa ottelumäärä","Totals":"Yhteensä","Per game":"Ottelua kohden","Skaters":"Kenttäpelaajat","Goalies":"Maalivahdit",
-"Tap any column to sort. % stats are averages of game values. POSS = puck possession time. GSAx = goals saved above expected, with 1 in 8 shots expected to go in.":"Napauta saraketta lajitellaksesi. Prosenttiluvut ovat ottelukohtaisia keskiarvoja. POSS = kiekon hallussapitoaika. GSAx = torjunnat odotusarvon yli, odotusarvona yksi kahdeksasta laukauksesta menee maaliin.",
+"Tap any column to sort. % stats are averages of game values. POSS = puck possession time. GSAx = goals saved above expected, using the league's goals-against rate per shot as the expected rate.":"Napauta saraketta lajitellaksesi. Prosenttiluvut ovat ottelukohtaisia keskiarvoja. POSS = kiekon hallussapitoaika. GSAx = torjunnat odotusarvon yli, odotusarvona käytetään liigan päästettyjen maalien osuutta laukauksista.",
 "Points":"Pisteet","Goals":"Maalit","Assists":"Syötöt","Plus / minus":"Plus / miinus","Hits":"Osumat","Blocks":"Blokit","Takeaways":"Kiekkovoitot","Faceoff % (3+ games)":"Aloitusvoitot % (3+ ottelua)","Fewest giveaways (3+ GP)":"Vähiten menetyksiä (3+ ottelua)","Save % (3+ GP)":"Torjuntaprosentti (3+ ottelua)","Saves":"Torjunnat","Goals saved above expected":"Torjunnat odotusarvon yli","Faceoff %":"Aloitusvoitot %","Fewest giveaways":"Vähiten menetyksiä","Save %":"Torjuntaprosentti",
 "Power ranking ":"Vahvuuslista ","Top 15 players":"Top 15 pelaajaa","Biggest buffs":"Suurimmat nousijat","Biggest nerfs":"Suurimmat laskijat","How ratings work":"Miten arvostelut toimivat",
 "Ratings run from 58 to 98. A typical player sits around 77–84.":"Arvosanat ovat 58–98. Tyypillinen pelaaja on noin 77–84.",
