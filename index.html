@@ -471,8 +471,9 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 </style>
   <section class="view" id="v-bracket" data-g="standings" data-sub="playoffs" aria-label="Playoff bracket">
     <div class="vh"><h2>Playoff bracket</h2><span class="mut cond" id="br-note"></span></div>
-    <div class="brk" id="br"></div>
-    <p class="mut cond" style="margin-top:14px">Top 4 qualify · 1 v 4, 2 v 3 · Semis and the Final are best of 3 · Semi-final losers play for 3rd</p>
+    <div id="br"></div>
+    <div id="br-up" style="margin-top:20px"></div>
+    <p class="mut cond" style="margin-top:14px">Top half to the Winners bracket, bottom half to the Losers bracket · 1 v 4, 2 v 3 in each · Every series is best of 3</p>
   </section>
 
 <style>
@@ -855,9 +856,26 @@ function awards(){
 }
 
 function bracket(){
-  const st=D.standings[D.current];$('#br-note').textContent='Projected: if the regular season ended today';
-  const m=(a,b,lab,cls='')=>`<div class="mt ${cls}"><div class="lb">${lab}</div>${[a,b].map(t=>`<div class="s">${t?`<span class="sd">${t.rank}</span>${badge(t.team)}${esc(t.team)}`:'<span class="mut">TBD</span>'}</div>`).join('')}</div>`;
-  $('#br').innerHTML=`<div class="col">${m(st[0],st[3],'Semi-final 1 · best of 3')}${m(st[1],st[2],'Semi-final 2 · best of 3')}</div><svg viewBox="0 0 60 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50H30V150H0M30 100H60" fill="none" stroke="#FB3449" stroke-width="3"/></svg><div class="col fin">${m(null,null,'Final · best of 3','final')}${m(null,null,'3rd place')}</div>`;
+  const cur=D.current, st=D.standings[cur]||[];
+  const byName=n=>st.find(t=>t.team===n);
+  $('#br-note').textContent='Seeds from the final regular-season table · results from the season sheet';
+  const po=(D.results||[]).filter(x=>x.s===cur&&x.stage&&x.stage!=='Regular');
+  const serie=(a,b)=>{if(!a||!b)return {a,b,wa:0,wb:0,g:0,done:false,winner:null};let wa=0,wb=0,g=0;
+    po.forEach(x=>{if(!((x.home===a&&x.away===b)||(x.home===b&&x.away===a)))return;g++;const ha=x.home===a?x.hs:x.as_,hb=x.home===a?x.as_:x.hs;if(ha>hb)wa++;else if(hb>ha)wb++});
+    return {a,b,wa,wb,g,done:wa>=2||wb>=2,winner:wa>=2?a:wb>=2?b:null}};
+  const status=s=>s.done?`Complete · ${esc(s.winner)} won ${Math.max(s.wa,s.wb)}–${Math.min(s.wa,s.wb)}`:s.g?`In progress · ${s.wa}–${s.wb}`:'Upcoming';
+  const row=(name,w)=>{const t=name&&byName(name);return name?`<div class="s">${t?`<span class="sd">${t.rank}</span>`:''}${badge(name)}${esc(name)}<span class="num" style="margin-left:auto">${w}</span></div>`:'<div class="s"><span class="mut">TBD</span></div>'};
+  const box=(lab,s,cls='')=>`<div class="mt ${cls}"><div class="lb">${lab}</div>${row(s.a,s.wa)}${row(s.b,s.wb)}<div class="lb">${status(s)}</div></div>`;
+  const hs_=Math.floor(st.length/2), top=st.slice(0,hs_).map(t=>t.team), bot=st.slice(hs_).map(t=>t.team);
+  const sf=arr=>arr.length>=4?[serie(arr[0],arr[arr.length-1]),serie(arr[1],arr[arr.length-2])]:[serie(null,null),serie(null,null)];
+  const [w1,w2]=sf(top), [c1,c2]=sf(bot);
+  const wf=serie(w1.winner,w2.winner), cf=serie(c1.winner,c2.winner);
+  const hdr=t=>`<h3 style="font:800 22px/1 'Big Shoulders Display',sans-serif;margin:22px 0 12px">${t}</h3>`;
+  const section=(title,a,b,fin,pre,finLab)=>hdr(title)+`<div class="brk"><div class="col">${box(pre+' 1 · best of 3',a)}${box(pre+' 2 · best of 3',b)}</div><svg viewBox="0 0 60 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50H30V150H0M30 100H60" fill="none" stroke="#FB3449" stroke-width="3"/></svg><div class="col fin">${box(finLab,fin,'final')}</div></div>`;
+  $('#br').innerHTML=section('Winners bracket',w1,w2,wf,'Semi-final','Final · best of 3')+section('Losers bracket',c1,c2,cf,'Consolation semi-final','5th place · best of 3');
+  const all=[['Semi-final 1 · Winners',w1],['Semi-final 2 · Winners',w2],['Final · Winners',wf],['Consolation semi-final 1',c1],['Consolation semi-final 2',c2],['5th place final',cf]];
+  const up=all.filter(([,s])=>s.a&&s.b&&!s.done).map(([l,s])=>`<li><b>${esc(l)}</b>: ${esc(s.a)} v ${esc(s.b)}${s.g?` · ${s.wa}–${s.wb}`:''}</li>`);
+  $('#br-up').innerHTML=up.length?hdr('Upcoming playoff fixtures')+`<ul style="margin:0;padding-left:18px;line-height:1.8">${up.join('')}</ul>`:'<p class="mut cond">No playoff fixtures pending.</p>';
 }
 
 function moves(){
@@ -1822,7 +1840,24 @@ const I18N_PAT=[
 [/^Updated (.+)$/,{cs:'Aktualizováno $1',fi:'Päivitetty $1'}],
 [/^Semi-final (\d) · best of 3$/,{cs:'Semifinále $1 · na 3 vítězství',fi:'Välierä $1 · parhaaksi kolmesta'}],
 [/^EA NHL · EASHL 4v4 · $/,{cs:'EA NHL · EASHL 4v4 · ',fi:'EA NHL · EASHL 4v4 · '}],
-[/^Playoff line · top (\d+) to the Winners bracket$/,{cs:'Hranice play-off · nejlepších $1 do vítězné větve',fi:'Pudotuspelien raja · parhaat $1 voittajien lohkoon'}]
+[/^Playoff line · top (\d+) to the Winners bracket$/,{cs:'Hranice play-off · nejlepších $1 do vítězné větve',fi:'Pudotuspelien raja · parhaat $1 voittajien lohkoon'}],
+[/^Winners bracket$/,{cs:'Vítězná větev',fi:'Voittajien lohko'}],
+[/^Losers bracket$/,{cs:'Poražená větev',fi:'Häviäjien lohko'}],
+[/^Consolation semi-final (\d) · best of 3$/,{cs:'Semifinále poražených $1 · na 3 vítězství',fi:'Häviäjien välierä $1 · parhaaksi kolmesta'}],
+[/^5th place · best of 3$/,{cs:'O 5. místo · na 3 vítězství',fi:'Sijoituksesta 5 · parhaaksi kolmesta'}],
+[/^Not enough teams yet\.$/,{cs:'Zatím není dost týmů.',fi:'Joukkueita ei ole vielä tarpeeksi.'}],
+[/^Top half to the Winners bracket, bottom half to the Losers bracket · 1 v 4, 2 v 3 in each · Every series is best of 3$/,{cs:'Horní polovina do vítězné větve, spodní do poražené · 1 v 4, 2 v 3 v každé · Každá série na 3 vítězství',fi:'Ylempi puolisko voittajien lohkoon, alempi häviäjien lohkoon · 1 v 4, 2 v 3 kummassakin · Jokainen sarja parhaaksi kolmesta'}],
+[/^Complete · (.+) won (\d)–(\d)$/,{cs:'Dokončeno · $1 vyhrál $2–$3',fi:'Valmis · $1 voitti $2–$3'}],
+[/^In progress · (\d)–(\d)$/,{cs:'Probíhá · $1–$2',fi:'Kesken · $1–$2'}],
+[/^Upcoming$/,{cs:'Nadcházející',fi:'Tulossa'}],
+[/^Upcoming playoff fixtures$/,{cs:'Nadcházející play-off zápasy',fi:'Tulevat pudotuspeliottelut'}],
+[/^No playoff fixtures pending\.$/,{cs:'Žádné čekající play-off zápasy.',fi:'Ei odottavia pudotuspeliotteluita.'}],
+[/^Seeds from the final regular-season table · results from the season sheet$/,{cs:'Nasazení z konečné tabulky základní části · výsledky ze sezónní tabulky',fi:'Sijoitukset loppuneesta runkosarjataulukosta · tulokset kausitaulukosta'}],
+[/^Semi-final 1 · Winners$/,{cs:'Semifinále 1 · vítězná větev',fi:'Välierä 1 · voittajien lohko'}],
+[/^Semi-final 2 · Winners$/,{cs:'Semifinále 2 · vítězná větev',fi:'Välierä 2 · voittajien lohko'}],
+[/^Final · Winners$/,{cs:'Finále · vítězná větev',fi:'Finaali · voittajien lohko'}],
+[/^Consolation semi-final (\d)$/,{cs:'Semifinále poražených $1',fi:'Häviäjien välierä $1'}],
+[/^5th place final$/,{cs:'Finále o 5. místo',fi:'Finaali sijoista 5'}]
 ];
 
 let LANG='en';try{const v=localStorage.getItem('chl-lang');if(v==='cs'||v==='fi')LANG=v}catch(e){}
