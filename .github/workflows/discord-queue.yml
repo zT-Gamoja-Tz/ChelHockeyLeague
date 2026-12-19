@@ -1,0 +1,35 @@
+name: Discord one-off posts
+on:
+  push:
+    branches: [main]
+    paths: [.github/discord-queue.json]
+permissions:
+  contents: write
+concurrency:
+  group: discord
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install renderer
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Send queued posts
+        env:
+          DISCORD_WEBHOOK_RESULTS: ${{ secrets.DISCORD_WEBHOOK_RESULTS }}
+          DISCORD_WEBHOOK_DRAFT: ${{ secrets.DISCORD_WEBHOOK_DRAFT }}
+          DISCORD_WEBHOOK_AWARDS: ${{ secrets.DISCORD_WEBHOOK_AWARDS }}
+          DISCORD_WEBHOOK_NEWS: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
+          DISCORD_WEBHOOK_FIXTURES: ${{ secrets.DISCORD_WEBHOOK_FIXTURES }}
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          python3 scripts/discord_sync.py queue
+      - name: Clear the queue
+        run: |
+          if [ -n "$(git status --porcelain .github/discord-queue.json)" ]; then
+            git config user.name "chl-bot"; git config user.email "chl-bot@users.noreply.github.com"
+            git add .github/discord-queue.json && git commit -m "Discord: queue sent" && git pull --rebase -q && git push
+          fi

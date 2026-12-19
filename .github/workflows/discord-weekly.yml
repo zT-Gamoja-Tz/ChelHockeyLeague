@@ -2,13 +2,14 @@ name: Weekly Discord posts
 on:
   schedule:
     - cron: "0 10 * * 1"   # Monday 10:00 UTC: Team of the Week
+    - cron: "0 19 * * 3"   # Wednesday 19:00 UTC: league spotlight
     - cron: "0 19 * * 5"   # Friday 19:00 UTC: coming week's fixtures
   workflow_dispatch:
     inputs:
       kind:
         description: "What to post"
         type: choice
-        options: [totw, fixtures]
+        options: [totw, news, fixtures]
         default: totw
       force:
         description: "Post even if this week was already posted"
@@ -29,6 +30,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "kind=${{ inputs.kind }}" >> "$GITHUB_OUTPUT";
           elif [ "${{ github.event.schedule }}" = "0 10 * * 1" ]; then echo "kind=totw" >> "$GITHUB_OUTPUT";
+          elif [ "${{ github.event.schedule }}" = "0 19 * * 3" ]; then echo "kind=news" >> "$GITHUB_OUTPUT";
           else echo "kind=fixtures" >> "$GITHUB_OUTPUT"; fi
       - name: Install renderer
         run: pip install playwright && python -m playwright install --with-deps chromium
@@ -36,11 +38,13 @@ jobs:
         env:
           DISCORD_WEBHOOK_AWARDS: ${{ secrets.DISCORD_WEBHOOK_AWARDS }}
           DISCORD_WEBHOOK_FIXTURES: ${{ secrets.DISCORD_WEBHOOK_FIXTURES }}
+          DISCORD_WEBHOOK_NEWS: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 2
           if [ "${{ steps.k.outputs.kind }}" = "totw" ] && [ -z "$DISCORD_WEBHOOK_AWARDS" ]; then echo "No awards webhook; skipping"; exit 0; fi
           if [ "${{ steps.k.outputs.kind }}" = "fixtures" ] && [ -z "$DISCORD_WEBHOOK_FIXTURES" ]; then echo "No fixtures webhook; skipping"; exit 0; fi
+          if [ "${{ steps.k.outputs.kind }}" = "news" ] && [ -z "$DISCORD_WEBHOOK_NEWS" ]; then echo "No news webhook; skipping"; exit 0; fi
           python3 scripts/discord_sync.py weekly ${{ steps.k.outputs.kind }} ${{ inputs.force && '--force' || '' }}
       - name: Remember what was posted
         run: |

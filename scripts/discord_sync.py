@@ -3,15 +3,18 @@
 
   discord_sync.py push OLD_REF NEW_REF [--dry-run]
       Posts results and draft picks that are new between two commits of data.json.
-  discord_sync.py weekly totw|fixtures [--dry-run]
-      Posts Team of the Week (Mondays) or the coming week's fixtures (Fridays).
+  discord_sync.py queue [--dry-run]
+      Sends the one-off posts listed in .github/discord-queue.json, then empties it.
+  discord_sync.py weekly totw|fixtures|news [--dry-run]
+      Posts Team of the Week (Mondays), the league spotlight (Wednesdays) or the
+      coming week's fixtures (Fridays).
       Skips if that week was already posted (state kept in .github/discord-state.json).
 
 Each post is a Discord embed with a graphic rendered from the website's hidden
 #card/... page (needs a local server on SITE, default http://localhost:8765/).
 Webhooks come from env vars, never from the repo:
   DISCORD_WEBHOOK_RESULTS, DISCORD_WEBHOOK_DRAFT (falls back to results),
-  DISCORD_WEBHOOK_AWARDS, DISCORD_WEBHOOK_FIXTURES
+  DISCORD_WEBHOOK_AWARDS, DISCORD_WEBHOOK_NEWS, DISCORD_WEBHOOK_FIXTURES
 """
 import json, os, subprocess, sys, time, uuid, urllib.request, urllib.error, colorsys
 
@@ -135,6 +138,18 @@ class Cards:
         self.browser.close(); self.pw.stop()
 
 # ---------- posting ----------
+def post_text(url, user, text):
+    body = json.dumps({"username": user, "content": text[:2000], "allowed_mentions": {"parse": []}}).encode()
+    for _ in range(5):
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "User-Agent": "CHL-discord-bot"})
+        try:
+            urllib.request.urlopen(req, timeout=30); return
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                time.sleep(float(json.loads(e.read() or b"{}").get("retry_after", 2)) + .5); continue
+            raise RuntimeError(f"Discord HTTP {e.code}: {e.read()[:300]!r}")
+    raise RuntimeError("Discord kept rate-limiting")
+
 def post(url, user, embed, png):
     if png:
         embed = dict(embed, image={"url": "attachment://card.png"})
@@ -153,6 +168,69 @@ def post(url, user, embed, png):
                 time.sleep(float(json.loads(e.read() or b"{}").get("retry_after", 2)) + .5); continue
             raise RuntimeError(f"Discord HTTP {e.code}: {e.read()[:300]!r}")
     raise RuntimeError("Discord kept rate-limiting")
+
+def send(url, user, content, embeds, pngs, mention=False):
+    """One Discord message: optional text, up to 10 embeds, each with its own image."""
+    for i, png in enumerate(pngs):
+        if png: embeds[i] = dict(embeds[i], image={"url": f"attachment://card{i}.png"})
+    payload = {"username": user, "allowed_mentions": {"parse": ["everyone"] if mention else []}}
+    if content: payload["content"] = content[:2000]
+    if embeds: payload["embeds"] = embeds[:10]
+    bnd = uuid.uuid4().hex
+    body = (f"--{bnd}\r\nContent-Disposition: form-data; name=\"payload_json\"\r\nContent-Type: application/json\r\n\r\n{json.dumps(payload)}\r\n").encode()
+    for i, png in enumerate(pngs):
+        if png:
+            body += f"--{bnd}\r\nContent-Disposition: form-data; name=\"files[{i}]\"; filename=\"card{i}.png\"\r\nContent-Type: image/png\r\n\r\n".encode() + png + b"\r\n"
+    body += f"--{bnd}--\r\n".encode()
+    for _ in range(5):
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": f"multipart/form-data; boundary={bnd}", "User-Agent": "CHL-discord-bot"})
+        try:
+            urllib.request.urlopen(req, timeout=60); return
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                time.sleep(float(json.loads(e.read() or b"{}").get("retry_after", 2)) + .5); continue
+            raise RuntimeError(f"Discord HTTP {e.code}: {e.read()[:300]!r}")
+    raise RuntimeError("Discord kept rate-limiting")
+
+QUEUE = ".github/discord-queue.json"
+HOOKS = {"RESULTS": ("DISCORD_WEBHOOK_RESULTS", "CHL Results"), "DRAFT": ("DISCORD_WEBHOOK_DRAFT", "CHL Draft"),
+         "AWARDS": ("DISCORD_WEBHOOK_AWARDS", "CHL Awards"), "NEWS": ("DISCORD_WEBHOOK_NEWS", "CHL News"),
+         "FIXTURES": ("DISCORD_WEBHOOK_FIXTURES", "CHL Fixtures")}
+
+def run_queue(dry):
+    if not os.path.exists(QUEUE): print("No queue"); return
+    q = json.load(open(QUEUE)); items = q.get("items", [])
+    if not items: print("Queue empty"); return
+    d = json.load(open("data.json")); mention = bool(q.get("mention")); gap = int(q.get("gap_seconds", 0))
+    with Cards() as cards:
+        for n, it in enumerate(items):
+            env_name, user = HOOKS[it["hook"]]
+            url = os.environ.get(env_name, "")
+            content, embeds, pngs = ("@everyone" if mention else ""), [], []
+            if it["type"] == "results":
+                for ids in it["series"]:
+                    gs = [r for i in ids for r in d["results"] if r["id"] == i]
+                    sp = series_post(gs, d); png, _ = cards.render(sp["card"])
+                    embeds.append({"title": sp["title"][:256], "description": sp["description"][:3900], "color": sp["color"], "footer": {"text": sp["footer"]}}); pngs.append(png)
+                if it.get("intro"): content = (content + "\n" + it["intro"]).strip()
+            else:
+                png, meta = cards.render(it["card"])
+                if not meta or meta.get("skip"): print("Nothing to post for", it); continue
+                if meta.get("text"):
+                    content = ((content + "\n") if content else "") + meta["text"]
+                    if len(content) > 2000: content = content[:2000]
+                else:
+                    embeds.append({"title": meta["title"][:256], "description": meta["description"][:3900], "color": meta["color"], "footer": {"text": meta["footer"]}}); pngs.append(png)
+            if dry or not url:
+                print(f"--- [{it['hook']}] {'(no webhook set)' if not url else ''}"); print(content); print(json.dumps(embeds, ensure_ascii=False, indent=1)[:1500])
+                for i, p in enumerate(pngs):
+                    if p: fn = f"/tmp/queue_{n}_{i}.png"; open(fn, "wb").write(p); print("  image:", fn)
+            else:
+                send(url, user, content, embeds, pngs, mention); print(f"Posted item {n+1}/{len(items)} to {it['hook']}")
+            if n < len(items) - 1 and gap and not dry:
+                print(f"Waiting {gap}s"); time.sleep(gap)
+    if not dry:
+        json.dump({"items": []}, open(QUEUE, "w"), indent=1)
 
 def emit(items, url, user, dry, cards):
     for it in items:
@@ -174,6 +252,8 @@ def main():
     if not args:
         print(__doc__); return
     mode = args[0]
+    if mode == "queue":
+        run_queue(dry); return
     if mode == "push":
         old, new = load(args[1]), load(args[2])
         if new is None: print("No data.json at new revision"); return
@@ -192,20 +272,28 @@ def main():
         print(f"{'Would post' if dry else 'Posted'} {n1} results, {n2} picks")
     elif mode == "weekly":
         kind = args[1]
-        url = env("DISCORD_WEBHOOK_AWARDS" if kind == "totw" else "DISCORD_WEBHOOK_FIXTURES", "")
+        KINDS = {"totw": ("t", "DISCORD_WEBHOOK_AWARDS", "CHL Awards"), "news": ("n", "DISCORD_WEBHOOK_NEWS", "CHL News"),
+                 "fixtures": ("f", "DISCORD_WEBHOOK_FIXTURES", "CHL Fixtures")}
+        card, hook, user = KINDS[kind]
+        url = env(hook, "")
         state = json.load(open(STATE)) if os.path.exists(STATE) else {}
         with Cards() as cards:
-            png, meta = cards.render("t" if kind == "totw" else "f")
+            png, meta = cards.render(card)
         if not meta or meta.get("skip"):
             print(f"No {kind} to post"); return
         if state.get(kind) == meta["key"] and "--force" not in sys.argv:
             print(f"{kind} {meta['key']} already posted"); return
-        embed = {"title": meta["title"][:256], "description": meta["description"][:3900], "color": meta["color"], "footer": {"text": meta["footer"]}}
-        if dry or not url:
+        if meta.get("text"):
+            if dry or not url:
+                print(meta["text"]); print(f"  ({len(meta['text'])} chars, text only)"); return
+            post_text(url, user, meta["text"])
+        else:
+          embed = {"title": meta["title"][:256], "description": meta["description"][:3900], "color": meta["color"], "footer": {"text": meta["footer"]}}
+          if dry or not url:
             print(json.dumps(embed, ensure_ascii=False, indent=1))
             open(f"/tmp/discord_{kind}.png", "wb").write(png); print("  image: /tmp/discord_" + kind + ".png")
             return
-        post(url, "CHL Awards" if kind == "totw" else "CHL Fixtures", embed, png)
+          post(url, user, embed, png)
         state[kind] = meta["key"]
         os.makedirs(os.path.dirname(STATE), exist_ok=True)
         json.dump(state, open(STATE, "w"), indent=1)

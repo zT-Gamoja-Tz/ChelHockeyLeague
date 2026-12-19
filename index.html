@@ -2192,7 +2192,108 @@ function renderCard(arg){
       <div class="cd-foot"><span>${label==='Playoffs'?'Every series is best of 3':'Every team plays 2 games this week'}</span><span>chelhockeyleague.com</span></div></div>`;
     window.CARD_META={key,title:`📅 FIXTURES | ${SN[cur]||cur} · ${label}`,description:(label==='Playoffs'?'The bracket rolls on. Series still to play:':`The ${label.toLowerCase()} slate is set. Get your lines sorted.`)+'\n\n'+items.map(i=>`**${i.a}** vs **${i.b}** · ${i.l}`).join('\n'),footer:'Results go up on chelhockeyleague.com as they land',color:0x89040C};
   }
-  const fit=()=>root.querySelectorAll('.cd-echo').forEach(h=>{h.style.fontSize='';const avail=h.parentElement.classList.contains('cd-pr')?h.parentElement.clientWidth:1088;let fs=parseFloat(getComputedStyle(h).fontSize);let w=h.scrollWidth;if(w>avail)h.style.fontSize=Math.floor(fs*avail/w*.96)+'px'});
+  else if(kind==='n'){
+    const cur=D.current,played=D.results.filter(r=>r.s===cur&&!r.forfeit);
+    const W=rest[0]?+rest[0]:Math.max(0,...played.map(r=>r.w));const wk=played.filter(r=>r.w===W);
+    if(!wk.length){root.innerHTML='';window.CARD_META={skip:true};root.dataset.ready='1';return}
+    const st=D.standings[cur]||[],rank=t=>(st.find(x=>x.team===t)||{}).rank||99;
+    const parse=l=>{const m=/(\d+)G (\d+)A/.exec(l||'');return m?[+m[1],+m[2]]:null};
+    const ord=(g)=>[g.s,g.w];const before=g=>g.s<cur||(g.s===cur&&g.w<W);
+    // player of the week: total impact this week
+    let best=null;
+    D.players.forEach(p=>{const gs=(p.games||[]).filter(g=>g.s===cur&&g.w===W);if(!gs.length)return;const imp=gs.reduce((a,g)=>a+(g.gr-60),0);
+      let G=0,A=0;gs.forEach(g=>{const x=parse(g.line);if(x){G+=x[0];A+=x[1]}});
+      if(!best||imp>best.imp)best={p,gs,imp,G,A,avg:gs.reduce((a,g)=>a+g.gr,0)/gs.length,line:gs.length===1?gs[0].line:''}});
+    const moments=[];
+    // milestones (skaters, career goals/points across all games incl. playoffs)
+    const MP=[50,100,150,200,250,300],MG=[25,50,75,100,150,200];
+    D.players.forEach(p=>{let g0=0,p0=0,g1=0,p1=0;(p.games||[]).forEach(g=>{const x=parse(g.line);if(!x)return;if(before(g)){g0+=x[0];p0+=x[0]+x[1]}if(before(g)||(g.s===cur&&g.w===W)){g1+=x[0];p1+=x[0]+x[1]}});
+      MP.forEach(m=>{if(p0<m&&p1>=m)moments.push({i:'🏅',t:`${p.name} reaches ${m} career points`,k:2+m/50})});
+      MG.forEach(m=>{if(g0<m&&g1>=m)moments.push({i:'🎯',t:`${p.name} hits ${m} career goals`,k:2+m/25})})});
+    // single-game record
+    let rec=null,prevMax=0;D.players.forEach(p=>(p.games||[]).forEach(g=>{const x=parse(g.line);if(!x)return;const pts=x[0]+x[1];if(before(g))prevMax=Math.max(prevMax,pts);else if(g.s===cur&&g.w===W&&(!rec||pts>rec.pts))rec={pts,n:p.name,line:g.line,id:g.id}}));
+    if(rec&&rec.pts>prevMax&&prevMax>0)moments.push({i:'📜',t:`League record: ${rec.n} puts up ${rec.pts} points in one game (${rec.line})`,k:20});
+    // upsets and big wins
+    wk.forEach(r=>{const w=r.hs>r.as_?r.home:r.away,l=r.hs>r.as_?r.away:r.home;if(rank(w)-rank(l)>=3)moments.push({i:'⚡',t:`Upset: ${w} (${rank(w)}) beat ${l} (${rank(l)}) ${Math.max(r.hs,r.as_)}–${Math.min(r.hs,r.as_)}`,k:5})});
+    const big=wk.slice().sort((a,b)=>Math.abs(b.hs-b.as_)-Math.abs(a.hs-a.as_))[0];
+    if(big&&Math.abs(big.hs-big.as_)>=5)moments.push({i:'🔥',t:`Statement win: ${big.hs>big.as_?big.home:big.away} ${Math.max(big.hs,big.as_)}–${Math.min(big.hs,big.as_)} ${big.hs>big.as_?big.away:big.home}`,k:3.5});
+    // rating jumps
+    D.players.forEach(p=>{const h=(p.hist||[]).find(h=>h.s===cur&&h.w===W&&!h.note);if(h&&h.d>=3)moments.push({i:'📈',t:`${p.name} climbs ${h.d}, now rated ${h.r}`,k:4+h.d/10});if(h&&h.d<=-3)moments.push({i:'📉',t:`${p.name} drops ${-h.d}, now rated ${h.r}`,k:3})});
+    moments.sort((a,b)=>b.k-a.k);
+    // league pulse
+    const po=wk.some(r=>r.stage&&r.stage!=='Regular');
+    let pulse='';
+    if(po){const nice=l=>l.replace(/^Semi-final (\d) · Winners$/,'Winners semi-final $1').replace(/^Final · Winners$/,'Winners final').replace(/^Consolation semi-final (\d) · Losers$/,'Losers semi-final $1').replace(/^5th place final · Losers$/,'5th place final');const s=playoffState(),done=s.all.filter(([,x])=>x.done).map(([l,x])=>`${x.winner} took ${nice(l)} (${Math.max(x.wa,x.wb)}–${Math.min(x.wa,x.wb)})`),left=s.all.filter(([,x])=>x.a&&x.b&&!x.done).map(([l,x])=>`${x.a} v ${x.b} (${nice(l)})`);
+      pulse=(done.length?done.join('. ')+'. ':'')+(left.length?'Still to play: '+left.join(', ')+'.':'The bracket is complete.')}
+    else{const top=st.slice(0,3).map(x=>`${x.team} ${x.pts}`).join(' · ');const form={};wk.forEach(r=>{[r.home,r.away].forEach(t=>{form[t]=form[t]||[0,0]});const w=r.hs>r.as_?r.home:r.away;form[w][0]++;form[w===r.home?r.away:r.home][1]++});
+      const hot=Object.entries(form).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];pulse=`Top three: ${top} pts.${hot?` Form team: ${hot[0]} went ${hot[1][0]}–${hot[1][1]}.`:''}`}
+    const bp=best.p,h=(bp.hist||[]).find(x=>x.s===cur&&x.w===W),ss=(bp.seasons||{})[cur]||{},sk=ss.sk||{},gk=ss.gk||{};
+    const wline=bp.grp==='G'?`${best.gs.length} GP · avg game rating ${best.avg.toFixed(1)}`:`${best.G}G ${best.A}A in ${best.gs.length} game${best.gs.length>1?'s':''}`;
+    const sline=sk.gp?`${sk.g|0}G ${sk.a|0}A ${sk.p|0}P in ${sk.gp} GP`:gk.gp?`${gk.gp} GP · ${(gk.svp||0).toFixed(3).replace(/^0/,'')} SV%`:'';
+    const label=po?`Playoffs · week ${W}`:`Match week ${W}`;
+    root.innerHTML=`<div class="cd cd-news" style="--tc:${tileColor(bp.team)}"><div class="cd-top"><span class="cd-tag">League spotlight</span><span class="cd-sub">${esc(SN[cur]||cur)} · ${esc(label)}</span></div>
+      <div class="cd-nkit">${kitSVG(bp.team,bp.name,bp.jersey)}</div>
+      <div class="cd-npl"><span class="cd-nk">Player of the week</span>${echo(bp.name)}<div class="cd-meta">${crest(bp.team)} ${esc(bp.team)} · ${esc(bp.pos||'')}</div>
+        <div class="cd-nst"><div><b>${esc(wline)}</b><span>This week</span></div>${h&&!h.note?`<div><b>${h.r} <em class="${h.d>=0?'up':'dn'}">${h.d>=0?'▲':'▼'}${Math.abs(h.d)}</em></b><span>Rating</span></div>`:bp.rating!=null?`<div><b>${bp.rating}</b><span>Rating</span></div>`:''}${sline?`<div><b>${esc(sline)}</b><span>${esc(SN[cur]||cur)}</span></div>`:''}</div></div>
+      <div class="cd-mom"><h3>Key moments</h3>${moments.slice(0,4).map(m=>`<div><i>${m.i}</i><span>${esc(m.t)}</span></div>`).join('')||'<div><span>A quiet week on the ice.</span></div>'}</div>
+      <div class="cd-foot"><span>Full round-up in the post below</span><span>chelhockeyleague.com</span></div></div>`;
+    const desc=[`📰 **${label} in review**`,'',`⭐ **Player of the week: ${bp.name}** (${bp.team}) · ${wline}${h&&!h.note?` · rating ${h.r} (${h.d>=0?'+':''}${h.d})`:''}${sline?` · season: ${sline}`:''}`,'',moments.length?'**Key moments**\n'+moments.slice(0,6).map(m=>`${m.i} ${m.t}`).join('\n'):'A quiet week on the ice.','',`**League pulse**\n${pulse}`].join('\n');
+    // text-only post (Discord message, max 2000 chars)
+    const res=wk.map(r=>{const w=r.hs>r.as_;return `• ${w?'**'+r.home+'**':r.home} ${r.hs}–${r.as_} ${w?r.away:'**'+r.away+'**'}${r.dec&&r.dec!=='REG'?' ('+r.dec+')':''}`});
+    const mv=D.players.map(p=>({p,h:(p.hist||[]).find(h=>h.s===cur&&h.w===W&&!h.note)})).filter(x=>x.h&&x.h.d);
+    const up=mv.filter(x=>x.h.d>0).sort((a,b)=>b.h.d-a.h.d).slice(0,3).map(x=>`📈 ${x.p.name} +${x.h.d} → ${x.h.r}`);
+    const dn=mv.filter(x=>x.h.d<0).sort((a,b)=>a.h.d-b.h.d).slice(0,3).map(x=>`📉 ${x.p.name} ${x.h.d} → ${x.h.r}`);
+    const fxl=(D.fixtures||[]).filter(x=>x.s===cur&&fxGames(x).length<(x.games||2));let next=[];
+    if(fxl.length){const nw=Math.min(...fxl.map(x=>x.w));next=fxl.filter(x=>x.w===nw).map(x=>`• ${x.home} vs ${x.away}`)}
+    else next=upcomingPlayoffs().map(([l,x])=>`• ${x.a} vs ${x.b} · ${l.replace(/^Semi-final (\d) · Winners$/,'Winners semi-final $1').replace(/^Final · Winners$/,'Winners final').replace(/^Consolation semi-final (\d) · Losers$/,'Losers semi-final $1').replace(/^5th place final · Losers$/,'5th place final')}`);
+    const intro=[po?`Another playoff week is in the books.`:`**${label}** is in the books.`,`${wk.length} game${wk.length>1?'s':''}, ${wk.reduce((a,r)=>a+r.hs+r.as_,0)} goals.`].join(' ');
+    const tm=moments.filter(m=>m.i!=='📈'&&m.i!=='📉');
+    const build=(nr,nm)=>[`📰 **LEAGUE SPOTLIGHT | ${SN[cur]||cur} · ${label}**`,intro,'',
+      `⭐ **Player of the week: ${bp.name}** (${bp.team})`,`${wline}${h&&!h.note?` · rating ${h.r} (${h.d>=0?'+':''}${h.d})`:''}${sline?` · season ${sline}`:''}`,'',
+      `**Results**`,...res.slice(0,nr),res.length>nr?`…and ${res.length-nr} more on the site`:'','',
+      `**Key moments**`,...(tm.length?tm.slice(0,nm).map(m=>`${m.i} ${m.t}`):['A quiet week on the ice.']),'',
+      ...(up.length||dn.length?['**Rating movers**',...up,...dn,'']:[]),
+      `**League pulse**`,next.length?pulse.replace(/ ?Still to play:.*$/,''):pulse,'',
+      ...(next.length?['**Up next**',...next,'']:[]),
+      `Full stats: <https://chelhockeyleague.com>`].filter((l,i,a)=>!(l===''&&a[i-1]==='')).join('\n');
+    let text='';for(const [nr,nm] of [[12,6],[8,5],[6,4],[4,3],[2,2]]){text=build(nr,nm);if(text.length<=2000)break}
+    window.CARD_META={key:cur+'-W'+W+'-'+wk.length,text:text.slice(0,2000)};
+  }
+  else if(kind==='ss'){
+    const s=rest[0]||D.current,team=(D.tots||{})[s]||[];
+    if(!team.length){root.innerHTML='';window.CARD_META={skip:true};root.dataset.ready='1';return}
+    const slot=x=>{const k=kitFor(x.team),p=P[x.name]||{};return `<div class="cd-slot big" style="--k1:${k.bg||k.body};--k2:${k.sleeve}"><span class="cd-sp">${esc(String(x.pos)[0])}</span><b class="cd-ss">${x.score.toFixed(0)}</b><span class="cd-sj">${kitSVG(x.team,x.name,p.jersey)}</span><div class="cd-sn"><b>${esc(x.name)}</b><span>${crest(x.team)}${esc(x.team)}</span><em>${esc(x.line)}</em></div></div>`};
+    const tr=(D.trophies||{})[s]||{};const aw=['points','goals','assists','goalie'].filter(k=>tr[k]).map(k=>({l:tr[k].label,n:tr[k].names.join(' & '),v:k==='goalie'?'':tr[k].value}));
+    root.innerHTML=`<div class="cd cd-tots"><div class="cd-top"><span class="cd-tag">Team of the Season</span><span class="cd-sub">${esc(SN[s]||s)} · Regular season</span></div>
+      <div class="cd-trow">${team.map(slot).join('')}</div>
+      <div class="cd-side cd-aw">${aw.map(a=>`<div><span>${esc(a.l)}</span><b class="${a.n.length>14?'sm':''}">${esc(a.n)}</b>${a.v!==''?`<em>${a.v|0}</em>`:''}</div>`).join('')}</div>
+      <div class="cd-foot"><span>All-star team picked on total impact</span><span>chelhockeyleague.com</span></div></div>`;
+    const L=x=>`**${String(x.pos)[0]}** ${x.name} · ${x.team} · ${x.line}`;
+    window.CARD_META={key:s+'-TOTS',title:`🏆 TEAM OF THE SEASON | ${SN[s]||s} · Regular season`,
+      description:`The regular season is over and the all-star team is in. Four players, picked on total impact across every game they played.\n\n${team.map(L).join('\n')}\n\n**Season awards**\n${aw.map(a=>`🏅 ${a.l}: **${a.n}**${a.v!==''?` (${a.v|0})`:''}`).join('\n')}`,
+      footer:'Picked on total impact (game rating above 60, summed over the season)',color:0xFB3449};
+  } else if(kind==='sr'){
+    const s=rest[0]||D.current,st=D.standings[s]||[],reg=D.results.filter(r=>r.s===s&&(r.stage||'Regular')==='Regular'),played=reg.filter(r=>!r.forfeit);
+    const goals=played.reduce((a,r)=>a+r.hs+r.as_,0),ff=reg.length-played.length;
+    const w=st[0],r2=st[1],tie=w&&r2&&w.pts===r2.pts;
+    const big=played.slice().sort((a,b)=>Math.abs(b.hs-b.as_)-Math.abs(a.hs-a.as_)||(b.hs+b.as_)-(a.hs+a.as_))[0];
+    let rec=null;D.players.forEach(p=>(p.games||[]).forEach(g=>{if(g.s!==s||String(g.id).includes('PO'))return;const m=/(\d+)G (\d+)A/.exec(g.line||'');if(m){const v=+m[1]+ +m[2];if(!rec||v>rec.v)rec={v,n:p.name,line:g.line}}}));
+    const tr=(D.trophies||{})[s]||{};const aw=['points','goals','assists','goalie'].filter(k=>tr[k]).map(k=>`🏅 ${tr[k].label}: **${tr[k].names.join(' & ')}**${k!=='goalie'?` (${tr[k].value|0})`:''}`);
+    const topr=D.players.filter(p=>p.rating!=null).sort((a,b)=>b.rating-a.rating).slice(0,3).map(p=>`${p.name} ${p.rating}`).join(' · ');
+    const ps=playoffState();const nice=l=>l.replace(/^Semi-final (\d) · Winners$/,'Winners semi-final $1').replace(/^Final · Winners$/,'Winners final').replace(/^Consolation semi-final (\d) · Losers$/,'Losers semi-final $1').replace(/^5th place final · Losers$/,'5th place final');
+    const pp=ps.all.filter(([,x])=>x.a&&x.b).map(([l,x])=>`• ${nice(l)}: ${x.a} v ${x.b}${x.done?` · **${x.winner}** win ${Math.max(x.wa,x.wb)}–${Math.min(x.wa,x.wb)}`:x.g?` · ${x.wa}–${x.wb}`:' · to play'}`);
+    const half=Math.floor(st.length/2);
+    const table=st.map(r=>`${r.rank}. ${r.rank<=half?'**'+r.team+'**':r.team} · ${r.pts} pts · ${r.w}-${r.l}-${r.otl} · ${r.gd>0?'+':''}${r.gd}`);
+    const text=[`📰 **${(SN[s]||s).toUpperCase()} · REGULAR SEASON REVIEW**`,
+      `The regular season is done. ${reg.length} games on the schedule, ${played.length} played on the ice${ff?` and ${ff} forfeits`:''}, ${goals} goals scored.`,'',
+      w?`🏆 **Regular-season winners: ${w.team}**\n${w.pts} pts, ${w.w}-${w.l}-${w.otl}, ${w.gd>0?'+':''}${w.gd} goal difference.${tie?` Level on points and wins with ${r2.team}, top spot decided on goal difference.`:''}`:'','',
+      `**Final table** (top ${half} into the Winners bracket)`,...table,'',
+      `**Season awards**`,...aw,'',
+      `**Records and moments**`,big?`🔥 Biggest win: ${big.hs>big.as_?big.home:big.away} ${Math.max(big.hs,big.as_)}–${Math.min(big.hs,big.as_)} ${big.hs>big.as_?big.away:big.home}`:'',rec?`📜 Best single game: ${rec.n}, ${rec.line}`:'',topr?`⭐ Top rated: ${topr}`:'','',
+      `**Playoff picture**`,...pp,'',`Full stats: <https://chelhockeyleague.com>`].filter((l,i,a)=>!(l===''&&a[i-1]==='')).join('\n');
+    root.innerHTML='';window.CARD_META={key:s+'-REVIEW',text:text.slice(0,1990)};
+  }
+  const fit=()=>root.querySelectorAll('.cd-echo').forEach(h=>{h.style.fontSize='';const pe=h.parentElement,avail=(pe.classList.contains('cd-pr')||pe.classList.contains('cd-npl'))?pe.clientWidth:1088;let fs=parseFloat(getComputedStyle(h).fontSize);let w=h.scrollWidth;if(w>avail)h.style.fontSize=Math.floor(fs*avail/w*.96)+'px'});
   fit();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit();root.dataset.ready='1'});
 }
 function route(){
@@ -2494,6 +2595,24 @@ body.cardmode>*:not(#cardroot):not(.kit-defs){display:none!important}
 .cd-fv b{font:900 italic 46px/1 "Big Shoulders Display",sans-serif;color:#FB3449;transform:skewX(-8deg)}
 .cd-fv span{max-width:94%;text-align:center;font:700 italic 12px/1.15 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#cdbcd3}
 .cd-fgrid.n1 .cd-fv span,.cd-fgrid.n2 .cd-fv span{font-size:15px}
+.cd-nkit{position:absolute;left:30px;top:104px;width:400px;z-index:2;filter:drop-shadow(0 20px 24px rgba(0,0,0,.6))}
+.cd-npl{position:absolute;left:440px;top:112px;width:370px;z-index:2}
+.cd-nk{display:inline-block;padding:6px 12px 5px;background:#FF2D6F;font:800 italic 16px/1 "Saira Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;transform:skewX(-10deg)}
+.cd-npl .cd-echo{position:relative;left:auto;right:auto;bottom:auto;font-size:56px;margin:58px 0 64px}
+.cd-npl .cd-meta{display:flex;align-items:center;gap:8px}.cd-npl .cd-meta .crest{width:30px;height:30px}.cd-npl .cd-meta .crest b{font-size:11px}
+.cd-nst{display:grid;gap:12px;margin-top:20px}
+.cd-nst>div{border-left:5px solid #FB3449;padding-left:12px}
+.cd-nst b{display:block;font:900 30px/1.05 "Big Shoulders Display",sans-serif;transform:skewX(-6deg)}
+.cd-nst span{font:700 italic 14px/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#d9c8de}
+.cd-nst em{font-style:normal;font-size:22px}.cd-nst em.up{color:#3ddc84}.cd-nst em.dn{color:#FB3449}
+.cd-mom{position:absolute;left:836px;right:36px;top:120px;z-index:2;display:grid;gap:12px}
+.cd-mom h3{font:900 italic 30px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;transform:skewX(-6deg);margin:0 0 4px}
+.cd-mom>div{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;padding:10px 12px;background:rgba(8,7,11,.72);border-left:4px solid #FB3449;font:600 16px/1.25 "Saira Condensed",sans-serif;color:#efe2f2}
+.cd-mom i{font-style:normal;font-size:20px}
+.cd-trow{position:absolute;left:56px;top:122px;display:grid;grid-template-columns:repeat(4,190px);gap:14px;z-index:2}
+.cd-slot.big{height:440px}.cd-slot.big .cd-sj{top:15%;left:-6%;right:-6%}.cd-slot.big .cd-ss{font-size:52px}.cd-slot.big .cd-sp{font-size:20px}
+.cd-slot.big .cd-sn b{font-size:24px}.cd-slot.big .cd-sn em{display:block;margin-top:6px;font:600 13px/1.25 "Saira Condensed",sans-serif;color:#cdbcd3;font-style:normal}
+.cd-aw{top:122px;width:250px;right:36px}.cd-aw>div{display:grid;gap:4px}.cd-aw span{font-size:14px}.cd-aw b{font-size:30px!important;line-height:1.05;overflow-wrap:anywhere}.cd-aw b.sm{font-size:22px!important}.cd-aw em{font:900 30px/1 "Big Shoulders Display",sans-serif;color:#FF2D6F;font-style:normal}
 </style>
 </body>
 </html>

@@ -1,0 +1,10 @@
+{
+ "mention": true,
+ "gap_seconds": 300,
+ "items": [
+  {"hook": "RESULTS", "type": "results", "intro": "**Playoff results so far**",
+   "series": [["S2-PO4-G5","S2-PO4-G6"], ["S2-PO4-G1","S2-PO4-G2"], ["S2-PO4-G3","S2-PO4-G4"]]},
+  {"hook": "NEWS", "type": "card", "card": "sr"},
+  {"hook": "AWARDS", "type": "card", "card": "ss"}
+ ]
+}
