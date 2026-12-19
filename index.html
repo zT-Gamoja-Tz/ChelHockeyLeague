@@ -203,9 +203,9 @@ button,select,input,textarea{font:inherit;color:inherit}
   <div class="wrap">
    <div class="h4-left">
     <img class="h4-crest" src="logos/cehl.webp" width="150" alt="Continental Elite Hockey League crest">
-    <p class="h4-eyebrow">Continental Elite Hockey League · EASHL 4v4 · Free to join</p>
+    <p class="h4-eyebrow" data-mode>Continental Elite Hockey League · EASHL 4v4 · Free to join</p>
     <h1 id="htitle">Get drafted. Take the ice. Win the title.</h1>
-    <p class="h4-sub" id="hsub">Welcome to the league. The CEHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.</p>
+    <p class="h4-sub" id="hsub" data-mode>Welcome to the league. The CEHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.</p>
     <div class="h4-cta">
       <a class="h4-btn main" data-discord href="https://discord.gg/Ta8H2gxk9n">Join the Discord</a>
       <a class="h4-btn ghost" href="#draft">Enter the draft</a>
@@ -641,7 +641,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .rb mark{background:rgba(251,52,73,.35);color:#fff;border-radius:3px;padding:0 2px}
 @media(max-width:600px){.rb.kv{grid-template-columns:1fr;gap:2px}}
 </style>
-  <section class="view" id="v-rules" data-g="rules" aria-label="Rules">
+  <section class="view" id="v-rules" data-g="rules" data-sub="book" aria-label="Rules">
     <div class="vh"><h2>Rules</h2><span class="mut cond">Official CEHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.</span></div>
     <div class="rules-bar">
       <div class="rseg" id="rl-cats" role="group" aria-label="Rule categories"></div>
@@ -649,6 +649,14 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
     </div>
     <p class="mut" id="rl-count" style="margin:8px 0 12px"></p>
     <div class="card rules-body" id="rl-body"></div>
+  </section>
+  <section class="view" id="v-abil" data-g="rules" data-sub="abilities" aria-label="Abilities">
+    <div class="vh"><h2>Abilities</h2><span class="mut cond">Superstar Abilities each team tier and play style may use. Taken from the rulebook.</span></div>
+    <div id="ab-body"></div>
+  </section>
+  <section class="view" id="v-modes" data-g="rules" data-sub="formats" aria-label="Formats">
+    <div class="vh"><h2>Formats</h2><span class="mut cond">How the league runs in each EASHL format</span></div>
+    <div id="gm-body"></div>
   </section>
   <section class="view" id="v-draft" data-g="trades" data-sub="draft" aria-label="Draft board and sign-up">
     <div class="vh"><h2>Draft board</h2><span class="mut cond" id="db-sum"></span></div>
@@ -702,7 +710,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 <div class="mscrim" id="mscrim"></div>
 <div class="msheet" id="msheet" role="dialog" aria-modal="true" aria-labelledby="msheet-h"><h2 id="msheet-h">More</h2><div id="msheet-links"></div><a class="disc" href="https://discord.gg/Ta8H2gxk9n">Join Discord</a></div>
 <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
-<footer class="foot"><div class="wrap"><div style="display:flex;align-items:center"><img class="foot-crest" src="logos/cehl-160.png" alt=""><div><b class="cond" style="font-size:20px">Continental Elite Hockey League</b><div class="mut">EA NHL · EASHL 4v4 · <span id="upd"></span></div></div></div><a class="disc" href="https://discord.gg/Ta8H2gxk9n">discord.gg/Ta8H2gxk9n</a></div></footer>
+<footer class="foot"><div class="wrap"><div style="display:flex;align-items:center"><img class="foot-crest" src="logos/cehl-160.png" alt=""><div><b class="cond" style="font-size:20px">Continental Elite Hockey League</b><div class="mut"><span data-mode>EA NHL · EASHL 4v4 · </span><span id="upd"></span></div></div></div><a class="disc" href="https://discord.gg/Ta8H2gxk9n">discord.gg/Ta8H2gxk9n</a></div></footer>
 
 <style>
 .modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(10,2,12,.8);backdrop-filter:blur(6px);padding:16px;overflow-y:auto}
@@ -814,7 +822,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VIEWS=[['home','Home'],['schedule','Schedule'],['standings','Standings'],['stats','Stats'],['awards','Awards'],['trades','Trades &amp; Draft'],['rules','Rules']];
-const SUBS={schedule:[['schedule','Schedule'],['results','Results']],standings:[['table','Table'],['playoffs','Playoffs'],['history','History']],stats:[['leaders','Leaders'],['skaters','Skater ratings'],['goalies','Goalie ratings'],['power','Power ranking']],awards:[['totw','Team of the Week'],['tots','Team of the Season']],trades:[['trades','Trades'],['draft','Draft board &amp; sign-up']]};
+const SUBS={schedule:[['schedule','Schedule'],['results','Results']],standings:[['table','Table'],['playoffs','Playoffs'],['history','History']],stats:[['leaders','Leaders'],['skaters','Skater ratings'],['goalies','Goalie ratings'],['power','Power ranking']],awards:[['totw','Team of the Week'],['tots','Team of the Season']],trades:[['trades','Trades'],['draft','Draft board &amp; sign-up']],rules:[['book','Rulebook'],['abilities','Abilities'],['formats','Formats']]};
 const LEGACY={fixtures:'schedule/results',leaders:'stats/leaders',power:'stats/power',awards:'awards/totw',bracket:'standings/playoffs',history:'standings/history',moves:'trades/trades',draft:'trades/draft',players:'stats/skaters'};
 const TCOL={'Good Vibes Hockey':'#e0a100','Baaah!':'#2c8f5a','LV Obliteration Unit':'#5a3fd1','Slovak Lions':'#1f6fd1','Red Reaper':'#c8102e','Nyyttikestit':'#0f8c9c','Cheshire Wildcats':'#d1567a','Slovenské Legendy':'#7a5230','Crawlers':'#58606b','Nyytitjakestit':'#444','Free Agent':'#4a3350'};
 const init=t=>{const w=String(t).replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
@@ -1682,6 +1690,53 @@ let RULES=null,rlCat='overview';
 // Rulebook text is English in rules.json; Czech and Finnish come from RULES_TR (see build_rules_tr.py).
 const rnorm=s=>String(s).split(/\s+/).join(' ');
 const rt=s=>{if(LANG==='en'||!s)return s||'';const m=RULES_TR[LANG]||{};return m[rnorm(s)]||s};
+/* ---------- Abilities and Formats (built from rules.json and data.formats) ---------- */
+let abFilter='';
+function abilData(){
+  const c=(RULES&&RULES.categories||[]).find(x=>/ABILIT/i.test(x.title));if(!c)return null;
+  const sec=(re)=>{const i=c.blocks.findIndex(b=>b.t==='h2'&&re.test(b.text));if(i<0)return[];const out=[];for(let j=i+1;j<c.blocks.length&&c.blocks[j].t!=='h2';j++)out.push(c.blocks[j]);return out};
+  const tiers=sec(/TEAM ABILITY LIMITS/).filter(b=>b.t==='kv').map(b=>({name:b.label.replace(/ TEAMS?$/,''),n:+((/Maximum (\d+)/.exec(b.text)||[])[1]||0),text:b.text}));
+  const styles=sec(/PLAY-STYLE ABILITIES/).filter(b=>b.t==='kv').map(b=>({name:b.label,abil:b.text.split('·').map(x=>x.trim()).filter(Boolean)}));
+  const rules=sec(/SKATER ABILITY RESTRICTIONS/).filter(b=>b.t==='b').map(b=>b.text);
+  const goalie=sec(/GOALIE ABILITY RESTRICTIONS/).map(b=>b.text);
+  const gmax=+((/maximum of (\w+)/i.exec(goalie.join(' '))||[])[1]==='THREE'?3:3);
+  return {tiers,styles,rules,goalie,gmax};
+}
+function abilRender(){
+  const el=$('#ab-body');if(!el)return;const A=abilData();if(!A){el.innerHTML='<p class="mut">Loading…</p>';return}
+  const all=[...new Set(A.styles.flatMap(s=>s.abil))].sort((a,b)=>a.localeCompare(b));
+  const isD=n=>/D-MAN|DEFEN/i.test(n)&&!/FORWARD/i.test(n);
+  const tile=(t)=>`<div class="ab-tier"><b class="num">${t.n}</b><span>${esc(rt(t.name.charAt(0)+t.name.slice(1).toLowerCase()))}</span><small>${esc(t.n===1?rt('ability per skater'):rt('abilities per skater'))}</small></div>`;
+  const NX=D&&D.ability_rules_next;const snum=x=>+String(x||'').replace(/\D/g,'')||0;
+  const nxLive=NX&&snum(D.current)>=snum(NX.from);
+  const col=c=>`<span class="ab-col ab-${c.toLowerCase()}">${esc(rt(c))}</span>`;
+  const nxHTML=NX?`<div class="ab-next${nxLive?' live':''}"><div class="wk-h"><h3><span>${esc(rt(nxLive?'Ability rules':'New ability rules from'))}</span>${nxLive?'':' <span>'+esc(SN[NX.from]||NX.from)+'</span>'}</h3><span class="mut cond">${esc(rt('1 ability per skater · colour set by team tier'))}</span></div>
+     <div class="ab-tiers ab-t4">${NX.tiers.map(t=>`<div class="ab-tier"><b class="num">1</b><span>${esc(rt(t.name))}</span><div class="ab-cols">${t.allowed.map(col).join('')}</div></div>`).join('')}<div class="ab-tier g"><b class="num">3</b><span>${esc(rt('Goalies'))}</span><small>${esc(rt('any abilities, every tier'))}</small></div></div></div>`:'';
+  el.innerHTML=nxHTML+`
+   ${nxLive?'':`<div class="wk-h" style="margin-top:${NX?30:0}px"><h3><span>${esc(rt('Ability limits by team tier'))}</span>${NX?' · <span>'+esc(SN[D.current]||D.current)+'</span>':''}</h3><span class="mut cond">${esc(rt('Red, Blue and Gold abilities all count'))}</span></div>
+   <div class="ab-tiers">${A.tiers.map(tile).join('')}<div class="ab-tier g"><b class="num">${A.gmax}</b><span>${esc(rt('Goalies'))}</span><small>${esc(rt('any abilities, every tier'))}</small></div></div>`}
+   <div class="wk-h" style="margin-top:30px"><h3>${esc(rt('Approved abilities by play style'))}</h3><span class="mut cond">${esc(rt('Tap an ability to see who can use it'))}</span></div>
+   <div class="ab-find" role="group" aria-label="${esc(rt('Filter by ability'))}">${all.map(a=>`<button type="button" data-a="${esc(a)}" aria-pressed="${a===abFilter}">${esc(a)}</button>`).join('')}${abFilter?`<button type="button" class="clr" data-a="">${esc(rt('Clear'))}</button>`:''}</div>
+   <p class="mut cond ab-count">${abFilter?esc(rt('Play styles that can use')+' '+abFilter+': '+A.styles.filter(s=>s.abil.includes(abFilter)).length):esc(A.styles.length+' '+rt('play styles'))}</p>
+   <div class="ab-grid">${A.styles.map(s=>{const on=!abFilter||s.abil.includes(abFilter);return `<article class="ab-card${on?'':' off'}"><span class="ab-pos">${isD(s.name)?'D':/TWO-WAY/i.test(s.name)?'F / D':'F'}</span><h4>${esc(s.name)}</h4><div class="ab-chips">${s.abil.map(a=>`<span class="${a===abFilter?'hit':''}">${esc(a)}</span>`).join('')}</div></article>`}).join('')}</div>
+   <div class="grid2" style="margin-top:28px">
+    <div class="panel"><div class="ptitle"><h3>${esc(rt('Skater rules'))}</h3></div><div class="pbody"><ul class="ab-list">${A.rules.map(t=>`<li>${esc(rt(t))}</li>`).join('')}</ul></div></div>
+    <div class="panel"><div class="ptitle"><h3>${esc(rt('Goalie rules'))}</h3></div><div class="pbody"><ul class="ab-list">${A.goalie.map(t=>`<li>${esc(rt(t))}</li>`).join('')}</ul></div></div>
+   </div>`;
+  el.querySelectorAll('.ab-find button').forEach(b=>b.onclick=()=>{abFilter=b.dataset.a===abFilter?'':b.dataset.a;abilRender()});
+}
+function applyMode(){const cur=(D&&D.formats&&D.formats.current)||'4v4';document.querySelectorAll('[data-mode]').forEach(e=>{const t=e.textContent.replace(/\b[1-9]v[1-9]\b/g,cur);if(t!==e.textContent)e.textContent=t})}
+function modesRender(){
+  const el=$('#gm-body');if(!el||!D)return;const F=D.formats||{};const M=F.modes||{};const cur=F.current||'4v4';
+  const used=m=>Object.entries(F.seasons||{}).filter(([,v])=>v===m).map(([s])=>SN[s]||s);
+  const row=(l,v)=>`<div class="gm-row"><span>${esc(rt(l))}</span><b>${esc(rt(v||'To be confirmed'))}</b></div>`;
+  el.innerHTML=`<div class="gm-grid">${Object.entries(M).map(([k,m])=>`<article class="gm-card${k===cur?' cur':''}">
+     <div class="gm-head"><b class="gm-mode">${esc(k)}</b><span class="gm-st">${esc(rt(k===cur?'Current format':m.status||'To be confirmed'))}</span></div>
+     ${row('On the ice',m.onice)}${row('Positions',m.positions)}${row('Roster',m.roster)}${row('All-star teams',m.teams)}
+     ${(m.extra||[]).map(([l,v])=>row(l,v)).join('')}${used(k).length?row('Seasons',used(k).join(', ')):''}
+     <p class="gm-note">${esc(rt(m.notes||''))}</p></article>`).join('')}</div>
+   `;
+}
 function rulesRender(){
   const q=($('#rl-q').value||'').trim().toLowerCase();
   $('#rl-cats').innerHTML=RULES.categories.map(c=>`<button type="button" data-c="${c.id}" aria-pressed="${c.id===rlCat}">${c.id==='overview'?esc(rt('Overview')):c.label+'. '+rt(c.title).split(' ').slice(0,2).join(' ')}</button>`).join('');
@@ -1702,7 +1757,7 @@ function rulesRender(){
   document.querySelectorAll('#rl-cats button').forEach(b=>b.onclick=()=>{rlCat=b.dataset.c;$('#rl-q').value='';rulesRender()});
 }
 async function rules(){
-  try{const r=await fetch('rules.json');RULES=await r.json();$('#rl-q').addEventListener('input',rulesRender);rulesRender()}
+  try{const r=await fetch('rules.json');RULES=await r.json();$('#rl-q').addEventListener('input',rulesRender);rulesRender();abilRender()}
   catch(err){$('#rl-body').textContent='Could not load the rules. Refresh to try again.'}
 }
 
@@ -1960,7 +2015,7 @@ cs:{
 "Team of the Week (Team 1 and Team 2) and Team of the Season are picked on total impact: game rating × games played. The big number is the average game rating. No player appears in both weekly teams.":"Tým týdne (Tým 1 a Tým 2) a Tým sezóny se vybírají podle celkového dopadu: hodnocení za zápas × počet odehraných zápasů. Velké číslo je průměrné hodnocení za zápas. Žádný hráč není ve dvou týdenních týmech.",
 "Team 1":"Tým 1","Team 2":"Tým 2",
 "Top 4 qualify · 1 v 4, 2 v 3 · Semis and the Final are best of 3 · Semi-final losers play for 3rd":"Top 4 postupují · 1 v 4, 2 v 3 · Semifinále a finále na 3 vítězství · Poražení semifinalisté hrají o 3. místo",
-"Final · best of 3":"Finále · na 3 vítězství","Free agent":"Volný hráč","Join the free agent pool":"Přidat se mezi volné hráče","Sending your entry…":"Odesílám přihlášku…","You are in the free agent pool. Your entry has been posted in the league Discord.":"Jsi mezi volnými hráči. Tvoje přihláška byla zveřejněna na ligovém Discordu.","You are in the draft. Your entry has been posted in the league Discord.":"Jsi v draftu. Tvoje přihláška byla zveřejněna na ligovém Discordu.","This gamertag has already entered. The admins have it.":"Toto herní jméno už je přihlášené. Admini ho mají.","Lots of entries right now. Try again in a few minutes.":"Právě teď je přihlášek hodně. Zkus to za pár minut.","Something went wrong. Copy your entry below and post it in Discord.":"Něco se pokazilo. Zkopíruj přihlášku níže a pošli ji na Discord.","Could not reach the entry service. Copy your entry below and post it in Discord.":"Službu přihlášek se nepodařilo zastihnout. Zkopíruj přihlášku níže a pošli ji na Discord.","Next up":"Na řadě","Best of 3":"Na 3 vítězství","More":"Více","Main":"Hlavní","Trophies":"Trofeje","Trophy cabinet":"Trofejová vitrína","Season winners":"Vítězové sezóny","Top goal scorer":"Nejlepší střelec","Top assists":"Nejvíce asistencí","Most points":"Nejvíce bodů","Playoff top goal scorer":"Nejlepší střelec play-off","Goalie of the season":"Brankář sezóny","Team of the Season":"Tým sezóny","Team of the Week":"Tým týdne","Champion":"Mistr","No trophies yet.":"Zatím žádné trofeje.","TBD":"Určí se","Forfeit":"Kontumace","3rd place":"3. místo","Projected: if the regular season ended today":"Předpoklad: pokud by základní část skončila dnes",
+"Final · best of 3":"Finále · na 3 vítězství","New ability rules from":"Nová pravidla schopností od","Ability rules":"Pravidla schopností","1 ability per skater · colour set by team tier":"1 schopnost na hráče · barvu určuje úroveň týmu","Gold":"Zlatá","Blue":"Modrá","Red":"Červená","From Season 3: 1 ability per skater · Pro Gold · Competitive Blue or Gold · Development any colour":"Od 3. sezóny: 1 schopnost na hráče · Pro zlatá · Competitive modrá nebo zlatá · Development jakákoli barva","Same as 4v4: 1 ability per skater · Pro Gold · Competitive Blue or Gold · Development any colour":"Stejně jako 4v4: 1 schopnost na hráče · Pro zlatá · Competitive modrá nebo zlatá · Development jakákoli barva","Coming soon":"Již brzy","Abilities":"Schopnosti","Goalies":"Brankáři","Players":"Hráči","Ratings":"Hodnocení","Play styles":"Herní styly","Dual entry":"Dvojí účast","By team tier: Pro 0 · Competitive 1 · Core 2 · Development 3":"Podle úrovně týmu: Pro 0 · Competitive 1 · Core 2 · Development 3","Max 3 abilities, any tier":"Max. 3 schopnosti, jakákoli úroveň","Human players only, no CPU":"Pouze lidští hráči, žádné CPU","Grouped C · W · D · G":"Seskupeno C · W · D · G","Up to 11 registered players per team":"Až 11 registrovaných hráčů na tým","Team of the Week / Season: C · W · W · D · D · G":"Tým týdne / sezóny: C · W · W · D · D · G","Same as 4v4: Pro 0 · Competitive 1 · Core 2 · Development 3":"Stejně jako 4v4: Pro 0 · Competitive 1 · Core 2 · Development 3","Same approved list as 4v4, no wing or side split":"Stejný povolený seznam jako 4v4, bez dělení křídel a stran","Same as 4v4: max 3 abilities, any tier":"Stejně jako 4v4: max. 3 schopnosti, jakákoli úroveň","Same model as 4v4, grouped C · W · D · G":"Stejný model jako 4v4, seskupeno C · W · D · G","Players may play a 4v4 and a 6v6 season at the same time":"Hráči mohou hrát sezónu 4v4 i 6v6 současně","All other rules follow the CEHL rulebook.":"Všechna ostatní pravidla se řídí pravidly CEHL.","Rules in development":"Pravidla se připravují","6v6 will have its own rulebook, published here before the first 6v6 season.":"Formát 6v6 bude mít vlastní pravidla, zveřejněná zde před první sezónou 6v6.","The full CEHL rulebook applies.":"Platí kompletní pravidla CEHL.","Rulebook":"Pravidla","Abilities":"Schopnosti","Formats":"Formáty","Superstar Abilities each team tier and play style may use. Taken from the rulebook.":"Superstar schopnosti, které smí používat jednotlivé úrovně týmů a herní styly. Převzato z pravidel.","How the league runs in each EASHL format":"Jak liga funguje v jednotlivých formátech EASHL","Ability limits by team tier":"Limity schopností podle úrovně týmu","Red, Blue and Gold abilities all count":"Počítají se červené, modré i zlaté schopnosti","Approved abilities by play style":"Povolené schopnosti podle herního stylu","Tap an ability to see who can use it":"Klepni na schopnost a uvidíš, kdo ji smí použít","Filter by ability":"Filtrovat podle schopnosti","Clear":"Zrušit","Play styles that can use":"Herní styly, které smí použít","play styles":"herních stylů","Skater rules":"Pravidla pro hráče v poli","Goalie rules":"Pravidla pro brankáře","Goalies":"Brankáři","any abilities, every tier":"libovolné schopnosti, každá úroveň","ability per skater":"schopnost na hráče","abilities per skater":"schopnosti na hráče","Current format":"Aktuální formát","To be confirmed":"Bude upřesněno","On the ice":"Na ledě","Positions":"Pozice","Roster":"Soupiska","All-star teams":"All-star týmy","Seasons":"Sezóny","3 skaters + 1 goalie":"3 hráči v poli + 1 brankář","5 skaters + 1 goalie":"5 hráčů v poli + 1 brankář","Up to 7 registered players per team":"Až 7 registrovaných hráčů na tým","Team of the Week / Season: C · W · D · G":"Tým týdne / sezóny: C · W · D · G","All current rules apply as written in the rulebook.":"Platí všechna současná pravidla, jak jsou uvedena v pravidlech.","6v6 rules will be published here before any 6v6 season starts.":"Pravidla pro 6v6 zde zveřejníme před začátkem jakékoli sezóny 6v6.","3v3 rules will be published here before any 3v3 season starts.":"Pravidla pro 3v3 zde zveřejníme před začátkem jakékoli sezóny 3v3.","Unless a format lists its own rule, the full rulebook applies to every format.":"Pokud formát neuvádí vlastní pravidlo, platí pro každý formát celá pravidla.","Free agent":"Volný hráč","Join the free agent pool":"Přidat se mezi volné hráče","Sending your entry…":"Odesílám přihlášku…","You are in the free agent pool. Your entry has been posted in the league Discord.":"Jsi mezi volnými hráči. Tvoje přihláška byla zveřejněna na ligovém Discordu.","You are in the draft. Your entry has been posted in the league Discord.":"Jsi v draftu. Tvoje přihláška byla zveřejněna na ligovém Discordu.","This gamertag has already entered. The admins have it.":"Toto herní jméno už je přihlášené. Admini ho mají.","Lots of entries right now. Try again in a few minutes.":"Právě teď je přihlášek hodně. Zkus to za pár minut.","Something went wrong. Copy your entry below and post it in Discord.":"Něco se pokazilo. Zkopíruj přihlášku níže a pošli ji na Discord.","Could not reach the entry service. Copy your entry below and post it in Discord.":"Službu přihlášek se nepodařilo zastihnout. Zkopíruj přihlášku níže a pošli ji na Discord.","Next up":"Na řadě","Best of 3":"Na 3 vítězství","More":"Více","Main":"Hlavní","Trophies":"Trofeje","Trophy cabinet":"Trofejová vitrína","Season winners":"Vítězové sezóny","Top goal scorer":"Nejlepší střelec","Top assists":"Nejvíce asistencí","Most points":"Nejvíce bodů","Playoff top goal scorer":"Nejlepší střelec play-off","Goalie of the season":"Brankář sezóny","Team of the Season":"Tým sezóny","Team of the Week":"Tým týdne","Champion":"Mistr","No trophies yet.":"Zatím žádné trofeje.","TBD":"Určí se","Forfeit":"Kontumace","3rd place":"3. místo","Projected: if the regular season ended today":"Předpoklad: pokud by základní část skončila dnes",
 "Trades & signings":"Přestupy a podpisy","Recent moves":"Poslední přestupy","Draft picks held":"Držené draftové volby","History ":"Historie ","League history":"Historie ligy","All-time leaders":"Všech dob přední hráči","All-time":"Celkem",
 "Champions":"Vítězové","To be confirmed":"Bude upřesněno","In progress":"Probíhá","Regular-season winner":"Vítěz základní části","(leading)":"(vede)","Teams":"Týmy",
 "Official CEHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Oficiální pravidla CEHL (sezóna 3), převzatá z karty Pravidla ligy. Vyberte kategorii nebo hledejte.",
@@ -2021,7 +2076,7 @@ fi:{
 "Team of the Week (Team 1 and Team 2) and Team of the Season are picked on total impact: game rating × games played. The big number is the average game rating. No player appears in both weekly teams.":"Viikon joukkue (Joukkue 1 ja Joukkue 2) ja Kauden joukkue valitaan kokonaisvaikutuksen perusteella: ottelukohtainen arvosana × pelatut ottelut. Iso luku on keskimääräinen ottelukohtainen arvosana. Kukaan pelaaja ei ole kummassakaan viikkojoukkueessa.",
 "Team 1":"Joukkue 1","Team 2":"Joukkue 2",
 "Top 4 qualify · 1 v 4, 2 v 3 · Semis and the Final are best of 3 · Semi-final losers play for 3rd":"Neljä parasta etenee · 1 v 4, 2 v 3 · Välierät ja finaali parhaaksi kolmesta · Välierähäviäjät pelaavat 3. sijasta",
-"Final · best of 3":"Finaali · parhaaksi kolmesta","Free agent":"Vapaa pelaaja","Join the free agent pool":"Liity vapaiden pelaajien listalle","Sending your entry…":"Lähetetään ilmoittautumista…","You are in the free agent pool. Your entry has been posted in the league Discord.":"Olet vapaiden pelaajien listalla. Ilmoittautumisesi on julkaistu liigan Discordissa.","You are in the draft. Your entry has been posted in the league Discord.":"Olet mukana draftissa. Ilmoittautumisesi on julkaistu liigan Discordissa.","This gamertag has already entered. The admins have it.":"Tällä pelitunnuksella on jo ilmoittauduttu. Ylläpito on saanut sen.","Lots of entries right now. Try again in a few minutes.":"Ilmoittautumisia on nyt paljon. Yritä uudelleen muutaman minuutin päästä.","Something went wrong. Copy your entry below and post it in Discord.":"Jokin meni pieleen. Kopioi ilmoittautumisesi alta ja julkaise se Discordissa.","Could not reach the entry service. Copy your entry below and post it in Discord.":"Ilmoittautumispalveluun ei saatu yhteyttä. Kopioi ilmoittautumisesi alta ja julkaise se Discordissa.","Next up":"Seuraavaksi","Best of 3":"Paras kolmesta","More":"Lisää","Main":"Päävalikko","Trophies":"Palkinnot","Trophy cabinet":"Palkintokaappi","Season winners":"Kauden voittajat","Top goal scorer":"Parhaat maalintekijät","Top assists":"Eniten syöttöpisteitä","Most points":"Eniten pisteitä","Playoff top goal scorer":"Pudotuspelien paras maalintekijä","Goalie of the season":"Kauden maalivahti","Team of the Season":"Kauden joukkue","Team of the Week":"Viikon joukkue","Champion":"Mestari","No trophies yet.":"Ei vielä palkintoja.","TBD":"Selviää","Forfeit":"Hylätty","3rd place":"3. sija","Projected: if the regular season ended today":"Ennuste: jos runkosarja päättyisi tänään",
+"Final · best of 3":"Finaali · parhaaksi kolmesta","New ability rules from":"Uudet kykysäännöt alkaen","Ability rules":"Kykysäännöt","1 ability per skater · colour set by team tier":"1 kyky pelaajaa kohden · väri joukkuetason mukaan","Gold":"Kulta","Blue":"Sininen","Red":"Punainen","From Season 3: 1 ability per skater · Pro Gold · Competitive Blue or Gold · Development any colour":"Kaudesta 3 alkaen: 1 kyky pelaajaa kohden · Pro kulta · Competitive sininen tai kulta · Development mikä tahansa väri","Same as 4v4: 1 ability per skater · Pro Gold · Competitive Blue or Gold · Development any colour":"Kuten 4v4: 1 kyky pelaajaa kohden · Pro kulta · Competitive sininen tai kulta · Development mikä tahansa väri","Coming soon":"Tulossa pian","Abilities":"Kyvyt","Goalies":"Maalivahdit","Players":"Pelaajat","Ratings":"Arviot","Play styles":"Pelityylit","Dual entry":"Kaksoisosallistuminen","By team tier: Pro 0 · Competitive 1 · Core 2 · Development 3":"Joukkuetason mukaan: Pro 0 · Competitive 1 · Core 2 · Development 3","Max 3 abilities, any tier":"Enintään 3 kykyä, mikä tahansa taso","Human players only, no CPU":"Vain ihmispelaajat, ei CPU:ta","Grouped C · W · D · G":"Ryhmitelty C · W · D · G","Up to 11 registered players per team":"Enintään 11 rekisteröityä pelaajaa joukkuetta kohden","Team of the Week / Season: C · W · W · D · D · G":"Viikon / kauden joukkue: C · W · W · D · D · G","Same as 4v4: Pro 0 · Competitive 1 · Core 2 · Development 3":"Kuten 4v4: Pro 0 · Competitive 1 · Core 2 · Development 3","Same approved list as 4v4, no wing or side split":"Sama sallittu lista kuin 4v4, ei laita- tai puolijakoa","Same as 4v4: max 3 abilities, any tier":"Kuten 4v4: enintään 3 kykyä, mikä tahansa taso","Same model as 4v4, grouped C · W · D · G":"Sama malli kuin 4v4, ryhmitelty C · W · D · G","Players may play a 4v4 and a 6v6 season at the same time":"Pelaajat voivat pelata 4v4- ja 6v6-kautta samanaikaisesti","All other rules follow the CEHL rulebook.":"Kaikki muut säännöt noudattavat CEHL-sääntökirjaa.","Rules in development":"Säännöt valmisteilla","6v6 will have its own rulebook, published here before the first 6v6 season.":"6v6-muodolla on oma sääntökirjansa, joka julkaistaan täällä ennen ensimmäistä 6v6-kautta.","The full CEHL rulebook applies.":"Koko CEHL-sääntökirja on voimassa.","Rulebook":"Säännöt","Abilities":"Kyvyt","Formats":"Formaatit","Superstar Abilities each team tier and play style may use. Taken from the rulebook.":"Superstar-kyvyt, joita kukin joukkuetaso ja pelityyli saa käyttää. Otettu säännöistä.","How the league runs in each EASHL format":"Miten liiga toimii kussakin EASHL-muodossa","Ability limits by team tier":"Kykyrajat joukkuetason mukaan","Red, Blue and Gold abilities all count":"Punaiset, siniset ja kultaiset kyvyt lasketaan kaikki","Approved abilities by play style":"Sallitut kyvyt pelityylin mukaan","Tap an ability to see who can use it":"Napauta kykyä nähdäksesi, kuka voi käyttää sitä","Filter by ability":"Suodata kyvyn mukaan","Clear":"Tyhjennä","Play styles that can use":"Pelityylit, jotka voivat käyttää kykyä","play styles":"pelityyliä","Skater rules":"Kenttäpelaajien säännöt","Goalie rules":"Maalivahtien säännöt","Goalies":"Maalivahdit","any abilities, every tier":"mitkä tahansa kyvyt, kaikki tasot","ability per skater":"kyky pelaajaa kohden","abilities per skater":"kykyä pelaajaa kohden","Current format":"Nykyinen muoto","To be confirmed":"Vahvistetaan myöhemmin","On the ice":"Jäällä","Positions":"Pelipaikat","Roster":"Kokoonpano","All-star teams":"All-star-joukkueet","Seasons":"Kaudet","3 skaters + 1 goalie":"3 kenttäpelaajaa + 1 maalivahti","5 skaters + 1 goalie":"5 kenttäpelaajaa + 1 maalivahti","Up to 7 registered players per team":"Enintään 7 rekisteröityä pelaajaa joukkuetta kohden","Team of the Week / Season: C · W · D · G":"Viikon / kauden joukkue: C · W · D · G","All current rules apply as written in the rulebook.":"Kaikki nykyiset säännöt ovat voimassa sääntökirjan mukaisesti.","6v6 rules will be published here before any 6v6 season starts.":"6v6-säännöt julkaistaan täällä ennen minkään 6v6-kauden alkua.","3v3 rules will be published here before any 3v3 season starts.":"3v3-säännöt julkaistaan täällä ennen minkään 3v3-kauden alkua.","Unless a format lists its own rule, the full rulebook applies to every format.":"Ellei pelimuodolle ole omaa sääntöä, koko sääntökirja koskee kaikkia muotoja.","Free agent":"Vapaa pelaaja","Join the free agent pool":"Liity vapaiden pelaajien listalle","Sending your entry…":"Lähetetään ilmoittautumista…","You are in the free agent pool. Your entry has been posted in the league Discord.":"Olet vapaiden pelaajien listalla. Ilmoittautumisesi on julkaistu liigan Discordissa.","You are in the draft. Your entry has been posted in the league Discord.":"Olet mukana draftissa. Ilmoittautumisesi on julkaistu liigan Discordissa.","This gamertag has already entered. The admins have it.":"Tällä pelitunnuksella on jo ilmoittauduttu. Ylläpito on saanut sen.","Lots of entries right now. Try again in a few minutes.":"Ilmoittautumisia on nyt paljon. Yritä uudelleen muutaman minuutin päästä.","Something went wrong. Copy your entry below and post it in Discord.":"Jokin meni pieleen. Kopioi ilmoittautumisesi alta ja julkaise se Discordissa.","Could not reach the entry service. Copy your entry below and post it in Discord.":"Ilmoittautumispalveluun ei saatu yhteyttä. Kopioi ilmoittautumisesi alta ja julkaise se Discordissa.","Next up":"Seuraavaksi","Best of 3":"Paras kolmesta","More":"Lisää","Main":"Päävalikko","Trophies":"Palkinnot","Trophy cabinet":"Palkintokaappi","Season winners":"Kauden voittajat","Top goal scorer":"Parhaat maalintekijät","Top assists":"Eniten syöttöpisteitä","Most points":"Eniten pisteitä","Playoff top goal scorer":"Pudotuspelien paras maalintekijä","Goalie of the season":"Kauden maalivahti","Team of the Season":"Kauden joukkue","Team of the Week":"Viikon joukkue","Champion":"Mestari","No trophies yet.":"Ei vielä palkintoja.","TBD":"Selviää","Forfeit":"Hylätty","3rd place":"3. sija","Projected: if the regular season ended today":"Ennuste: jos runkosarja päättyisi tänään",
 "Trades & signings":"Siirrot ja sopimukset","Recent moves":"Viimeisimmät siirrot","Draft picks held":"Hallussa olevat varausvuorot","History ":"Historia ","League history":"Liigan historia","All-time leaders":"Kaikkien aikojen kärkipelaajat","All-time":"Kaikki kaudet",
 "Champions":"Mestarit","To be confirmed":"Vahvistetaan","In progress":"Käynnissä","Regular-season winner":"Runkosarjan voittaja","(leading)":"(johtaa)","Teams":"Joukkueet",
 "Official CEHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Virallinen CEHL-säännöstö (kausi 3), liigan Säännöt-välilehdeltä. Valitse kategoria tai hae.",
@@ -2039,6 +2094,10 @@ fi:{
 }
 };
 const I18N_PAT=[
+[/^Continental\ Elite\ Hockey\ League\ ·\ EASHL\ ([1-9]v[1-9])\ ·\ Free\ to\ join$/,{cs:"Continental Elite Hockey League · EASHL $1 · Vstup zdarma",fi:"Continental Elite Hockey League · EASHL $1 · Ilmainen liittyä"}],
+[/^Welcome\ to\ the\ league\.\ The\ CEHL\ is\ a\ community\-run\ ([1-9]v[1-9])\ EA\ NHL\ league\ played\ on\ EASHL\.\ Players\ are\ drafted\ in\ by\ a\ GM,\ then\ compete\ every\ match\ week\ for\ playoff\ places\ and\ the\ season\ championship\.$/,{cs:"Vítejte v lize. CEHL je komunitní liga $1 v EA NHL hraná na EASHL. Hráče do ligy draftuje GM a pak každý zápasový týden soupeří o místa v play-off a o titul.",fi:"Tervetuloa liigaan. CEHL on yhteisön ylläpitämä $1-liiga EA NHL:ssä, pelattuna EASHL:ssä. GM:t varaavat pelaajat liigaan, ja joka otteluviikko kilpaillaan pudotuspelipaikoista ja kauden mestaruudesta."}],
+[/^Play styles that can use (.+): (\d+)$/,{cs:'Herní styly, které smí použít $1: $2',fi:'Pelityylit, jotka voivat käyttää kykyä $1: $2'}],
+[/^(\d+) play styles$/,{cs:'$1 herních stylů',fi:'$1 pelityyliä'}],
 [/^(\d+) of (\d+) series complete$/,{cs:'$1 z $2 sérií dokončeno',fi:'$1/$2 sarjaa valmis'}],
 [/^Semi-final (\d) · Winners$/,{cs:'Semifinále $1 · vítězná větev',fi:'Välierä $1 · voittajien lohko'}],
 [/^Final · Winners$/,{cs:'Finále · vítězná větev',fi:'Finaali · voittajien lohko'}],
@@ -2074,7 +2133,7 @@ const I18N_PAT=[
 [/^PROVISIONAL · (.+)$/,{cs:'PŘEDBĚŽNÉ · $1',fi:'ALUSTAVA · $1'}],
 [/^Updated (.+)$/,{cs:'Aktualizováno $1',fi:'Päivitetty $1'}],
 [/^Semi-final (\d) · best of 3$/,{cs:'Semifinále $1 · na 3 vítězství',fi:'Välierä $1 · parhaaksi kolmesta'}],
-[/^EA NHL · EASHL 4v4 · $/,{cs:'EA NHL · EASHL 4v4 · ',fi:'EA NHL · EASHL 4v4 · '}],
+[/^EA NHL · EASHL ([1-9]v[1-9]) · $/,{cs:'EA NHL · EASHL $1 · ',fi:'EA NHL · EASHL $1 · '}],
 [/^Playoff line · top (\d+) to the Winners bracket$/,{cs:'Hranice play-off · nejlepších $1 do vítězné větve',fi:'Pudotuspelien raja · parhaat $1 voittajien lohkoon'}],
 [/^Winners bracket$/,{cs:'Vítězná větev',fi:'Voittajien lohko'}],
 [/^Losers bracket$/,{cs:'Poražená větev',fi:'Häviäjien lohko'}],
@@ -2126,7 +2185,8 @@ function setLang(l){
   document.documentElement.lang=l==='cs'?'cs':l==='fi'?'fi':'en-GB';
   document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));
   tlRoot(document.body);
-  if(RULES)rulesRender();
+  if(RULES){rulesRender();abilRender()}
+  if(D){modesRender();applyMode()}
   echoTitles();
   requestAnimationFrame(fitNav);
 }
@@ -2326,6 +2386,7 @@ function show(grp,sub){
   $('#hero').style.display=grp==='home'?'':'none';
   echoTitles();
   {const v=document.querySelector('.view.on'),vh=v&&v.querySelector(':scope>.vh');if(vh&&subs.length)vh.after(sn);else $('#main').prepend(sn)}
+  if(D){applyMode();if(grp==='rules'){modesRender();abilRender()}}
   if(D&&grp!=='home')window.scrollTo({top:0});
   if(D)anim(document.querySelector('.view.on'));
 }
@@ -2640,6 +2701,46 @@ body.cardmode>*:not(#cardroot):not(.kit-defs){display:none!important}
 /* Discord graphics */
 .cd::before{content:"";position:absolute;right:-40px;top:-30px;width:760px;aspect-ratio:427/372;background:url(logos/europe.svg) center/contain no-repeat;opacity:.13;mix-blend-mode:screen;z-index:1;pointer-events:none;-webkit-mask-image:radial-gradient(70% 70% at 55% 45%,#000 40%,transparent 100%);mask-image:radial-gradient(70% 70% at 55% 45%,#000 40%,transparent 100%)}
 .cd-crest{position:absolute;right:40px;top:26px;width:74px;z-index:3;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.ab-tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.ab-tier{position:relative;padding:16px 14px 14px;border-radius:4px;background:linear-gradient(180deg,var(--coal2),var(--black));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 -3px 0 var(--red)}
+.ab-tier b{display:block;font:900 64px/.9 "Big Shoulders Display",sans-serif;transform:skewX(-6deg)}
+.ab-tier span{display:block;margin-top:6px;font:800 italic 20px/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.ab-tier small{display:block;margin-top:4px;font:600 13px/1.2 "Saira Condensed",sans-serif;color:var(--mut)}
+.ab-tier.g{box-shadow:inset 0 -3px 0 var(--pink)}.ab-tier.g b{color:var(--pink)}
+.ab-find{display:flex;flex-wrap:wrap;gap:8px}
+.ab-find button{min-height:38px;padding:0 14px;border:1px solid rgba(255,255,255,.14);border-radius:4px;background:rgba(8,7,11,.6);color:#d9c8de;font:700 italic 14px/1 "Saira Condensed",sans-serif;letter-spacing:.03em;cursor:pointer;transform:skewX(-8deg)}
+.ab-find button:hover{color:#fff;border-color:rgba(255,255,255,.35)}
+.ab-find button[aria-pressed=true]{background:linear-gradient(100deg,var(--deep),var(--red));color:#fff;border-color:transparent}
+.ab-find .clr{border-color:var(--pink);color:var(--pink)}
+.ab-count{margin:12px 0}
+.ab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.ab-card{position:relative;padding:16px;border-radius:4px;background:linear-gradient(180deg,var(--coal2),var(--black));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 -3px 0 var(--red);transition:opacity .2s,transform .2s}
+.ab-card.off{opacity:.28}
+.ab-card h4{margin:0 0 12px;padding-right:44px;font:900 italic 24px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;transform:skewX(-6deg);transform-origin:left}
+.ab-pos{position:absolute;right:12px;top:14px;padding:4px 8px 3px;background:var(--red);font:800 italic 12px/1 "Saira Condensed",sans-serif;letter-spacing:.06em}
+.ab-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ab-chips span{padding:6px 10px;border-radius:3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font:600 14px/1 "Saira Condensed",sans-serif}
+.ab-chips span.hit{background:var(--red);border-color:var(--red);color:#fff}
+.ab-list{margin:0;padding-left:18px;line-height:1.6;color:#e5d6ea}
+.gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.gm-card{padding:0 0 14px;border-radius:4px;background:linear-gradient(180deg,var(--coal2),var(--black));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 -3px 0 rgba(255,255,255,.15);overflow:hidden}
+.gm-card.cur{box-shadow:inset 0 -3px 0 var(--red),0 0 0 2px rgba(251,52,73,.5)}
+.gm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:linear-gradient(100deg,#050407 0 55%,rgba(137,4,12,.55));border-bottom:2px solid var(--red)}
+.gm-mode{font:900 italic 44px/1 "Big Shoulders Display",sans-serif;transform:skewX(-6deg)}
+.gm-st{padding:5px 10px 4px;border:1px solid rgba(255,255,255,.25);font:800 italic 12px/1 "Saira Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.gm-card.cur .gm-st{background:var(--red);border-color:var(--red)}
+.gm-row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.gm-row span{font:700 italic 13px/1.2 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.gm-row b{font:600 15px/1.25 Saira,sans-serif}
+.gm-note{margin:12px 16px 0;color:#cdbcd3;font-size:14px}
+@media(max-width:900px){.ab-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.ab-tiers{grid-template-columns:repeat(2,minmax(0,1fr))}.ab-tier b{font-size:52px}}
+.ab-next{margin-bottom:6px}.ab-next .ab-tier{box-shadow:inset 0 -3px 0 var(--pink)}
+.ab-cols{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ab-col{padding:5px 10px 4px;border-radius:3px;font:800 italic 13px/1 "Saira Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#120d14}
+.ab-gold{background:#E8B931}.ab-blue{background:#4B8DF0;color:#fff}.ab-red{background:#FB3449;color:#fff}
+.ab-t4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.ab-t4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </body>
 </html>
