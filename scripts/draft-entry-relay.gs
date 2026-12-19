@@ -1,0 +1,244 @@
+/**
+ * CEHL draft entry relay (Google Apps Script web app).
+ *
+ * The website sign-up form sends entries here. Two entry types:
+ *   Player : enters the draft pool (or the free agent list once the draft is done).
+ *   GM     : registers a full team: the GM plus up to 6 players, each with a jersey number and position.
+ *
+ * What it writes:
+ *   "Draft Entries" tab (public columns feed the website's draft pool / free agent list)
+ *       One row per player. A GM's reserved players are added here as ordinary Player rows,
+ *       so the public pool shows every entrant the same way.
+ *   "Reserved" tab (PRIVATE, never read by the website or the Hub)
+ *       Team, GM, gamertag, CEHL rating at sign-up, and draft order (best first).
+ *
+ * Every entry needs a jersey number from 1 to 99 (shown on the player's kit on the website).
+ *
+ * Discord:
+ *   Player entries get the usual "has entered the draft" post.
+ *   GM entries post only that the team has registered. Reserved names are never posted.
+ *
+ * Duplicate detection (per season, gamertags compared ignoring case, spaces and symbols):
+ *   - a gamertag can only enter once; a player already on a GM's team is told they are already entered,
+ *   - a team name can only be registered once,
+ *   - a player listed by two GMs is flagged in the Reserved tab's Check column,
+ *   - one Discord name used for different gamertags is flagged in the Draft Entries Check column.
+ *
+ * Spam protection: hidden honeypot field, forms submitted in under 4 seconds are dropped,
+ * max 3 entries per Discord name per 6 hours, max 20 entries per 10 minutes overall,
+ * and every field is length-limited and stripped of Discord formatting and mentions.
+ *
+ * Setup (once):
+ *   - Open the season sheet > Extensions > Apps Script, paste this file, save.
+ *   - Project settings > Script properties > add:
+ *       DISCORD_WEBHOOK_DRAFT = the webhook URL for the draft channel
+ *       DATA_URL              = https://chelhockeyleague.com/data.json
+ *   - Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
+ *   - Send the web app URL to the league admin (it goes in admin.json as entry_url).
+ */
+const ENTRIES = 'Draft Entries';
+const RESERVED = 'Reserved';
+const KINDS = ['Player', 'GM'];
+const MAX_RESERVED = 6;   // plus the GM = 7
+const E_HEAD = ['Received', 'Type', 'Gamertag', 'Discord', 'Position', 'Secondary', 'Platform', 'Team', 'Availability', 'Season', 'Source', 'Posted to Discord', 'Jersey number', 'Check'];
+const R_HEAD = ['Team', 'GM', 'Gamertag', 'Jersey number', 'Position', 'Rating at sign-up', 'Draft order', 'Received', 'Check'];
+
+function doPost(e) {
+  try {
+    const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    // ---- spam protection ----
+    if (d.website) return json_({ ok: true });                       // honeypot: hidden field only bots fill in
+    if (Number(d.ms) < 4000) return json_({ ok: true });              // form filled in under 4 seconds: a bot
+    const clean = (v, n) => String(v || '').replace(/[`*_~|<>@#\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+    const POS = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
+    const entry = {
+      kind: KINDS.indexOf(d.kind) >= 0 ? d.kind : 'Player',
+      tag: clean(d.tag, 32), discord: clean(d.discord, 40),
+      pos1: POS.indexOf(d.pos1) >= 0 ? d.pos1 : '', pos2: POS.indexOf(d.pos2) >= 0 ? d.pos2 : 'None',
+      platform: clean(d.platform, 20), team: clean(d.team, 40), avail: clean(d.avail, 160),
+      season: /^S\d{1,2}$/.test(d.season) ? d.season : '', number: Math.round(Number(d.number))
+    };
+    if (!entry.tag || !entry.discord || !entry.season || entry.tag.length < 3) return json_({ ok: false, error: 'missing' });
+    if (!(entry.number >= 1 && entry.number <= 99)) return json_({ ok: false, error: 'number' });
+    if (entry.kind === 'GM' && !entry.team) return json_({ ok: false, error: 'missing team' });
+
+    // GM's team: up to 6 players, each with a jersey number 1-99 and a position; no repeated tags or numbers
+    const team = [];
+    if (entry.kind === 'GM') {
+      const tags = {}, nums = {}; tags[norm_(entry.tag)] = 1; nums[entry.number] = 1;
+      for (const r of (Array.isArray(d.reserved) ? d.reserved : []).slice(0, MAX_RESERVED)) {
+        const t = clean(r && r.tag, 32), n = Math.round(Number(r && r.number));
+        if (!t) continue;
+        if (!(n >= 1 && n <= 99)) return json_({ ok: false, error: 'number' });
+        if (tags[norm_(t)] || nums[n]) return json_({ ok: false, error: 'repeat' });
+        tags[norm_(t)] = 1; nums[n] = 1;
+        team.push({ tag: t, number: n, pos: POS.indexOf(r.pos) >= 0 ? r.pos : '' });
+      }
+    }
+
+    const cache = CacheService.getScriptCache();
+    const burst = Number(cache.get('burst') || 0);
+    if (burst >= 20) return json_({ ok: false, error: 'busy' });      // max 20 entries per 10 minutes overall
+    const dk = 'd:' + norm_(entry.discord), dn = Number(cache.get(dk) || 0);
+    if (dn >= 3) return json_({ ok: false, error: 'limit' });         // max 3 entries per Discord name per 6 hours
+    cache.put('burst', String(burst + 1), 600);
+    cache.put(dk, String(dn + 1), 21600);
+
+    const lock = LockService.getScriptLock(); lock.waitLock(15000);
+    try {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const es = sheet_(ss, ENTRIES, E_HEAD);
+      const now = new Date();
+      // ---- duplicate detection (same season; gamertags compared without case, spaces or symbols) ----
+      const have = rowOf_(es, entry.tag, entry.season);
+      if (entry.kind === 'Player' && have) return json_({ ok: false, error: 'duplicate' });   // already in, including when reserved by a GM
+      if (entry.kind === 'GM') {
+        if (have && es.getRange(have, 2).getValue() === 'GM') return json_({ ok: false, error: 'duplicate' });
+        if (teamTaken_(es, entry.team, entry.season)) return json_({ ok: false, error: 'team' });
+      }
+      const vals = [now, entry.kind, entry.tag, entry.discord, entry.pos1, entry.pos2, entry.platform,
+                    entry.team, entry.avail, entry.season, entry.kind === 'GM' ? 'GM' : 'Self', '', entry.number];
+      let row;
+      if (have) { es.getRange(have, 1, 1, vals.length).setValues([vals]); row = have; }       // a signed-up player becoming a GM
+      else { es.appendRow(vals); row = es.getLastRow(); }
+      if (sameDiscord_(es, entry.discord, entry.tag, entry.season)) es.getRange(row, 14).setValue('Check: Discord name used by another gamertag');
+
+      if (entry.kind === 'GM') {
+        team.forEach(p => {
+          const r = rowOf_(es, p.tag, entry.season);
+          if (r) {                                                      // already signed up themselves: the GM's number is used
+            const was = es.getRange(r, 13).getValue();
+            if (was !== p.number) { es.getRange(r, 13).setValue(p.number); if (was) es.getRange(r, 14).setValue('Number changed by GM (was ' + was + ')'); }
+            return;
+          }
+          es.appendRow([now, 'Player', p.tag, '', p.pos, 'None', entry.platform, '', '', entry.season, 'Reserved', 'Not posted', p.number]);
+        });
+        writeReserved_(ss, entry, team, now);
+      }
+      const posted = postDiscord_(entry);
+      es.getRange(row, 12).setValue(posted ? 'Yes' : 'Failed');
+    } finally { lock.releaseLock(); }
+    return json_({ ok: true });
+  } catch (err) {
+    return json_({ ok: false, error: 'server' });
+  }
+}
+
+function doGet() { return json_({ ok: true, service: 'CEHL entry relay' }); }
+
+function sheet_(ss, name, head) {
+  const sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sh.getLastRow() === 0) { sh.appendRow(head); sh.setFrozenRows(1); }
+  return sh;
+}
+
+function norm_(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+
+function rowOf_(sh, tag, season) {
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return 0;
+  const t = norm_(tag), v = sh.getRange(2, 1, n, 10).getValues();
+  for (let i = 0; i < v.length; i++) if (norm_(v[i][2]) === t && v[i][9] === season) return i + 2;
+  return 0;
+}
+
+function teamTaken_(sh, team, season) {
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return false;
+  const t = norm_(team);
+  return sh.getRange(2, 1, n, 10).getValues().some(r => r[1] === 'GM' && r[9] === season && norm_(r[7]) === t);
+}
+
+function sameDiscord_(sh, discord, tag, season) {
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return false;
+  const dd = norm_(discord), t = norm_(tag);
+  return sh.getRange(2, 1, n, 10).getValues().some(r => r[9] === season && norm_(r[3]) === dd && norm_(r[2]) !== t);
+}
+
+/** Private list of the GM's 7, in draft order: rated players best first, then new players in the order the GM listed them.
+ *  Flags a player reserved by more than one team. */
+function writeReserved_(ss, entry, team, now) {
+  const rs = sheet_(ss, RESERVED, R_HEAD);
+  const key = norm_(entry.team);
+  if (rs.getLastRow() > 1) {                                        // a GM re-registering replaces their old list
+    const v = rs.getRange(2, 1, rs.getLastRow() - 1, 1).getValues();
+    for (let i = v.length - 1; i >= 0; i--) if (norm_(v[i][0]) === key) rs.deleteRow(i + 2);
+  }
+  const others = {};
+  if (rs.getLastRow() > 1) rs.getRange(2, 1, rs.getLastRow() - 1, 3).getValues().forEach(r => { others[norm_(r[2])] = r[0]; });
+  const rating = ratings_();
+  const seven = [{ tag: entry.tag, number: entry.number, pos: entry.pos1 }].concat(team)
+    .map((p, i) => Object.assign({ i: i, r: rating[norm_(p.tag)] }, p));
+  seven.sort((a, b) => (a.r == null) - (b.r == null) || (b.r || 0) - (a.r || 0) || a.i - b.i);
+  seven.forEach((x, n) => rs.appendRow([entry.team, entry.tag, x.tag, x.number, x.pos, x.r == null ? 'New' : x.r, n + 1, now,
+    others[norm_(x.tag)] ? 'Also reserved by ' + others[norm_(x.tag)] : '']));
+}
+
+function ratings_() {
+  try {
+    const src = PropertiesService.getScriptProperties().getProperty('DATA_URL');
+    if (!src) return {};
+    const d = JSON.parse(UrlFetchApp.fetch(src, { muteHttpExceptions: true }).getContentText());
+    const out = {};
+    (d.players || []).forEach(p => { if (p.rating != null) out[norm_(p.name)] = p.rating; });
+    return out;
+  } catch (e) { return {}; }
+}
+
+function postDiscord_(entry) {
+  const url = PropertiesService.getScriptProperties().getProperty('DISCORD_WEBHOOK_DRAFT');
+  if (!url) return false;
+  const season = entry.season ? 'Season ' + entry.season.replace(/^S/, '') : 'the';
+  let embed;
+  if (entry.kind === 'GM') {
+    embed = {
+      title: ('🏒 ' + entry.team + ' have registered for the ' + season + ' draft').slice(0, 256),
+      description: '**GM:** ' + entry.tag + ' · **Platform:** ' + entry.platform,
+      color: 0x89040C, footer: { text: 'Team registration' }
+    };
+  } else {
+    const lines = [
+      '**Position:** ' + entry.pos1 + (entry.pos2 && entry.pos2 !== 'None' ? ' / ' + entry.pos2 : ''),
+      '**Platform:** ' + entry.platform + ' · **Number:** #' + entry.number + ' · **Discord:** ' + entry.discord,
+      entry.avail ? '**Availability:** ' + entry.avail : ''
+    ].filter(String);
+    const hist = history_(entry.tag);
+    embed = {
+      title: ('📝 ' + entry.tag + ' has entered the ' + season + ' draft').slice(0, 256),
+      description: (lines.join('\n') + '\n\n' + hist.join('\n')).slice(0, 3800),
+      color: 0xFB3449, footer: { text: 'Draft pool' }
+    };
+  }
+  const res = UrlFetchApp.fetch(url, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ username: 'CEHL Draft', embeds: [embed], allowed_mentions: { parse: [] } })
+  });
+  return res.getResponseCode() < 300;
+}
+
+function history_(tag) {
+  try {
+    const src = PropertiesService.getScriptProperties().getProperty('DATA_URL');
+    if (!src) return [];
+    const d = JSON.parse(UrlFetchApp.fetch(src, { muteHttpExceptions: true }).getContentText());
+    const p = (d.players || []).find(x => norm_(x.name) === norm_(tag));
+    if (!p) return ['_New to the CEHL. No previous league games._'];
+    const out = ['**CEHL history**'];
+    Object.keys(p.seasons || {}).sort().forEach(s => {
+      const v = p.seasons[s], sk = v.sk || {}, gk = v.gk || {}, bits = [];
+      if (sk.gp) bits.push(sk.gp + ' GP · ' + (sk.g | 0) + 'G ' + (sk.a | 0) + 'A ' + (sk.p | 0) + 'P');
+      if (gk.gp) bits.push(gk.gp + ' GP in goal' + (gk.svp != null ? ' · ' + gk.svp.toFixed(3).replace(/^0/, '') + ' SV%' : ''));
+      if (bits.length) out.push('Season ' + s.slice(1) + ' · ' + (v.team || 'Free agent') + ' · ' + bits.join(' · '));
+    });
+    if (p.rating != null) out.push('Rating **' + p.rating + '** · ' + (p.pos || ''));
+    const t = (p.trophies || []).map(x => x.label);
+    if (t.length) {
+      const c = {}; t.forEach(l => c[l] = (c[l] || 0) + 1);
+      out.push('🏆 ' + Object.keys(c).map(k => c[k] > 1 ? k + ' ×' + c[k] : k).join(', '));
+    }
+    return out;
+  } catch (e) { return []; }
+}
+
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
