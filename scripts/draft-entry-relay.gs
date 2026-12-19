@@ -16,7 +16,11 @@
  *
  * Discord:
  *   Player entries get the usual "has entered the draft" post.
- *   GM entries post only that the team has registered. Reserved names are never posted.
+ *   GM entries post that the team has registered (team name and GM only).
+ *   Each of the GM's reserved players then gets their own "has entered the draft" post, identical to a
+ *   solo entry and with no mention of the team or GM. These are queued and sent one at a time by
+ *   postQueued() every QUEUE_EVERY_MIN minutes, so a team's players don't land in the channel together.
+ *   Reserved rows already marked "Not posted" for the current season are picked up by the queue as well.
  *
  * Duplicate detection (per season, gamertags compared ignoring case, spaces and symbols):
  *   - a gamertag can only enter once; a player already on a GM's team is told they are already entered,
@@ -34,12 +38,14 @@
  *       DISCORD_WEBHOOK_ENTRIES = the webhook URL for the draft entries channel
  *       DATA_URL              = https://chelhockeyleague.com/data.json
  *   - Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
+ *   - Run installQueueTrigger() once from the editor (approve the permissions) to start the entry queue.
  *   - Send the web app URL to the league admin (it goes in admin.json as entry_url).
  */
 const ENTRIES = 'Draft Entries';
 const RESERVED = 'Reserved';
 const KINDS = ['Player', 'GM'];
 const MAX_RESERVED = 6;   // plus the GM = 7
+const QUEUE_EVERY_MIN = 15;   // one queued draft-entry post per run (allowed: 1, 5, 10, 15 or 30)
 const E_HEAD = ['Received', 'Type', 'Gamertag', 'Discord', 'Position', 'Secondary', 'Platform', 'Team', 'Availability', 'Season', 'Source', 'Posted to Discord', 'Jersey number', 'Check'];
 const R_HEAD = ['Team', 'GM', 'Gamertag', 'Jersey number', 'Position', 'Rating at sign-up', 'Draft order', 'Received', 'Check'];
 
@@ -111,7 +117,7 @@ function doPost(e) {
             if (was !== p.number) { es.getRange(r, 13).setValue(p.number); if (was) es.getRange(r, 14).setValue('Number changed by GM (was ' + was + ')'); }
             return;
           }
-          es.appendRow([now, 'Player', p.tag, '', p.pos, 'None', entry.platform, '', '', entry.season, 'Reserved', 'Not posted', p.number]);
+          es.appendRow([now, 'Player', p.tag, '', p.pos, 'None', entry.platform, '', '', entry.season, 'Reserved', 'Queued', p.number]);
         });
         writeReserved_(ss, entry, team, now);
       }
@@ -122,6 +128,34 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: 'server' });
   }
+}
+
+/** Time-driven: posts the next queued draft entry (a GM's reserved player) as a normal "has entered the draft" post.
+ *  One post per run, current season only, in sheet order. Rows go Queued / Not posted -> Yes (or Failed, not retried). */
+function postQueued() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return;
+  try {
+    const es = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ENTRIES);
+    if (!es || es.getLastRow() < 2) return;
+    const v = es.getRange(2, 1, es.getLastRow() - 1, 13).getValues();
+    const num = s => Number(String(s).replace(/^S/, '')) || 0;
+    const cur = v.reduce((m, r) => num(r[9]) > num(m) ? r[9] : m, '');
+    for (let i = 0; i < v.length; i++) {
+      const r = v[i];
+      if (r[1] !== 'Player' || r[10] !== 'Reserved' || r[9] !== cur || ['Queued', 'Not posted'].indexOf(r[11]) < 0) continue;
+      const ok = postDiscord_({ kind: 'Player', tag: String(r[2]), discord: String(r[3] || ''), pos1: r[4], pos2: r[5] || 'None',
+                                platform: r[6], avail: String(r[8] || ''), season: r[9], number: r[12] });
+      es.getRange(i + 2, 12).setValue(ok ? 'Yes' : 'Failed');
+      return;
+    }
+  } finally { lock.releaseLock(); }
+}
+
+/** Run once from the editor: (re)creates the timer that drains the entry queue. */
+function installQueueTrigger() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'postQueued').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('postQueued').timeBased().everyMinutes(QUEUE_EVERY_MIN).create();
 }
 
 function doGet() { return json_({ ok: true, service: 'CEHL entry relay' }); }
@@ -200,7 +234,7 @@ function postDiscord_(entry) {
   } else {
     const lines = [
       '**Position:** ' + entry.pos1 + (entry.pos2 && entry.pos2 !== 'None' ? ' / ' + entry.pos2 : ''),
-      '**Platform:** ' + entry.platform + ' · **Number:** #' + entry.number + ' · **Discord:** ' + entry.discord,
+      '**Platform:** ' + entry.platform + ' · **Number:** #' + entry.number + (entry.discord ? ' · **Discord:** ' + entry.discord : ''),
       entry.avail ? '**Availability:** ' + entry.avail : ''
     ].filter(String);
     const hist = history_(entry.tag);
