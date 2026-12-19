@@ -53,7 +53,7 @@
     {
      "t": "kv",
      "label": "ABILITIES",
-     "text": "Pro 0  ·  Competitive 1  ·  Core 2  ·  Development 3 Superstar Abilities per skater. Goalies can always use up to 3."
+     "text": "1 Superstar Ability per skater.  Pro: Gold  ·  Competitive: Blue or Gold  ·  Development: Red, Blue or Gold. Goalies can always use up to 3 of any colour."
     },
     {
      "t": "kv",
@@ -154,7 +154,7 @@
    "blocks": [
     {
      "t": "p",
-     "text": "Each team is assigned an official tier. The team's tier determines how many Superstar Abilities each individual skater is permitted to equip."
+     "text": "Each team is assigned an official tier: Pro, Competitive or Development. Every skater may equip one Superstar Ability, and the team's tier decides which colours that ability can be."
     },
     {
      "t": "h2",
@@ -163,22 +163,17 @@
     {
      "t": "kv",
      "label": "PRO TEAMS",
-     "text": "Maximum 0 Superstar Abilities per skater. No Superstar Abilities permitted."
+     "text": "1 Superstar Ability per skater. Gold only."
     },
     {
      "t": "kv",
      "label": "COMPETITIVE TEAMS",
-     "text": "Maximum 1 Superstar Ability per skater."
-    },
-    {
-     "t": "kv",
-     "label": "CORE TEAMS",
-     "text": "Maximum 2 Superstar Abilities per skater."
+     "text": "1 Superstar Ability per skater. Blue or Gold."
     },
     {
      "t": "kv",
      "label": "DEVELOPMENT TEAMS",
-     "text": "Maximum 3 Superstar Abilities per skater."
+     "text": "1 Superstar Ability per skater. Red, Blue or Gold."
     },
     {
      "t": "h2",
@@ -186,15 +181,15 @@
     },
     {
      "t": "b",
-     "text": "The ability limit applies individually to every skater."
+     "text": "Every skater may equip a maximum of ONE Superstar Ability."
     },
     {
      "t": "b",
-     "text": "Red, Blue and Gold Superstar Abilities all count towards the permitted limit."
+     "text": "The ability's colour must be permitted for the team's tier."
     },
     {
      "t": "b",
-     "text": "Players may equip fewer abilities than their maximum allowance."
+     "text": "Players may choose to equip no ability."
     },
     {
      "t": "b",
@@ -284,7 +279,7 @@
     },
     {
      "t": "b",
-     "text": "This applies regardless of whether their team is Pro, Competitive, Core or Development."
+     "text": "This applies regardless of whether their team is Pro, Competitive or Development."
     },
     {
      "t": "b",
@@ -300,7 +295,7 @@
     },
     {
      "t": "p",
-     "text": "Example: A Pro team's skaters cannot use abilities, but its goalie may still equip three."
+     "text": "Example: A Pro team's skaters are limited to one Gold ability, but its goalie may still equip three of any colour."
     },
     {
      "t": "h2",
