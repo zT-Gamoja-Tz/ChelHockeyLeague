@@ -28,7 +28,7 @@
     {
      "t": "kv",
      "label": "MATCH DAYS",
-     "text": "Tuesday & Thursday, 21:30 CET  ·  5-minute periods  ·  the home team hosts"
+     "text": "Tuesday & Thursday, 21:00 CET  ·  5-minute periods  ·  the home team hosts"
     },
     {
      "t": "kv",
@@ -829,7 +829,7 @@
     {
      "t": "kv",
      "label": "START TIME",
-     "text": "21:30 CET"
+     "text": "21:00 CET"
     },
     {
      "t": "kv",
@@ -927,7 +927,7 @@
     },
     {
      "t": "p",
-     "text": "Example: A fixture scheduled for 21:30 has a latest attendance deadline of 21:40."
+     "text": "Example: A fixture scheduled for 21:00 has a latest attendance deadline of 21:10."
     },
     {
      "t": "h2",
