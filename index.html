@@ -409,7 +409,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 
 <style>
 .prow{display:grid;grid-template-columns:36px minmax(0,1fr) auto 64px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.prow{position:relative}.prow .bar{position:absolute;left:46px;bottom:0;height:2px;background:linear-gradient(90deg,var(--red),var(--pink));transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.prow{position:relative}.prow .bar{position:absolute;left:46px;bottom:0;height:2px;padding:0!important;display:block;gap:0;background:linear-gradient(90deg,var(--red),var(--pink));transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes grow{from{transform:scaleX(0)}}
 .prow .r{font:900 28px/1 "Big Shoulders Display",sans-serif;text-align:right}
 .prow .rk{font:800 20px/1 "Big Shoulders Display",sans-serif;color:var(--mut)}
@@ -963,7 +963,7 @@ function power(){
   const st=D.standings[D.current]||[];
   const teams=st.map(t=>{const rs=rated.filter(p=>p.team===t.team);const avg=rs.length?rs.reduce((a,p)=>a+p.rating,0)/rs.length:null;return {t,rs,avg}})
     .sort((a,b)=>(b.avg??-1)-(a.avg??-1)||a.t.team.localeCompare(b.t.team));
-  $('#pw-team').innerHTML=teams.map((x,i)=>`<div class="prow" style="grid-template-columns:36px minmax(0,1fr) 84px 64px"><span class="rk">${i+1}</span><span class="who" style="line-height:1.2">${team(x.t.team)}<small style="display:block" class="mut">${(x.t.pct*100).toFixed(1)}% points</small></span><span class="cond mut num" style="text-align:right">${x.rs.length} rated</span><span class="r num">${x.avg==null?'—':x.avg.toFixed(1)}</span></div>`).join('');
+  $('#pw-team').innerHTML=teams.map((x,i)=>`<div class="prow trow"><span class="rk">${i+1}</span><span class="who" style="line-height:1.2">${team(x.t.team)}<small style="display:block" class="mut">${(x.t.pct*100).toFixed(1)}% points<span class="tr-m"> · ${x.rs.length} rated</span></small></span><span class="cond mut num tr-d" style="text-align:right">${x.rs.length} rated</span><span class="r num">${x.avg==null?'—':x.avg.toFixed(1)}</span></div>`).join('');
 }
 
 const xi=l=>l.map((x,i)=>{const k=kitFor(x.team),p=P[x.name]||{},ini=String(x.team||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase();
@@ -2361,6 +2361,9 @@ tbody tr:hover{background:rgba(251,52,73,.07)}
 .s2-ln{display:none}
 }
 .dform label[hidden]{display:none!important}
+.trow{grid-template-columns:36px minmax(0,1fr) 84px 64px}.tr-m{display:none}
+.trow .tm .tn{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.trow{grid-template-columns:30px minmax(0,1fr) auto}.tr-d{display:none}.tr-m{display:inline}.trow .tm{white-space:normal}.trow .r{font-size:24px}}
 </style>
 </body>
 </html>
