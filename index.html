@@ -199,6 +199,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 </style>
 <section class="h4-hero" id="hero">
   <div class="wrap">
+   <div class="h4-left">
     <p class="h4-eyebrow">Chel Hockey League · EASHL 4v4 · Free to join</p>
     <h1 id="htitle">Get drafted. Take the ice. Win the title.</h1>
     <p class="h4-sub" id="hsub">Welcome to the league. The CHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.</p>
@@ -206,6 +207,8 @@ button,select,input,textarea{font:inherit;color:inherit}
       <a class="h4-btn main" data-discord href="https://discord.gg/Ta8H2gxk9n">Join the Discord</a>
       <a class="h4-btn ghost" href="#draft">Enter the draft</a>
     </div>
+   </div>
+   <div class="h4-feat" id="hfeat"></div>
   </div>
 </section>
 
@@ -636,8 +639,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 @media(max-width:600px){.rb.kv{grid-template-columns:1fr;gap:2px}}
 </style>
   <section class="view" id="v-rules" data-g="rules" aria-label="Rules">
-    <h2 style="margin-bottom:6px">Rules</h2>
-    <p class="mut" style="margin-bottom:12px">Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.</p>
+    <div class="vh"><h2>Rules</h2><span class="mut cond">Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.</span></div>
     <div class="rules-bar">
       <div class="rseg" id="rl-cats" role="group" aria-label="Rule categories"></div>
       <input id="rl-q" type="search" placeholder="Search the rules" aria-label="Search the rules">
@@ -646,9 +648,8 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
     <div class="card rules-body" id="rl-body"></div>
   </section>
   <section class="view" id="v-draft" data-g="trades" data-sub="draft" aria-label="Draft board and sign-up">
+    <div class="vh"><h2>Draft board</h2><span class="mut cond" id="db-sum"></span></div>
     <div class="dbd card">
-      <h2>Draft board</h2>
-      <p class="mut" id="db-sum"></p>
       <div class="dclock" id="db-clock"></div>
       <div class="dtw"><table class="dtb" id="db-grid"></table></div>
     </div>
@@ -657,7 +658,8 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
         <h2 style="margin-bottom:10px">Season 3 draft sign-up</h2>
         <p class="mut">Enter the draft as a player, or enter a full team. Fill this in and post the result in the league Discord so the admins can add you to the pool.</p>
         <form class="dform" id="df" novalidate>
-          <div class="seg" role="group" aria-label="Entry type"><button type="button" data-k="Player" aria-pressed="true">Enter as a player</button><button type="button" data-k="Team" aria-pressed="false">Enter as a team</button></div>
+          <div class="seg" role="group" aria-label="Entry type"><button type="button" data-k="Player" aria-pressed="true">Enter as a player</button><button type="button" data-k="Team" aria-pressed="false">Enter as a team</button><button type="button" data-k="Free agent" aria-pressed="false">Free agent</button></div>
+          <input type="text" name="website" id="d-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
           <div class="row2">
             <label for="d-tag">Gamertag / PSN<input id="d-tag" required autocomplete="off"></label>
             <label for="d-disc">Discord name<input id="d-disc" required autocomplete="off"></label>
@@ -867,9 +869,13 @@ function home(){
   const mv=(D.moves||[]).filter(m=>m.s===cur).slice(-5).reverse();
   $('#h-moves').innerHTML=mv.length?mv.map(m=>`<div class="mv"><span class="chip ${esc(m.type)}">${esc(m.type)}</span><span>${esc(m.text)}</span></div>`).join(''):'<p class="mut">No trades or releases logged yet.</p>';
   const up=(D.fixtures||[]).filter(x=>x.s===cur&&!fxDone(x)).slice(0,4);
-  const hfxRows=[...up.map(x=>`<div class="hfx"><span class="wk">WK ${x.w}</span>${tlk(x.home)}<b class="vs">vs</b>${tlk(x.away,1)}</div>`),...upcomingPlayoffs().map(([,x])=>`<div class="hfx"><span class="wk">Playoffs</span>${tlk(x.a)}<b class="vs">vs</b>${tlk(x.b,1)}</div>`)].slice(0,4);
-  $('#h-fx').innerHTML=hfxRows.length?hfxRows.join(''):'<p class="mut">No fixtures posted yet.</p>';
-  $('#h-res').innerHTML=sr.slice(-4).reverse().map(r=>`<div class="rrow">${tlk(r.home)}<span class="rscore">${r.hs}–${r.as_}${r.dec!=='REG'?`<small>${esc(r.dec)}</small>`:''}</span>${tlk(r.away,1)}</div>`).join('')||'<p class="mut">No results yet.</p>';
+  const po=upcomingPlayoffs();
+  const fxT=[...up.map(x=>`<div class="scw"><article class="sc">${scTile(x.home,'l')}<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span></div>${scTile(x.away,'r')}</article><div class="sc-cap">Match week ${x.w}</div></div>`),
+    ...po.map(([l,x])=>`<div class="scw"><article class="sc">${scTile(x.a,'l')}<div class="sc-mid${x.g?'':' sc-vs'}">${x.g?`<span class="sc-s num">${x.wa}</span>${scDash('')}<span class="sc-s num">${x.wb}</span>`:'<span class="sc-vsx">VS</span>'}</div>${scTile(x.b,'r')}</article><div class="sc-cap">${esc(l)}</div></div>`)].slice(0,3);
+  $('#h-fx').innerHTML=fxT.length?`<div class="mini-sc">${fxT.join('')}</div>`:'<p class="mut">No fixtures posted yet.</p>';
+  const f0=po[0];
+  $('#hfeat').innerHTML=f0?`<div class="lbl"><b>Next up</b><span>${esc(f0[0])}</span></div><article class="sc">${scTile(f0[1].a,'l')}<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span><span class="sc-when">Best of 3</span></div>${scTile(f0[1].b,'r')}</article>`:'';
+  $('#h-res').innerHTML=sr.length?`<div class="mini-sc">${sr.slice(-3).reverse().map(scoreWrap).join('')}</div>`:'<p class="mut">No results yet.</p>';
   $('#h-pts').innerHTML=lboard(L.P,v=>v,'Points',5);
   $('#h-sv').innerHTML=lboard(L.SVP,v=>v.toFixed(3).replace(/^0/,''),'Save %',5);
 }
@@ -946,6 +952,8 @@ function power(){
   const bar=(p,i)=>`<span class="bar" style="width:calc((100% - 46px) * ${((p.rating-58)/40).toFixed(3)});animation-delay:${i*40}ms"></span>`;
   const row=(p,i,withBar)=>`<div class="prow">${withBar?bar(p,i):''}<span class="rk">${i+1}</span><span class="who" style="line-height:1.2">${pbtn(p.name)}<small style="display:block" class="mut">${esc(p.team)} · ${esc(p.pos)}</small></span>${dl(p.d)}<span class="r num">${p.rating}</span></div>`;
   $('#pw-top').innerHTML=rated.map((p,i)=>row(p,i,true)).join('')||'<p class="mut">No rated players yet.</p>';
+  const mv=(l)=>(l||[]).length?l.map((x,i)=>{const p=P[x.name]||{};return `<div class="prow"><span class="rk">${i+1}</span><span class="who" style="line-height:1.2">${pbtn(x.name)}<small style="display:block" class="mut">${esc(p.team||'')}</small></span>${dl(x.d)}<span class="r num">${x.rating??'–'}</span></div>`}).join(''):'<p class="mut" style="padding:10px 0">No rating changes this week.</p>';
+  $('#pw-rise').innerHTML=mv(D.risers);$('#pw-fall').innerHTML=mv(D.fallers);
 
   const order=['Centre','Wing','Defence','Goalie'];
   const poss=[...new Set(rated.map(p=>p.pos))].sort((a,b)=>(order.indexOf(a)<0?9:order.indexOf(a))-(order.indexOf(b)<0?9:order.indexOf(b)));
@@ -958,7 +966,8 @@ function power(){
   $('#pw-team').innerHTML=teams.map((x,i)=>`<div class="prow" style="grid-template-columns:36px minmax(0,1fr) 84px 64px"><span class="rk">${i+1}</span><span class="who" style="line-height:1.2">${team(x.t.team)}<small style="display:block" class="mut">${(x.t.pct*100).toFixed(1)}% points</small></span><span class="cond mut num" style="text-align:right">${x.rs.length} rated</span><span class="r num">${x.avg==null?'—':x.avg.toFixed(1)}</span></div>`).join('');
 }
 
-const xi=l=>l.map((x,i)=>`<div class="slot" style="animation-delay:${i*80}ms"><span class="ps">${esc(x.pos)}</span><span class="sc num">${x.score.toFixed(0)}</span>${`<button class="pbtn nm" data-p="${esc(x.name)}">${esc(x.name)}</button>`}<div class="tm" style="font-size:14px">${badge(x.team)}${esc(x.team)}</div><div class="ln">${x.gp} GP · ${esc(x.line)}</div></div>`).join('');
+const xi=l=>l.map((x,i)=>{const k=kitFor(x.team),p=P[x.name]||{},ini=String(x.team||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase();
+  return `<article class="slot2" style="--k1:${k.bg||k.body};--k2:${k.sleeve};animation-delay:${i*80}ms"><span class="s2-mono" aria-hidden="true">${esc(ini)}</span><img class="s2-logo" src="logos/${esc(slugOf(x.team))}.png" alt="" onload="this.previousElementSibling.hidden=true" onerror="this.remove()"><span class="s2-pos">${esc(x.pos)}</span><b class="s2-sc num">${x.score.toFixed(0)}</b><span class="s2-jer">${kitSVG(x.team,x.name,p.jersey)}</span><div class="s2-info"><button class="pbtn s2-nm" data-p="${esc(x.name)}">${esc(x.name)}</button><div class="s2-tm">${crest(x.team)}<span>${esc(x.team)}</span></div><div class="s2-ln">${x.gp} GP · ${esc(x.line)}</div></div></article>`}).join('');
 function awards(){
   const ws=D.totw.slice().reverse();const go=k=>{const t=ws.find(x=>x.s+'|'+x.w===k);$('#aw-week').innerHTML=`<div class="tl"><span>Team 1</span></div><div class="xi">${xi(t.team)}</div>${t.team2&&t.team2.length?`<div class="tl t2"><span>Team 2</span></div><div class="xi">${xi(t.team2)}</div>`:''}`;if(window.ANIM)ANIM($('#aw-week'))};
   seg($('#aw-seg'),ws.map(t=>[t.s+'|'+t.w,`${t.s} · Wk ${t.w}`]),ws[0].s+'|'+ws[0].w,go);go(ws[0].s+'|'+ws[0].w);
@@ -986,9 +995,9 @@ function bracket(){
   const {st,w1,w2,wf,c1,c2,all}=playoffState();
   const byName=n=>st.find(t=>t.team===n);
   $('#br-note').textContent='Seeds from the final regular-season table · results from the season sheet';
-  const row=(name,w)=>{const t=name&&byName(name);return name?`<div class="s">${t?`<span class="sd">${t.rank}</span>`:''}${badge(name)}${esc(name)}<span class="num" style="margin-left:auto">${w}</span></div>`:'<div class="s"><span class="mut">TBD</span></div>'};
+  const row=(name,w)=>{const t=name&&byName(name);return name?`<div class="s" style="--tc:${tileColor(name)}">${t?`<span class="sd">${t.rank}</span>`:''}${badge(name)}${esc(name)}<span class="num" style="margin-left:auto">${w}</span></div>`:'<div class="s"><span class="mut">TBD</span></div>'};
   const box=(lab,s,cls='')=>`<div class="mt ${cls}"><div class="lb">${lab}</div>${row(s.a,s.wa)}${row(s.b,s.wb)}<div class="lb">${seriesStatus(s)}</div></div>`;
-  const hdr=t=>`<h3 style="font:800 22px/1 'Big Shoulders Display',sans-serif;margin:22px 0 12px">${t}</h3>`;
+  const hdr=t=>`<div class="wk-h"><h3>${t}</h3></div>`;
   const section=(title,a,b,fin,pre,finLab)=>hdr(title)+`<div class="brk"><div class="col">${box(pre+' 1 · best of 3',a)}${box(pre+' 2 · best of 3',b)}</div><svg viewBox="0 0 60 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50H30V150H0M30 100H60" fill="none" stroke="#FB3449" stroke-width="3"/></svg><div class="col fin">${box(finLab,fin,'final')}</div></div>`;
   $('#br').innerHTML=section('Winners bracket',w1,w2,wf,'Semi-final','Final · best of 3')+section('Losers bracket',c1,c2,cf,'Consolation semi-final','5th place · best of 3');
   const up=all.filter(([,s])=>s.a&&s.b&&!s.done).map(([l,s])=>`<li><b>${esc(l)}</b>: ${esc(s.a)} v ${esc(s.b)}${s.g?` · ${s.wa}–${s.wb}`:''}</li>`);
@@ -1810,13 +1819,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&
 
 /* draft sign-up */
 let kind='Player';
-$('#df .seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;$('#df .seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#d-team-l').hidden=kind!=='Team'});
+$('#df .seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;$('#df .seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#d-team-l').hidden=kind!=='Team';$('#df .go').textContent=kind==='Free agent'?'Join the free agent pool':'Create my entry'});
 let dbp=window.claude?.use?window.claude.use('db').catch(()=>null):Promise.resolve(null);
 $('#df').addEventListener('submit',async e=>{e.preventDefault();const v=id=>$('#'+id).value.trim();
   if(!v('d-tag')||!v('d-disc')){$('#d-msg').textContent='Add your gamertag and Discord name.';return}
   if(kind==='Team'&&!v('d-team')){$('#d-msg').textContent='Add your team name.';return}
   const entry={kind,tag:v('d-tag'),discord:v('d-disc'),pos1:v('d-p1'),pos2:v('d-p2'),platform:v('d-plat'),team:kind==='Team'?v('d-team'):'',avail:v('d-av'),at:new Date().toString()};
-  const txt=`🏒 CHL Season 3 draft entry\nType: ${kind==='Team'?'Team – '+entry.team:'Player'}\nGamertag: ${entry.tag}\nDiscord: ${entry.discord}\nPosition: ${entry.pos1}${entry.pos2!=='None'?' / '+entry.pos2:''}\nPlatform: ${entry.platform}\nAvailability: ${entry.avail||'—'}`;
+  const txt=`🏒 CHL ${kind==='Free agent'?'free agent':'Season 3 draft'} entry\nType: ${kind==='Team'?'Team – '+entry.team:kind}\nGamertag: ${entry.tag}\nDiscord: ${entry.discord}\nPosition: ${entry.pos1}${entry.pos2!=='None'?' / '+entry.pos2:''}\nPlatform: ${entry.platform}\nAvailability: ${entry.avail||'—'}`;
+  const btn=$('#df button[type=submit]');
+  if(D&&D.entry_url){btn.disabled=true;$('#d-msg').textContent='Sending your entry…';
+    try{const r=await fetch(D.entry_url,{method:'POST',body:JSON.stringify({...entry,season:'S'+(+String(D.current).slice(1)+1),website:$('#d-hp').value})});const j=await r.json();
+      if(j.ok){$('#d-out').hidden=true;$('#d-msg').textContent=kind==='Free agent'?'You are in the free agent pool. Your entry has been posted in the league Discord.':'You are in the draft. Your entry has been posted in the league Discord.';btn.disabled=false;$('#df').reset();return}
+      $('#d-msg').textContent=j.error==='duplicate'?'This gamertag has already entered. The admins have it.':j.error==='busy'?'Lots of entries right now. Try again in a few minutes.':'Something went wrong. Copy your entry below and post it in Discord.'}
+    catch(err){$('#d-msg').textContent='Could not reach the entry service. Copy your entry below and post it in Discord.'}
+    btn.disabled=false;$('#d-text').textContent=txt;$('#d-out').hidden=false;return}
   $('#d-text').textContent=txt;$('#d-out').hidden=false;$('#d-msg').textContent='Entry ready. Copy it and post it in the draft channel on Discord.';
   try{const db=await Promise.race([dbp,new Promise(r=>setTimeout(()=>r(null),4000))]);const u=db&&await window.claude.use('user');const id=u&&await u.id();
     if(db&&id){await db.doc('signups/'+id).set(entry);$('#d-msg').textContent='Saved to the league list. Post it in Discord too so the admins see it.'}}catch(err){}
@@ -1844,7 +1860,7 @@ function teamPage(name){
   const res=D.results.filter(r=>r.s===cur&&(r.home===name||r.away===name)).slice(-6).reverse();
   const fx=(D.fixtures||[]).filter(x=>x.s===cur&&(x.home===name||x.away===name)&&!fxDone(x)).slice(0,4);
   const mv=(D.moves||[]).filter(m=>m.text.includes(name)).slice(-6).reverse();
-  $('#tm-head').innerHTML=`<div class="tm-hero">${crest(name,'lg')}<div><div class="cond mut">${esc(SN[cur]||cur)} · Team page</div><h2>${esc(name)}</h2><div class="cond" style="font-size:18px">${st?`Rank ${st.rank} · ${st.w}-${st.l}${st.otl?'-'+st.otl:''} · ${st.pts} pts · GD ${st.gd>0?'+':''}${st.gd}`:'Not in the table yet'}</div></div></div>`;
+  $('#tm-head').innerHTML=`<div class="tm-hero" style="--tc:${tileColor(name)}">${crest(name,'lg')}<div><div class="cond mut">${esc(SN[cur]||cur)} · Team page</div><h2>${esc(name)}</h2><div class="cond" style="font-size:18px">${st?`Rank ${st.rank} · ${st.w}-${st.l}${st.otl?'-'+st.otl:''} · ${st.pts} pts · GD ${st.gd>0?'+':''}${st.gd}`:'Not in the table yet'}</div></div></div>`;
   const tiles=st&&st.gp?[['Games',st.gp],['Record',`${st.w}-${st.l}-${st.otl}`],['Points %',(st.pct*100).toFixed(1)+'%'],['GF / game',(st.gf/st.gp).toFixed(2)],['GA / game',(st.ga/st.gp).toFixed(2)],['Home',`${rec.hw}–${rec.hl}`],['Away',`${rec.aw}–${rec.al}`],['Goal diff',(st.gd>0?'+':'')+st.gd]]:[];
   $('#tm-snap').innerHTML=tiles.length?tiles.map(([l,v])=>`<div><span class="cond mut">${l}</span><b class="num">${esc(v)}</b></div>`).join(''):'<p class="mut">No season games yet.</p>';
   $('#tm-roster').innerHTML=roster.length?roster.map((p,i)=>`<div class="lrow"><span class="rk">${i+1}</span><span class="who">${pbtn(p.name)}<small>${esc(p.pos)} · ${esc(p.style)}</small></span><span class="v num">${p.rating??'PROV'}</span></div>`).join(''):'<p class="mut">No players on this roster.</p>';
@@ -1871,7 +1887,7 @@ function teamPage(name){
   const hold=[];D.players.forEach(p=>Object.entries(p.seasons||{}).forEach(([se,v])=>{if(v.team===name)hold.push({n:p.name,s:se,sk:v.sk,gk:v.gk})}));
   const hb=(get,label,fmt=v=>v)=>{const r=hold.filter(x=>get(x)!=null&&isFinite(get(x))).sort((a,b)=>get(b)-get(a))[0];return r?[label,`${fmt(get(r))} · ${r.n} · ${SN[r.s]||r.s}`]:null};
   const hs=[hb(x=>x.sk&&x.sk.g,'Goals in a season'),hb(x=>x.sk&&x.sk.a,'Assists in a season'),hb(x=>x.sk&&x.sk.p,'Points in a season'),hb(x=>x.sk&&x.sk.pm,'Best +/- in a season',v=>(v>0?'+':'')+v),hb(x=>x.gk&&x.gk.sv,'Saves in a season'),hb(x=>x.gk&&x.gk.gp>=3?x.gk.svp:null,'Best save % (3+ GP)',v=>v.toFixed(3).replace(/^0/,'')),hb(x=>x.gk&&x.gk.gp?x.gk.gsax:null,'Best GSAx in a season',v=>(v>0?'+':'')+v.toFixed(1))].filter(Boolean);
-  $('#tm-holders').innerHTML=hs.length?hs.map(([l,v])=>`<div class="mv"><span class="cond mut" style="min-width:190px">${l}</span><span>${esc(v)}</span></div>`).join(''):'<p class="mut">No record holders for this club yet.</p>';
+  $('#tm-holders').innerHTML=hs.length?hs.map(([l,v])=>`<div class="mv rec"><span class="cond mut">${l}</span><span>${esc(v)}</span></div>`).join(''):'<p class="mut">No record holders for this club yet.</p>';
 }
 
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1890,9 +1906,10 @@ window.addEventListener('hashchange',()=>sheet(false));
 function fitNav(){const h=document.documentElement,n=$('#nav');h.classList.remove('navc');
   const need=[...n.children].reduce((t,a)=>t+a.getBoundingClientRect().width,0)+2;
   if(innerWidth>1100&&need>n.getBoundingClientRect().width)h.classList.add('navc')}
-addEventListener('resize',()=>{clearTimeout(fitNav.t);fitNav.t=setTimeout(fitNav,120)});
-if(document.fonts){document.fonts.ready.then(fitNav);document.fonts.addEventListener('loadingdone',fitNav)}
-addEventListener('load',fitNav);fitNav();
+addEventListener('resize',()=>{clearTimeout(fitNav.t);fitNav.t=setTimeout(()=>{fitNav();echoTitles()},120)});
+const fitAll=()=>{fitNav();echoTitles()};
+if(document.fonts){document.fonts.ready.then(fitAll);document.fonts.addEventListener('loadingdone',fitAll)}
+addEventListener('load',fitAll);fitNav();
 
 
 
@@ -1940,7 +1957,7 @@ cs:{
 "Team of the Week (Team 1 and Team 2) and Team of the Season are picked on total impact: game rating × games played. The big number is the average game rating. No player appears in both weekly teams.":"Tým týdne (Tým 1 a Tým 2) a Tým sezóny se vybírají podle celkového dopadu: hodnocení za zápas × počet odehraných zápasů. Velké číslo je průměrné hodnocení za zápas. Žádný hráč není ve dvou týdenních týmech.",
 "Team 1":"Tým 1","Team 2":"Tým 2",
 "Top 4 qualify · 1 v 4, 2 v 3 · Semis and the Final are best of 3 · Semi-final losers play for 3rd":"Top 4 postupují · 1 v 4, 2 v 3 · Semifinále a finále na 3 vítězství · Poražení semifinalisté hrají o 3. místo",
-"Final · best of 3":"Finále · na 3 vítězství","More":"Více","Main":"Hlavní","Trophies":"Trofeje","Trophy cabinet":"Trofejová vitrína","Season winners":"Vítězové sezóny","Top goal scorer":"Nejlepší střelec","Top assists":"Nejvíce asistencí","Most points":"Nejvíce bodů","Playoff top goal scorer":"Nejlepší střelec play-off","Goalie of the season":"Brankář sezóny","Team of the Season":"Tým sezóny","Team of the Week":"Tým týdne","Champion":"Mistr","No trophies yet.":"Zatím žádné trofeje.","TBD":"Určí se","Forfeit":"Kontumace","3rd place":"3. místo","Projected: if the regular season ended today":"Předpoklad: pokud by základní část skončila dnes",
+"Final · best of 3":"Finále · na 3 vítězství","Free agent":"Volný hráč","Join the free agent pool":"Přidat se mezi volné hráče","Sending your entry…":"Odesílám přihlášku…","You are in the free agent pool. Your entry has been posted in the league Discord.":"Jsi mezi volnými hráči. Tvoje přihláška byla zveřejněna na ligovém Discordu.","You are in the draft. Your entry has been posted in the league Discord.":"Jsi v draftu. Tvoje přihláška byla zveřejněna na ligovém Discordu.","This gamertag has already entered. The admins have it.":"Toto herní jméno už je přihlášené. Admini ho mají.","Lots of entries right now. Try again in a few minutes.":"Právě teď je přihlášek hodně. Zkus to za pár minut.","Something went wrong. Copy your entry below and post it in Discord.":"Něco se pokazilo. Zkopíruj přihlášku níže a pošli ji na Discord.","Could not reach the entry service. Copy your entry below and post it in Discord.":"Službu přihlášek se nepodařilo zastihnout. Zkopíruj přihlášku níže a pošli ji na Discord.","Next up":"Na řadě","Best of 3":"Na 3 vítězství","More":"Více","Main":"Hlavní","Trophies":"Trofeje","Trophy cabinet":"Trofejová vitrína","Season winners":"Vítězové sezóny","Top goal scorer":"Nejlepší střelec","Top assists":"Nejvíce asistencí","Most points":"Nejvíce bodů","Playoff top goal scorer":"Nejlepší střelec play-off","Goalie of the season":"Brankář sezóny","Team of the Season":"Tým sezóny","Team of the Week":"Tým týdne","Champion":"Mistr","No trophies yet.":"Zatím žádné trofeje.","TBD":"Určí se","Forfeit":"Kontumace","3rd place":"3. místo","Projected: if the regular season ended today":"Předpoklad: pokud by základní část skončila dnes",
 "Trades & signings":"Přestupy a podpisy","Recent moves":"Poslední přestupy","Draft picks held":"Držené draftové volby","History ":"Historie ","League history":"Historie ligy","All-time leaders":"Všech dob přední hráči","All-time":"Celkem",
 "Champions":"Vítězové","To be confirmed":"Bude upřesněno","In progress":"Probíhá","Regular-season winner":"Vítěz základní části","(leading)":"(vede)","Teams":"Týmy",
 "Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Oficiální pravidla CHL (sezóna 3), převzatá z karty Pravidla ligy. Vyberte kategorii nebo hledejte.",
@@ -2001,7 +2018,7 @@ fi:{
 "Team of the Week (Team 1 and Team 2) and Team of the Season are picked on total impact: game rating × games played. The big number is the average game rating. No player appears in both weekly teams.":"Viikon joukkue (Joukkue 1 ja Joukkue 2) ja Kauden joukkue valitaan kokonaisvaikutuksen perusteella: ottelukohtainen arvosana × pelatut ottelut. Iso luku on keskimääräinen ottelukohtainen arvosana. Kukaan pelaaja ei ole kummassakaan viikkojoukkueessa.",
 "Team 1":"Joukkue 1","Team 2":"Joukkue 2",
 "Top 4 qualify · 1 v 4, 2 v 3 · Semis and the Final are best of 3 · Semi-final losers play for 3rd":"Neljä parasta etenee · 1 v 4, 2 v 3 · Välierät ja finaali parhaaksi kolmesta · Välierähäviäjät pelaavat 3. sijasta",
-"Final · best of 3":"Finaali · parhaaksi kolmesta","More":"Lisää","Main":"Päävalikko","Trophies":"Palkinnot","Trophy cabinet":"Palkintokaappi","Season winners":"Kauden voittajat","Top goal scorer":"Parhaat maalintekijät","Top assists":"Eniten syöttöpisteitä","Most points":"Eniten pisteitä","Playoff top goal scorer":"Pudotuspelien paras maalintekijä","Goalie of the season":"Kauden maalivahti","Team of the Season":"Kauden joukkue","Team of the Week":"Viikon joukkue","Champion":"Mestari","No trophies yet.":"Ei vielä palkintoja.","TBD":"Selviää","Forfeit":"Hylätty","3rd place":"3. sija","Projected: if the regular season ended today":"Ennuste: jos runkosarja päättyisi tänään",
+"Final · best of 3":"Finaali · parhaaksi kolmesta","Free agent":"Vapaa pelaaja","Join the free agent pool":"Liity vapaiden pelaajien listalle","Sending your entry…":"Lähetetään ilmoittautumista…","You are in the free agent pool. Your entry has been posted in the league Discord.":"Olet vapaiden pelaajien listalla. Ilmoittautumisesi on julkaistu liigan Discordissa.","You are in the draft. Your entry has been posted in the league Discord.":"Olet mukana draftissa. Ilmoittautumisesi on julkaistu liigan Discordissa.","This gamertag has already entered. The admins have it.":"Tällä pelitunnuksella on jo ilmoittauduttu. Ylläpito on saanut sen.","Lots of entries right now. Try again in a few minutes.":"Ilmoittautumisia on nyt paljon. Yritä uudelleen muutaman minuutin päästä.","Something went wrong. Copy your entry below and post it in Discord.":"Jokin meni pieleen. Kopioi ilmoittautumisesi alta ja julkaise se Discordissa.","Could not reach the entry service. Copy your entry below and post it in Discord.":"Ilmoittautumispalveluun ei saatu yhteyttä. Kopioi ilmoittautumisesi alta ja julkaise se Discordissa.","Next up":"Seuraavaksi","Best of 3":"Paras kolmesta","More":"Lisää","Main":"Päävalikko","Trophies":"Palkinnot","Trophy cabinet":"Palkintokaappi","Season winners":"Kauden voittajat","Top goal scorer":"Parhaat maalintekijät","Top assists":"Eniten syöttöpisteitä","Most points":"Eniten pisteitä","Playoff top goal scorer":"Pudotuspelien paras maalintekijä","Goalie of the season":"Kauden maalivahti","Team of the Season":"Kauden joukkue","Team of the Week":"Viikon joukkue","Champion":"Mestari","No trophies yet.":"Ei vielä palkintoja.","TBD":"Selviää","Forfeit":"Hylätty","3rd place":"3. sija","Projected: if the regular season ended today":"Ennuste: jos runkosarja päättyisi tänään",
 "Trades & signings":"Siirrot ja sopimukset","Recent moves":"Viimeisimmät siirrot","Draft picks held":"Hallussa olevat varausvuorot","History ":"Historia ","League history":"Liigan historia","All-time leaders":"Kaikkien aikojen kärkipelaajat","All-time":"Kaikki kaudet",
 "Champions":"Mestarit","To be confirmed":"Vahvistetaan","In progress":"Käynnissä","Regular-season winner":"Runkosarjan voittaja","(leading)":"(johtaa)","Teams":"Joukkueet",
 "Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Virallinen CHL-säännöstö (kausi 3), liigan Säännöt-välilehdeltä. Valitse kategoria tai hae.",
@@ -2127,7 +2144,10 @@ function route(){
   const key=grp+'/'+sub+(grp==='team'?'/'+s:'');
   if(lastKey&&lastKey!==key&&!RM&&D){const st=$('#sting');st.classList.remove("run");void st.offsetWidth;st.classList.add("run");clearTimeout(stT);stT=setTimeout(()=>st.classList.remove("run"),800);lastKey=key;setTimeout(()=>show(grp,sub),330);return}
   lastKey=key;show(grp,sub)}
-function echoTitles(){document.querySelectorAll('.view>.vh:first-child h2').forEach(h=>h.dataset.t=h.textContent.trim())}
+function echoTitles(){const gut=Math.max(innerWidth*.04,16),avail=Math.min(innerWidth,1240)-2*gut;
+  document.querySelectorAll('.view>.vh:first-child h2').forEach(h=>{const t=h.textContent.trim();h.dataset.t=t;
+    h.style.fontSize='';if(!h.offsetParent)return;const w=h.getBoundingClientRect().width;
+    if(w>avail){const fs=parseFloat(getComputedStyle(h).fontSize);h.style.fontSize=Math.floor(fs*avail/w*.98)+'px'}})}
 function show(grp,sub){
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.dataset.g===grp&&(!x.dataset.sub||x.dataset.sub===sub)));
   document.querySelectorAll('#nav a,#tabbar a,#msheet a.ml').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===grp));
@@ -2236,6 +2256,111 @@ anim($('.view.on'));
   html.navc .subnav a{min-height:38px;font-size:14px;padding:0 14px}
   html.navc .foot{padding-bottom:12px}
 @media (prefers-reduced-motion:reduce){.msheet,.mscrim,.top .nav a::after{transition:none}}
+</style>
+<style id="face2">
+/* ===== global panels ===== */
+.panel{border-radius:4px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,var(--coal2),var(--black) 70%);box-shadow:inset 0 -3px 0 var(--red),0 14px 26px -16px #000}
+.ptitle{position:relative;padding:12px 16px;border-bottom:2px solid var(--red);background:linear-gradient(100deg,#050407 0 55%,rgba(137,4,12,.55) 100%);border-radius:4px 4px 0 0}
+.ptitle h3{font:800 italic 22px/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.ptitle h3::before{width:6px;height:.9em;border-radius:0;margin-right:12px;vertical-align:-.08em;transform:skewX(-16deg);box-shadow:7px 0 0 -1px var(--deep)}
+.ptitle a,.ptitle>.mut{font:600 italic 13px/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.07em;color:#cdb9d3;text-decoration:none;border-bottom:2px solid rgba(251,52,73,.6);padding-bottom:2px}
+.ptitle a:hover{color:#fff;border-color:var(--red)}
+th{font:700 italic 13px/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#a897b0}
+tbody tr:hover{background:rgba(251,52,73,.07)}
+.vh h2{font-style:normal}
+.view>.vh:not(:first-child) h2,.vh+.vh h2{font:800 italic clamp(26px,3.4vw,36px)/1 "Saira Condensed",sans-serif;text-transform:uppercase}
+/* ===== home hero ===== */
+.h4-hero{padding:clamp(40px,7vw,80px) 0 clamp(36px,6vw,70px);background:
+ linear-gradient(100deg,var(--black) 0 52%,transparent 52.2%),
+ linear-gradient(100deg,transparent 0 52.4%,var(--red) 52.6% 53.8%,transparent 54% 55.3%,var(--deep) 55.5% 56.3%,transparent 56.5%),
+ radial-gradient(120% 140% at 88% 30%,#4a1253 0%,#24072A 45%,var(--black) 100%)}
+.h4-hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 10px);pointer-events:none}
+.h4-hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.h4-eyebrow{display:inline-block;padding:7px 12px 6px;background:var(--red);color:#fff;font:800 italic 13px/1 "Saira Condensed",sans-serif;letter-spacing:.12em;transform:skewX(-10deg)}
+.h4-hero h1{max-width:none;font:900 clamp(44px,6.2vw,84px)/.88 "Big Shoulders Display",Impact,sans-serif;transform:skewX(-7deg);transform-origin:0 100%;margin:18px 0 20px;text-shadow:0 6px 0 rgba(0,0,0,.35)}
+.h4-sub{font:500 italic 17px/1.45 Saira,sans-serif;color:#e4d2ea;padding-left:14px;border-left:4px solid var(--red)}
+.h4-btn{border-radius:3px;transform:skewX(-8deg);font:800 italic 17px/1 "Saira Condensed",sans-serif;letter-spacing:.06em}
+.h4-btn:hover{transform:skewX(-8deg) translateY(-2px)}
+.h4-btn.ghost{background:rgba(8,7,11,.6);border-color:rgba(255,255,255,.3)}
+.h4-feat .lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;font:800 italic 15px/1.1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.h4-feat .lbl b{color:var(--red)}.h4-feat .lbl span{color:#cdb9d3;font-weight:600;font-size:13px}
+.h4-feat .sc{height:clamp(108px,10vw,140px)}
+.h4-feat .sc-cap{text-align:left}
+/* ===== home sections ===== */
+.h4-sec{padding:54px 0 6px}
+.h4-kicker{display:inline-block;padding:6px 11px 5px;background:var(--red);color:#fff;font:800 italic 12px/1 "Saira Condensed",sans-serif;letter-spacing:.12em;transform:skewX(-10deg)}
+.h4-h{font:900 clamp(36px,5vw,56px)/.9 "Big Shoulders Display",Impact,sans-serif;transform:skewX(-7deg);transform-origin:left;margin:14px 0 26px}
+.h4-step{border-radius:4px;background:linear-gradient(180deg,var(--coal2),var(--black));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 -3px 0 var(--red);overflow:hidden}
+.h4-step .n{position:absolute;right:10px;top:-6px;font:900 italic 96px/1 "Big Shoulders Display",sans-serif;color:transparent;-webkit-text-stroke:2px rgba(251,52,73,.55);transform:skewX(-8deg)}
+.h4-step h3{position:relative;font:800 italic 24px/1.05 "Saira Condensed",sans-serif;margin:38px 0 10px}
+.h4-step p{position:relative;color:#cdbcd3;font-size:15px}
+.h4-step:hover{border-color:rgba(251,52,73,.6)}
+.h4-cta-band{position:relative;overflow:hidden;background:
+ linear-gradient(100deg,var(--black) 0 58%,transparent 58.2%),
+ linear-gradient(100deg,transparent 0 58.4%,var(--red) 58.6% 60%,transparent 60.2% 61.6%,var(--deep) 61.8% 62.8%,transparent 63%),
+ radial-gradient(120% 160% at 90% 40%,#4a1253,var(--black));border-top:3px solid var(--red);border-bottom:3px solid var(--red)}
+.h4-cta-band h2{font:900 clamp(38px,5vw,60px)/.9 "Big Shoulders Display",Impact,sans-serif;transform:skewX(-7deg);transform-origin:left}
+.h4-cta-band p{font:500 italic 17px/1.45 Saira,sans-serif;color:#e4d2ea}
+.foot{background:var(--black);border-top:3px solid var(--red)}
+.foot b.cond{font:900 italic 24px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;transform:skewX(-6deg);display:inline-block}
+/* ===== mini scoreboards (home panels) ===== */
+.mini-sc{display:grid;gap:12px;padding:12px 0 4px}
+.mini-sc .sc{height:74px;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)}
+.mini-sc .sc-t .crest{width:34px;height:34px}.mini-sc .sc-t .crest b{font-size:13px}
+.mini-sc .sc-n{font-size:10px}
+.mini-sc .sc-s{font-size:44px}.mini-sc .sc-vsx{font-size:34px}
+.mini-sc .sc-d i{width:13px;height:5px}
+.mini-sc .sc-cap{margin-top:5px;font-size:11px}
+@media(max-width:900px){.h4-hero .wrap{grid-template-columns:1fr}}
+@media(max-width:600px){.h4-step .n{font-size:76px}.h4-feat .sc{height:96px}}
+@media(max-width:700px){
+.h4-hero,.h4-cta-band{background:linear-gradient(100deg,var(--black) 0 80%,transparent 80.2%),linear-gradient(100deg,transparent 0 80.4%,var(--red) 80.6% 82.4%,transparent 82.6% 84.6%,var(--deep) 84.8% 86%,transparent 86.2%),radial-gradient(140% 140% at 100% 30%,#4a1253 0%,#24072A 45%,var(--black) 100%)}
+.view>.vh:first-child{background:linear-gradient(100deg,var(--black) 0 78%,transparent 78.2%),linear-gradient(100deg,transparent 0 78.4%,var(--red) 78.6% 80.6%,transparent 80.8% 82.8%,var(--deep) 83% 84.2%,transparent 84.4%),radial-gradient(140% 140% at 100% 30%,#4a1253 0%,#24072A 45%,var(--black) 100%)}
+}
+
+/* ===== long titles fit ===== */
+.view>.vh:first-child h2{white-space:nowrap}
+/* ===== team of the week / season cards ===== */
+.xi{gap:14px}
+.slot2{position:relative;overflow:hidden;aspect-ratio:3/4;border-radius:4px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(160deg,color-mix(in srgb,var(--k2) 70%,#07030c),color-mix(in srgb,var(--k1) 40%,#0a0510));box-shadow:inset 0 -4px 0 var(--red),0 16px 26px -16px #000;container-type:inline-size;animation:rise .5s both}
+.slot2::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 70% 20%,color-mix(in srgb,var(--k1) 35%,transparent),transparent 65%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 10px);pointer-events:none}
+.s2-mono,.s2-logo{position:absolute;pointer-events:none}
+.s2-mono{right:-4%;top:6%;font:900 60cqw/1 "Big Shoulders Display",sans-serif;color:#fff;opacity:.06}
+.s2-logo{right:-14%;top:2%;height:66%;opacity:.14;filter:brightness(0) invert(1)}
+.s2-pos{position:absolute;left:0;top:12px;z-index:2;padding:5px 12px 4px 10px;background:var(--red);font:800 italic 13px/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.s2-sc{position:absolute;right:10px;top:6px;z-index:2;font:900 clamp(34px,20cqw,58px)/1 "Big Shoulders Display",sans-serif;transform:skewX(-6deg);text-shadow:0 3px 8px rgba(0,0,0,.5)}
+.s2-jer{position:absolute;left:8%;right:8%;top:16%;filter:drop-shadow(0 10px 12px rgba(0,0,0,.55))}
+.s2-info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:30px 12px 12px;background:linear-gradient(to top,rgba(5,4,7,.96) 55%,transparent)}
+.s2-nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 italic clamp(18px,11cqw,26px)/1 "Big Shoulders Display",sans-serif!important;text-transform:uppercase}
+.s2-tm{display:flex;align-items:center;gap:6px;margin-top:6px;font:700 italic 12px/1.1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#d9c8de}
+.s2-tm .crest{width:20px;height:20px}.s2-tm .crest b{font-size:8px}
+.s2-ln{margin-top:5px;font:600 12px/1.25 "Saira Condensed",sans-serif;color:#a999b0}
+.tl{font:900 italic 28px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase}
+.tl span{border-radius:0;transform:skewX(-10deg);padding:6px 14px}
+@media(max-width:900px){.xi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ===== bracket boxes ===== */
+.mt{border-radius:4px;border:1px solid rgba(255,255,255,.1);background:var(--black);box-shadow:inset 0 -3px 0 var(--red)}
+.mt .lb{font:700 italic 12px/1.2 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.07em;color:#b8a7be;padding:8px 12px;background:#050407}
+.mt .s{background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#333) 80%,#000) 0,color-mix(in srgb,var(--tc,#333) 35%,#0a0810) 55%,#0d0b11);font:800 italic 16px/1.1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.mt .s .num{font:900 30px/1 "Big Shoulders Display",sans-serif;transform:skewX(-6deg)}
+.mt .sd{color:#fff;opacity:.7}
+.mt.final{box-shadow:inset 0 -3px 0 var(--red),0 0 0 2px rgba(251,52,73,.45)}
+/* ===== team page header ===== */
+.tm-hero{position:relative;overflow:hidden;border-radius:4px;padding:26px 22px;background:linear-gradient(100deg,var(--black) 0 50%,transparent 50.2%),linear-gradient(100deg,transparent 0 50.4%,var(--red) 50.6% 51.8%,transparent 52%),linear-gradient(140deg,color-mix(in srgb,var(--tc) 55%,#000),color-mix(in srgb,var(--tc) 25%,var(--black)));border-bottom:4px solid var(--red)}
+.tm-hero h2{font:900 clamp(40px,7vw,80px)/.9 "Big Shoulders Display",sans-serif;text-transform:uppercase;transform:skewX(-7deg);transform-origin:0 100%}
+.tm-hero .cond{font-style:italic;text-transform:uppercase;letter-spacing:.05em}
+.tm-hero .crest.lg{width:84px;height:84px}
+.mv.rec{grid-template-columns:minmax(0,11em) minmax(0,1fr)}.mv.rec>span{overflow-wrap:anywhere}
+
+.snap>div{border-radius:4px;background:linear-gradient(180deg,var(--coal2),var(--black));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 -3px 0 var(--red);font:600 italic 13px/1.2 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#b8a7be}
+.snap b{font:900 34px/1 "Big Shoulders Display",sans-serif;color:#fff;transform:skewX(-6deg);margin-top:6px;letter-spacing:0}
+@media(max-width:700px){
+.tm-hero{background:linear-gradient(100deg,var(--black) 0 82%,transparent 82.2%),linear-gradient(100deg,transparent 0 82.4%,var(--red) 82.6% 84.6%,transparent 84.8%),linear-gradient(140deg,color-mix(in srgb,var(--tc) 55%,#000),color-mix(in srgb,var(--tc) 25%,var(--black)))}
+.s2-jer{top:13%;left:12%;right:12%}
+.s2-info{padding:22px 10px 10px}
+.s2-ln{display:none}
+}
+.dform label[hidden]{display:none!important}
 </style>
 </body>
 </html>
