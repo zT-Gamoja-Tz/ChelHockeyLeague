@@ -2133,9 +2133,72 @@ $('#lang').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset
 setLang(LANG);
 let lastKey=null,stT=0;
 function parseHash(){const raw=decodeURIComponent((location.hash||'#home').slice(1));const i=raw.indexOf('/');return i<0?[raw,'']:[raw.slice(0,i),raw.slice(i+1)]}
+/* ---------- share cards for Discord (#card/r/ID,ID  or  #card/p/N[/player/team]) ---------- */
+const STAGE_L={Semifinal:'Winners semi-final',Final:'Winners final','Consolation SF':'Losers semi-final','5th Place':'5th place final'};
+function cardHeadline(a,b,wa,wb,n){if(wa===wb)return `${a} and ${b} split the series`;const[w,l]=wa>wb?[a,b]:[b,a];return n===1?`${w} take the win over ${l}`:(Math.min(wa,wb)===0?`${w} sweep ${l}`:`${w} win the series over ${l}`)}
+function renderCard(arg){
+  if(!D){setTimeout(()=>renderCard(arg),80);return}
+  document.body.classList.add('cardmode');
+  let root=$('#cardroot');if(!root){root=document.createElement('div');root.id='cardroot';document.body.appendChild(root)}
+  const [kind,...rest]=arg.split('/');
+  const box=(t,side)=>`<div class="cd-team ${side}" style="--tc:${tileColor(t)}">${crest(t)}<b>${esc(t)}</b></div>`;
+  const echo=t=>`<h1 class="cd-echo" data-t="${esc(t)}">${esc(t)}</h1>`;
+  if(kind==='r'){
+    const ids=(rest[0]||'').split(','),gs=ids.map(i=>D.results.find(r=>r.id===i)).filter(Boolean);if(!gs.length){root.innerHTML='';return}
+    const a=gs[0].home,b=gs[0].away;let wa=0,wb=0;
+    const lines=gs.map(g=>{const sa=g.home===a?g.hs:g.as_,sb=g.home===a?g.as_:g.hs;if(sa>sb)wa++;else if(sb>sa)wb++;return `<span>${sa}<i>–</i>${sb}${g.dec&&g.dec!=='REG'?` <small>${esc(g.dec)}</small>`:''}</span>`}).join('');
+    const st=gs[0].stage&&gs[0].stage!=='Regular'?STAGE_L[gs[0].stage]||gs[0].stage:'Match week '+gs[0].w;
+    root.innerHTML=`<div class="cd"><div class="cd-top"><span class="cd-tag">FINAL</span><span class="cd-sub">${esc(SN[gs[0].s]||gs[0].s)} · ${esc(st)}</span></div>
+      <div class="cd-board${wa>wb?' wl':wb>wa?' wr':''}">${box(a,'l')}<div class="cd-mid"><div class="cd-big"><b>${wa}</b><i></i><b>${wb}</b></div><div class="cd-games">${lines}</div></div>${box(b,'r')}</div>
+      ${echo(cardHeadline(a,b,wa,wb,gs.length))}<div class="cd-foot"><span>${ids.map(esc).join(' · ')}</span><span>chelhockeyleague.com</span></div></div>`;
+  } else if(kind==='p'){
+    const n=+rest[0]||1,pk=(D.draft&&D.draft.picks||[])[n-1]||{};const name=rest[1]||pk.player||'TBD',team=rest[2]||pk.held||pk.orig||'';
+    const p=P[name]||{},ss=Object.entries(p.seasons||{}).sort();
+    const stat=ss.map(([s,v])=>{const k=v.sk||{},g=v.gk||{};const t=k.gp?`${k.gp} GP · ${k.g|0}G ${k.a|0}A ${k.p|0}P`:g.gp?`${g.gp} GP in goal${g.svp!=null?' · '+g.svp.toFixed(3).replace(/^0/,'')+' SV%':''}`:'';return t?`<li><b>${esc(SN[s]||s)}</b><span>${esc(v.team||'Free agent')}</span><span>${t}</span></li>`:''}).join('');
+    const tro=(p.trophies||[]).length;
+    root.innerHTML=`<div class="cd cd-pick" style="--tc:${tileColor(team)}"><div class="cd-top"><span class="cd-tag">${esc((D.draft&&D.draft.label)||'Draft')}</span><span class="cd-sub">Round ${esc(pk.rd||1)}</span></div>
+      <div class="cd-pl"><div class="cd-num"><small>PICK</small><b>${n}</b></div>${box(team,'l')}</div>
+      <div class="cd-kit">${kitSVG(team,name,p.jersey)}</div>
+      <div class="cd-pr">${echo(name)}<div class="cd-meta">${p.pos?esc(p.pos):''}${p.rating!=null?` · Rating <b>${p.rating}</b>`:''}${tro?` · 🏆 ${tro}`:''}</div>
+      ${stat?`<ul class="cd-stats">${stat}</ul>`:'<p class="cd-new">New to the CHL</p>'}</div>
+      <div class="cd-foot"><span>${esc(team)} select ${esc(name)}</span><span>chelhockeyleague.com</span></div></div>`;
+  }
+  else if(kind==='t'){
+    const t=rest[0]?D.totw.find(x=>x.s+'-W'+x.w===rest[0]):D.totw[D.totw.length-1];if(!t){root.innerHTML='';window.CARD_META={skip:true};root.dataset.ready='1';return}
+    const slot=x=>{const k=kitFor(x.team),p=P[x.name]||{};return `<div class="cd-slot" style="--k1:${k.bg||k.body};--k2:${k.sleeve}"><span class="cd-sp">${esc(String(x.pos)[0])}</span><b class="cd-ss">${x.score.toFixed(0)}</b><span class="cd-sj">${kitSVG(x.team,x.name,p.jersey)}</span><div class="cd-sn"><b>${esc(x.name)}</b><span>${crest(x.team)}${esc(x.team)}</span></div></div>`};
+    const wk=D.results.filter(r=>r.s===t.s&&r.w===t.w&&!r.forfeit);
+    const goals=wk.reduce((a,r)=>a+r.hs+r.as_,0);
+    const big=wk.slice().sort((a,b)=>Math.abs(b.hs-b.as_)-Math.abs(a.hs-a.as_))[0];
+    const perf={};D.players.forEach(p=>(p.games||[]).forEach(g=>{if(g.s===t.s&&g.w===t.w){const m=/(\d+)G (\d+)A/.exec(g.line||'');if(m){const o=perf[p.name]||(perf[p.name]={g:0,a:0,team:p.team});o.g+=+m[1];o.a+=+m[2]}}}));
+    const top=Object.entries(perf).sort((a,b)=>(b[1].g+b[1].a)-(a[1].g+a[1].a)||b[1].g-a[1].g)[0];
+    const st=(D.standings[t.s]||[])[0];
+    const nums=[[wk.length,'Games'],[goals,'Goals'],[wk.length?(goals/wk.length).toFixed(1):'0','Goals / game']];
+    root.innerHTML=`<div class="cd cd-totw"><div class="cd-top"><span class="cd-tag">Team of the Week</span><span class="cd-sub">${esc(SN[t.s]||t.s)} · Match week ${t.w}</span></div>
+      <div class="cd-rows"><div class="cd-row"><span class="cd-rl">Team 1</span>${t.team.map(slot).join('')}</div>${(t.team2||[]).length?`<div class="cd-row two"><span class="cd-rl">Team 2</span>${t.team2.map(slot).join('')}</div>`:''}</div>
+      <div class="cd-side">${nums.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}${top?`<div class="cd-star"><span>Top scorer</span><b>${esc(top[0])}</b><em>${top[1].g}G ${top[1].a}A</em></div>`:''}</div>
+      <div class="cd-foot"><span>Picked on total impact</span><span>chelhockeyleague.com</span></div></div>`;
+    const L=x=>`**${String(x.pos)[0]}** ${x.name} · ${x.team} · ${x.line}`;
+    const intro=[`Match week ${t.w} is in the books.`,wk.length?`${wk.length} games, ${goals} goals.`:'',big?`Statement result: **${big.hs>big.as_?big.home:big.away}** ${Math.max(big.hs,big.as_)}–${Math.min(big.hs,big.as_)} over ${big.hs>big.as_?big.away:big.home}.`:'',top?`Hottest stick: **${top[0]}** with ${top[1].g}G ${top[1].a}A.`:'',st?`${st.team} lead the table on ${st.pts} pts.`:''].filter(Boolean).join(' ');
+    window.CARD_META={key:t.s+'-W'+t.w,title:`🏆 TEAM OF THE WEEK | ${SN[t.s]||t.s} · Match week ${t.w}`,description:`${intro}\n\n__Team 1__\n${t.team.map(L).join('\n')}${(t.team2||[]).length?`\n\n__Team 2__\n${t.team2.map(L).join('\n')}`:''}`,footer:'Picked on total impact across the week',color:0xFB3449};
+  } else if(kind==='f'){
+    const cur=D.current;const fx=(D.fixtures||[]).filter(x=>x.s===cur&&fxGames(x).length<(x.games||2));
+    let items=[],label='',key='';
+    if(fx.length){const w=Math.min(...fx.map(x=>x.w));items=fx.filter(x=>x.w===w).map(x=>({a:x.home,b:x.away,l:x.when&&x.when!=='Match week '+w?x.when:'Home & away · 2 games'}));label='Match week '+w;key=cur+'-W'+w}
+    else{items=upcomingPlayoffs().map(([l,x])=>({a:x.a,b:x.b,l:l+(x.g?` · series ${x.wa}–${x.wb}`:' · best of 3')}));label='Playoffs';key=cur+'-PO-'+items.map(i=>i.a+i.b).join('|')}
+    if(!items.length){root.innerHTML='';window.CARD_META={skip:true};root.dataset.ready='1';return}
+    const tile=i=>`<div class="cd-fx"><div class="cd-ft" style="--tc:${tileColor(i.a)}">${crest(i.a)}<b>${esc(i.a)}</b></div><div class="cd-fv"><b>VS</b><span>${esc(i.l)}</span></div><div class="cd-ft r" style="--tc:${tileColor(i.b)}"><b>${esc(i.b)}</b>${crest(i.b)}</div></div>`;
+    root.innerHTML=`<div class="cd cd-fixt"><div class="cd-top"><span class="cd-tag">Fixtures</span><span class="cd-sub">${esc(SN[cur]||cur)} · ${esc(label)}</span></div>
+      <div class="cd-fgrid n${Math.min(items.length,8)}">${items.slice(0,8).map(tile).join('')}</div>
+      <div class="cd-foot"><span>${label==='Playoffs'?'Every series is best of 3':'Every team plays 2 games this week'}</span><span>chelhockeyleague.com</span></div></div>`;
+    window.CARD_META={key,title:`📅 FIXTURES | ${SN[cur]||cur} · ${label}`,description:(label==='Playoffs'?'The bracket rolls on. Series still to play:':`The ${label.toLowerCase()} slate is set. Get your lines sorted.`)+'\n\n'+items.map(i=>`**${i.a}** vs **${i.b}** · ${i.l}`).join('\n'),footer:'Results go up on chelhockeyleague.com as they land',color:0x89040C};
+  }
+  const fit=()=>root.querySelectorAll('.cd-echo').forEach(h=>{h.style.fontSize='';const avail=h.parentElement.classList.contains('cd-pr')?h.parentElement.clientWidth:1088;let fs=parseFloat(getComputedStyle(h).fontSize);let w=h.scrollWidth;if(w>avail)h.style.fontSize=Math.floor(fs*avail/w*.96)+'px'});
+  fit();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit();root.dataset.ready='1'});
+}
 function route(){
   $('#modal').classList.remove('on');
   const [g,s]=parseHash();
+  if(g==='card'){renderCard(s);return}
   if(LEGACY[g]&&!s){location.replace('#'+LEGACY[g]);return}
   const grp=g==='team'?'team':(VIEWS.some(x=>x[0]===g)?g:'home');
   const subs=SUBS[grp]||[];
@@ -2364,6 +2427,73 @@ tbody tr:hover{background:rgba(251,52,73,.07)}
 .trow{grid-template-columns:36px minmax(0,1fr) 84px 64px}.tr-m{display:none}
 .trow .tm .tn{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.trow{grid-template-columns:30px minmax(0,1fr) auto}.tr-d{display:none}.tr-m{display:inline}.trow .tm{white-space:normal}.trow .r{font-size:24px}}
+</style>
+<style id="cardcss">
+body.cardmode{overflow:hidden;background:#08070b}
+body.cardmode>*:not(#cardroot):not(.kit-defs){display:none!important}
+#cardroot{position:fixed;left:0;top:0;width:1200px;height:675px}
+.cd{position:relative;width:1200px;height:675px;overflow:hidden;color:#fff;background:linear-gradient(100deg,#08070b 0 58%,transparent 58.2%),linear-gradient(100deg,transparent 0 58.4%,#FB3449 58.6% 60%,transparent 60.2% 61.6%,#89040C 61.8% 62.8%,transparent 63%),radial-gradient(120% 140% at 90% 30%,#4a1253,#24072A 45%,#08070b);border-bottom:8px solid #FB3449}
+.cd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 10px);pointer-events:none}
+.cd-top{position:absolute;left:56px;top:44px;display:flex;align-items:center;gap:18px;z-index:2}
+.cd-tag{padding:10px 18px 8px;background:#FB3449;font:800 italic 26px/1 "Saira Condensed",sans-serif;letter-spacing:.12em;transform:skewX(-10deg);text-transform:uppercase}
+.cd-sub{font:700 italic 26px/1 "Saira Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e9d7ee}
+.cd-board{position:absolute;left:56px;right:56px;top:126px;height:260px;display:grid;grid-template-columns:1fr 1.5fr 1fr;box-shadow:0 30px 40px -20px #000;z-index:2}
+.cd-team{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--tc) 88%,#fff),color-mix(in srgb,var(--tc) 55%,#000))}
+.cd-team::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 72% 18%,rgba(255,255,255,.22),transparent 55%),repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px)}
+.cd-team .crest{position:relative;width:130px;height:130px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}.cd-team .crest b{font-size:44px}
+.cd-team>b{position:relative;max-width:90%;text-align:center;font:800 italic 26px/1.05 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.cd-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#1c1822,#08070b);border-bottom:5px solid #FB3449}
+.cd-big{display:flex;align-items:center;gap:34px;font:900 150px/1 "Big Shoulders Display",Impact,sans-serif;transform:skewX(-6deg)}
+.cd-big i{width:36px;height:13px;background:#FB3449;transform:skewX(-20deg)}
+.cd-board.wl .cd-big b:last-child,.cd-board.wr .cd-big b:first-child{color:#8d8394}
+.cd-games{display:flex;gap:26px;font:800 italic 30px/1 "Saira Condensed",sans-serif;color:#d8c8de}.cd-games i{font-style:normal;color:#FB3449;margin:0 4px}.cd-games small{font-size:18px;color:#FF2D6F}
+.cd-board.wl .cd-team.l,.cd-board.wr .cd-team.r{box-shadow:inset 0 0 0 4px rgba(255,255,255,.4)}
+.cd-echo{position:absolute;left:56px;right:56px;bottom:86px;z-index:2;font:900 64px/.9 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:visible;transform:skewX(-7deg);transform-origin:0 100%}
+.cd-echo::before,.cd-echo::after{content:attr(data-t);position:absolute;left:0;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.2)}
+.cd-echo::before{bottom:100%;margin-bottom:.06em}.cd-echo::after{top:100%;margin-top:.06em;-webkit-text-stroke-color:rgba(251,52,73,.6)}
+.cd-foot{position:absolute;left:56px;right:56px;bottom:22px;display:flex;justify-content:space-between;z-index:2;font:600 italic 18px/1 "Saira Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a897b0}
+.cd-pick .cd-pl{position:absolute;left:56px;top:120px;width:300px;display:grid;gap:18px;z-index:2}
+.cd-num{display:flex;flex-direction:column;align-items:flex-start;line-height:.82}
+.cd-num small{font:800 italic 30px/1 "Saira Condensed",sans-serif;letter-spacing:.16em;color:#FB3449}
+.cd-num b{font:900 210px/.82 "Big Shoulders Display",Impact,sans-serif;transform:skewX(-7deg);text-shadow:0 8px 0 rgba(0,0,0,.35)}
+.cd-pick .cd-team{height:150px;flex-direction:row;justify-content:flex-start;padding:0 20px;gap:16px}.cd-pick .cd-team .crest{width:84px;height:84px}.cd-pick .cd-team .crest b{font-size:28px}.cd-pick .cd-team>b{text-align:left;font-size:24px}
+.cd-kit{position:absolute;left:370px;top:90px;width:420px;z-index:2;filter:drop-shadow(0 20px 24px rgba(0,0,0,.6))}
+.cd-pr{position:absolute;left:800px;right:40px;top:150px;z-index:2}
+.cd-pr .cd-echo{position:relative;left:auto;right:auto;bottom:auto;font-size:58px;margin:62px 0 70px}
+.cd-meta{font:700 italic 22px/1.2 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#e9d7ee}.cd-meta b{color:#fff;font-size:26px}
+.cd-stats{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.cd-stats li{display:grid;gap:2px;padding-left:12px;border-left:4px solid #FB3449;font:600 18px/1.2 "Saira Condensed",sans-serif;color:#d8c8de}.cd-stats li b{font:800 italic 20px/1 "Saira Condensed",sans-serif;text-transform:uppercase;color:#fff}
+.cd-new{margin-top:18px;font:800 italic 28px/1 "Saira Condensed",sans-serif;text-transform:uppercase;color:#FF2D6F}
+.cd-totw .cd-rows{position:absolute;left:56px;top:118px;display:grid;gap:14px;z-index:2}
+.cd-row{display:grid;grid-template-columns:44px repeat(4,172px);gap:12px;align-items:stretch}
+.cd-rl{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font:800 italic 20px/1 "Saira Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FB3449;background:#08070b;border-left:3px solid #FB3449}
+.cd-slot{position:relative;height:240px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:linear-gradient(160deg,color-mix(in srgb,var(--k2) 70%,#07030c),color-mix(in srgb,var(--k1) 42%,#0a0510));box-shadow:inset 0 -4px 0 #FB3449}
+.cd-row.two .cd-slot{height:206px}
+.cd-sp{position:absolute;left:0;top:10px;z-index:2;padding:4px 10px 3px 8px;background:#FB3449;font:800 italic 16px/1 "Saira Condensed",sans-serif}
+.cd-ss{position:absolute;right:8px;top:4px;z-index:2;font:900 40px/1 "Big Shoulders Display",sans-serif;transform:skewX(-6deg);text-shadow:0 3px 8px rgba(0,0,0,.5)}
+.cd-sj{position:absolute;left:14%;right:14%;top:16%;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+.cd-sn{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 10px;background:linear-gradient(to top,rgba(5,4,7,.97) 60%,transparent)}
+.cd-sn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 italic 21px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase}
+.cd-sn span{display:flex;align-items:center;gap:5px;margin-top:4px;overflow:hidden;white-space:nowrap;font:700 italic 12px/1.1 "Saira Condensed",sans-serif;text-transform:uppercase;color:#d9c8de}
+.cd-sn .crest{width:16px;height:16px;flex:none}.cd-sn .crest b{font-size:6px}
+.cd-side{position:absolute;right:40px;top:150px;width:200px;display:grid;gap:16px;z-index:2}
+.cd-side>div{border-left:5px solid #FB3449;padding-left:14px}
+.cd-side b{display:block;font:900 52px/1 "Big Shoulders Display",sans-serif;transform:skewX(-6deg)}
+.cd-side span{font:700 italic 16px/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#d9c8de}
+.cd-star b{font-size:30px!important;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cd-star em{font:800 italic 20px/1 "Saira Condensed",sans-serif;color:#FF2D6F;font-style:italic}
+.cd-fgrid{position:absolute;left:56px;right:56px;top:122px;bottom:70px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:16px 22px;z-index:2}
+.cd-fgrid.n1,.cd-fgrid.n2{grid-template-columns:1fr;left:150px;right:150px;bottom:150px}
+.cd-fx{display:grid;grid-template-columns:1fr 150px 1fr;min-height:0;box-shadow:0 18px 26px -16px #000}
+.cd-ft{position:relative;display:flex;align-items:center;gap:12px;padding:0 14px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--tc) 88%,#fff),color-mix(in srgb,var(--tc) 55%,#000))}
+.cd-ft.r{justify-content:flex-end;text-align:right}
+.cd-ft::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px)}
+.cd-ft .crest{position:relative;flex:none;width:58px;height:58px}.cd-ft .crest b{font-size:20px}
+.cd-ft>b{position:relative;font:800 italic 20px/1.05 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.cd-fgrid.n1 .cd-ft .crest,.cd-fgrid.n2 .cd-ft .crest{width:96px;height:96px}.cd-fgrid.n1 .cd-ft>b,.cd-fgrid.n2 .cd-ft>b{font-size:30px}
+.cd-fv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(180deg,#1c1822,#08070b);border-bottom:4px solid #FB3449}
+.cd-fv b{font:900 italic 46px/1 "Big Shoulders Display",sans-serif;color:#FB3449;transform:skewX(-8deg)}
+.cd-fv span{max-width:94%;text-align:center;font:700 italic 12px/1.15 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#cdbcd3}
+.cd-fgrid.n1 .cd-fv span,.cd-fgrid.n2 .cd-fv span{font-size:15px}
 </style>
 </body>
 </html>

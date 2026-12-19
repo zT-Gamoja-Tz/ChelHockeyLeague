@@ -1,0 +1,50 @@
+name: Weekly Discord posts
+on:
+  schedule:
+    - cron: "0 10 * * 1"   # Monday 10:00 UTC: Team of the Week
+    - cron: "0 19 * * 5"   # Friday 19:00 UTC: coming week's fixtures
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "What to post"
+        type: choice
+        options: [totw, fixtures]
+        default: totw
+      force:
+        description: "Post even if this week was already posted"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: discord
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick post type
+        id: k
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "kind=${{ inputs.kind }}" >> "$GITHUB_OUTPUT";
+          elif [ "${{ github.event.schedule }}" = "0 10 * * 1" ]; then echo "kind=totw" >> "$GITHUB_OUTPUT";
+          else echo "kind=fixtures" >> "$GITHUB_OUTPUT"; fi
+      - name: Install renderer
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Post to Discord
+        env:
+          DISCORD_WEBHOOK_AWARDS: ${{ secrets.DISCORD_WEBHOOK_AWARDS }}
+          DISCORD_WEBHOOK_FIXTURES: ${{ secrets.DISCORD_WEBHOOK_FIXTURES }}
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          if [ "${{ steps.k.outputs.kind }}" = "totw" ] && [ -z "$DISCORD_WEBHOOK_AWARDS" ]; then echo "No awards webhook; skipping"; exit 0; fi
+          if [ "${{ steps.k.outputs.kind }}" = "fixtures" ] && [ -z "$DISCORD_WEBHOOK_FIXTURES" ]; then echo "No fixtures webhook; skipping"; exit 0; fi
+          python3 scripts/discord_sync.py weekly ${{ steps.k.outputs.kind }} ${{ inputs.force && '--force' || '' }}
+      - name: Remember what was posted
+        run: |
+          if [ -n "$(git status --porcelain .github/discord-state.json)" ]; then
+            git config user.name "chl-bot"; git config user.email "chl-bot@users.noreply.github.com"
+            git add .github/discord-state.json && git commit -m "Discord: record ${{ steps.k.outputs.kind }} post" && git push
+          fi

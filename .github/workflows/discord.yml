@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: discord-results
+  group: discord
   cancel-in-progress: false
 jobs:
   post:
@@ -15,10 +15,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Check webhooks
+        id: hooks
+        env:
+          R: ${{ secrets.DISCORD_WEBHOOK_RESULTS }}
+          D: ${{ secrets.DISCORD_WEBHOOK_DRAFT }}
+        run: if [ -n "$R$D" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "No webhook secret set; skipping"; fi
+      - name: Install renderer
+        if: steps.hooks.outputs.ok == '1'
+        run: pip install playwright && python -m playwright install --with-deps chromium
       - name: Post to Discord
+        if: steps.hooks.outputs.ok == '1'
         env:
           DISCORD_WEBHOOK_RESULTS: ${{ secrets.DISCORD_WEBHOOK_RESULTS }}
           DISCORD_WEBHOOK_DRAFT: ${{ secrets.DISCORD_WEBHOOK_DRAFT }}
         run: |
-          if [ -z "$DISCORD_WEBHOOK_RESULTS$DISCORD_WEBHOOK_DRAFT" ]; then echo "No webhook secret set; skipping"; exit 0; fi
-          python3 scripts/discord_sync.py "${{ github.event.before }}" "${{ github.sha }}"
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          python3 scripts/discord_sync.py push "${{ github.event.before }}" "${{ github.sha }}"
