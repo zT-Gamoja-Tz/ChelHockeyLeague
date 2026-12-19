@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CHL Discord poster.
+"""CEHL Discord poster.
 
   discord_sync.py push OLD_REF NEW_REF [--dry-run]
       Posts results and draft picks that are new between two commits of data.json.
@@ -47,7 +47,7 @@ def ordinal(n):
 def history_lines(name, d):
     p = next((x for x in d.get("players", []) if x["name"].lower() == name.lower()), None)
     if not p:
-        return ["New to the CHL. No previous league games."]
+        return ["New to the CEHL. No previous league games."]
     out = []
     for s, v in sorted((p.get("seasons") or {}).items()):
         sk, gk = v.get("sk") or {}, v.get("gk") or {}
@@ -193,9 +193,9 @@ def send(url, user, content, embeds, pngs, mention=False):
     raise RuntimeError("Discord kept rate-limiting")
 
 QUEUE = ".github/discord-queue.json"
-HOOKS = {"RESULTS": ("DISCORD_WEBHOOK_RESULTS", "CHL Results"), "DRAFT": ("DISCORD_WEBHOOK_DRAFT", "CHL Draft"),
-         "AWARDS": ("DISCORD_WEBHOOK_AWARDS", "CHL Awards"), "NEWS": ("DISCORD_WEBHOOK_NEWS", "CHL News"),
-         "FIXTURES": ("DISCORD_WEBHOOK_FIXTURES", "CHL Fixtures")}
+HOOKS = {"RESULTS": ("DISCORD_WEBHOOK_RESULTS", "CEHL Results"), "DRAFT": ("DISCORD_WEBHOOK_DRAFT", "CEHL Draft"),
+         "AWARDS": ("DISCORD_WEBHOOK_AWARDS", "CEHL Awards"), "NEWS": ("DISCORD_WEBHOOK_NEWS", "CEHL News"),
+         "FIXTURES": ("DISCORD_WEBHOOK_FIXTURES", "CEHL Fixtures")}
 
 def run_queue(dry):
     if not os.path.exists(QUEUE): print("No queue"); return
@@ -267,13 +267,13 @@ def main():
         cm = None if nocards else Cards()
         with (cm or open(os.devnull)) as cards:
             cards = cm and cards
-            n1 = emit(res, rurl, "CHL Results", dry, cards)
-            n2 = emit(picks, durl, "CHL Draft", dry, cards)
+            n1 = emit(res, rurl, "CEHL Results", dry, cards)
+            n2 = emit(picks, durl, "CEHL Draft", dry, cards)
         print(f"{'Would post' if dry else 'Posted'} {n1} results, {n2} picks")
     elif mode == "weekly":
         kind = args[1]
-        KINDS = {"totw": ("t", "DISCORD_WEBHOOK_AWARDS", "CHL Awards"), "news": ("n", "DISCORD_WEBHOOK_NEWS", "CHL News"),
-                 "fixtures": ("f", "DISCORD_WEBHOOK_FIXTURES", "CHL Fixtures")}
+        KINDS = {"totw": ("t", "DISCORD_WEBHOOK_AWARDS", "CEHL Awards"), "news": ("n", "DISCORD_WEBHOOK_NEWS", "CEHL News"),
+                 "fixtures": ("f", "DISCORD_WEBHOOK_FIXTURES", "CEHL Fixtures")}
         card, hook, user = KINDS[kind]
         url = env(hook, "")
         state = json.load(open(STATE)) if os.path.exists(STATE) else {}

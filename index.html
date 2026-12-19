@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chel Hockey League</title>
+<title>CEHL · Continental Elite Hockey League</title>
+<link rel="icon" type="image/png" href="logos/favicon.png">
+<link rel="apple-touch-icon" href="logos/apple-touch-icon.png">
 <meta name="description" content="League hub for an EA NHL EASHL 4v4 esports hockey league. Visitors check standings, results, a sortable all-stats table with filters, player rating cards with weekly buffs and nerfs, team of the week, the playoff bracket, transactions and league history, and can enter the next draft. Dark plum and red ice-rink look with animated rink lines, a sliding puck, broadcast-style page transitions and 3D rating cards, like a pro league website.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Saira:ital,wght@0,400;0,500;0,600;0,700;1,500;1,700&family=Saira+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700;1,800&display=swap" rel="stylesheet">
@@ -133,7 +135,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .disc{flex:none;padding:10px 14px;border-radius:6px;background:#fff;color:var(--plum);text-decoration:none;font:700 15px/1 "Saira Condensed",sans-serif;min-height:44px;display:flex;align-items:center}
 @media(max-width:700px){.bar{flex-wrap:wrap;height:auto;padding-block:8px;gap:6px}.nav{order:3;flex-basis:100%}.logo span{display:none}.disc{margin-left:auto}}
 </style>
-<div class="sting" id="sting" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 40 40"><path d="M20 2 36 8v12c0 9-7 15-16 18C11 35 4 29 4 20V8z" fill="#fff"/><path d="M20 6 32 10.5V20c0 7-5.5 11.8-12 14.3C13.5 31.8 8 27 8 20v-9.5z" fill="#89040C"/><text x="20" y="25" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="14" fill="#fff">CHL</text></svg></div>
+<div class="sting" id="sting" aria-hidden="true"><i></i><i></i><i></i><img src="logos/cehl-160.png" alt="" class="sting-crest"></div>
 <style>
 .sting{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;visibility:hidden}
 .sting.run{visibility:visible}
@@ -148,9 +150,9 @@ button,select,input,textarea{font:inherit;color:inherit}
 </style>
 <header class="top">
   <div class="wrap bar">
-    <a class="logo" href="#home" aria-label="Chel Hockey League home">
-      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF2D6F"/><stop offset="1" stop-color="#89040C"/></linearGradient></defs><path d="M20 2 36 8v12c0 9-7 15-16 18C11 35 4 29 4 20V8z" fill="url(#lg)"/><path d="M20 6 32 10.5V20c0 7-5.5 11.8-12 14.3C13.5 31.8 8 27 8 20v-9.5z" fill="#24072A"/><text x="20" y="25" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="14" fill="#fff">CHL</text></svg>
-      <div><b>CHL</b><span>Chel Hockey League</span></div>
+    <a class="logo" href="#home" aria-label="Continental Elite Hockey League home">
+      <img class="crestlogo" src="logos/cehl-160.png" width="44" height="50" alt="">
+      <div><b>CEHL</b><span>Continental Elite Hockey League</span></div>
     </a>
     <nav class="nav" id="nav" aria-label="Sections"></nav>
     <div class="seg lang" id="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="cs" aria-pressed="false">CZ</button><button type="button" data-l="fi" aria-pressed="false">FI</button></div>
@@ -200,9 +202,10 @@ button,select,input,textarea{font:inherit;color:inherit}
 <section class="h4-hero" id="hero">
   <div class="wrap">
    <div class="h4-left">
-    <p class="h4-eyebrow">Chel Hockey League · EASHL 4v4 · Free to join</p>
+    <img class="h4-crest" src="logos/cehl.webp" width="150" alt="Continental Elite Hockey League crest">
+    <p class="h4-eyebrow">Continental Elite Hockey League · EASHL 4v4 · Free to join</p>
     <h1 id="htitle">Get drafted. Take the ice. Win the title.</h1>
-    <p class="h4-sub" id="hsub">Welcome to the league. The CHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.</p>
+    <p class="h4-sub" id="hsub">Welcome to the league. The CEHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.</p>
     <div class="h4-cta">
       <a class="h4-btn main" data-discord href="https://discord.gg/Ta8H2gxk9n">Join the Discord</a>
       <a class="h4-btn ghost" href="#draft">Enter the draft</a>
@@ -296,7 +299,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
   </section>
 <section class="view" id="v-home" data-g="home" aria-label="Home">
     <div class="h4-sec">
-      <div class="h4-kicker">New to the CHL?</div>
+      <div class="h4-kicker">New to the CEHL?</div>
       <h2 class="h4-h">How the league works</h2>
       <div class="h4-steps">
         <article class="h4-step"><span class="n">01</span><h3>Get drafted</h3><p>Join as an individual player or as a team. GMs draft players into the league. Walk-ons and free agents can join during a season.</p></article>
@@ -639,7 +642,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 @media(max-width:600px){.rb.kv{grid-template-columns:1fr;gap:2px}}
 </style>
   <section class="view" id="v-rules" data-g="rules" aria-label="Rules">
-    <div class="vh"><h2>Rules</h2><span class="mut cond">Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.</span></div>
+    <div class="vh"><h2>Rules</h2><span class="mut cond">Official CEHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.</span></div>
     <div class="rules-bar">
       <div class="rseg" id="rl-cats" role="group" aria-label="Rule categories"></div>
       <input id="rl-q" type="search" placeholder="Search the rules" aria-label="Search the rules">
@@ -699,7 +702,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 <div class="mscrim" id="mscrim"></div>
 <div class="msheet" id="msheet" role="dialog" aria-modal="true" aria-labelledby="msheet-h"><h2 id="msheet-h">More</h2><div id="msheet-links"></div><a class="disc" href="https://discord.gg/Ta8H2gxk9n">Join Discord</a></div>
 <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
-<footer class="foot"><div class="wrap"><div><b class="cond" style="font-size:20px">Chel Hockey League</b><div class="mut">EA NHL · EASHL 4v4 · <span id="upd"></span></div></div><a class="disc" href="https://discord.gg/Ta8H2gxk9n">discord.gg/Ta8H2gxk9n</a></div></footer>
+<footer class="foot"><div class="wrap"><div style="display:flex;align-items:center"><img class="foot-crest" src="logos/cehl-160.png" alt=""><div><b class="cond" style="font-size:20px">Continental Elite Hockey League</b><div class="mut">EA NHL · EASHL 4v4 · <span id="upd"></span></div></div></div><a class="disc" href="https://discord.gg/Ta8H2gxk9n">discord.gg/Ta8H2gxk9n</a></div></footer>
 
 <style>
 .modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(10,2,12,.8);backdrop-filter:blur(6px);padding:16px;overflow-y:auto}
@@ -1049,7 +1052,7 @@ const RULES_TR={
   "DISCIPLINARY PROCEDURES": "DISCIPLINÁRNÍ ŘÍZENÍ",
   "GENERAL RULES & FINAL PROVISIONS": "OBECNÁ PRAVIDLA A ZÁVĚREČNÁ USTANOVENÍ",
   "OFFICIAL RULEBOOK (Season 3)": "OFICIÁLNÍ PRAVIDLA (sezóna 3)",
-  "One league. One standard. Every CHL team, GM and registered player plays by these rules. Participation in the CHL means accepting them.": "Jedna liga. Jeden standard. Každý tým CHL, GM a registrovaný hráč hraje podle těchto pravidel. Účast v CHL znamená jejich přijetí.",
+  "One league. One standard. Every CEHL team, GM and registered player plays by these rules. Participation in the CEHL means accepting them.": "Jedna liga. Jeden standard. Každý tým CEHL, GM a registrovaný hráč hraje podle těchto pravidel. Účast v CEHL znamená jejich přijetí.",
   "CONTENTS": "OBSAH",
   "LEAGUE FORMAT 1 TEAM TIERS & ABILITY RESTRICTIONS 2 WALK-ONS, TRADES & ROSTER RULES 3 END-OF-SEASON REGULATIONS 4 ROSTER MANAGEMENT & PLAYER ELIGIBILITY 5 MATCH DAY REGULATIONS 6 FAIR PLAY & LEAGUE INTEGRITY 7 DISCIPLINARY PROCEDURES 8 GENERAL RULES & FINAL PROVISIONS": "FORMÁT LIGY 1 ÚROVNĚ TÝMŮ A OMEZENÍ SCHOPNOSTÍ 2 WALK-ON HRÁČI, PŘESTUPY A PRAVIDLA SOUPISKY 3 PRAVIDLA NA KONEC SEZÓNY 4 SPRÁVA SOUPISKY A ZPŮSOBILOST HRÁČŮ 5 PRAVIDLA ZÁPASOVÉHO DNE 6 FAIR PLAY A INTEGRITA LIGY 7 DISCIPLINÁRNÍ ŘÍZENÍ 8 OBECNÁ PRAVIDLA A ZÁVĚREČNÁ USTANOVENÍ",
   "KEY SETTINGS": "KLÍČOVÁ NASTAVENÍ",
@@ -1092,8 +1095,8 @@ const RULES_TR={
   "Bottom 50% of the standings (places 5–8 with 8 teams)": "Dolních 50 % tabulky (místa 5–8 při 8 týmech)",
   "SERIES FORMAT": "FORMÁT SÉRIÍ",
   "Every playoff series is Best of 3.": "Každá play-off série se hraje na 3 vítězné zápasy.",
-  "CHL OFFICIAL LEAGUE RULEBOOK": "OFICIÁLNÍ PRAVIDLA LIGY CHL",
-  "This rulebook governs all CHL teams, General Managers (GMs) and registered players. It establishes the official regulations for team tiers, player builds, Superstar Abilities, rosters, trades, releases, Walk-Ons, Entry Drafts and competitive matches.": "Tato pravidla platí pro všechny týmy CHL, generální manažery (GM) a registrované hráče. Stanovují oficiální předpisy pro úrovně týmů, buildy hráčů, Superstar schopnosti, soupisky, přestupy, uvolnění, Walk-On hráče, vstupní drafty a soutěžní zápasy.",
+  "CEHL OFFICIAL LEAGUE RULEBOOK": "OFICIÁLNÍ PRAVIDLA LIGY CEHL",
+  "This rulebook governs all CEHL teams, General Managers (GMs) and registered players. It establishes the official regulations for team tiers, player builds, Superstar Abilities, rosters, trades, releases, Walk-Ons, Entry Drafts and competitive matches.": "Tato pravidla platí pro všechny týmy CEHL, generální manažery (GM) a registrované hráče. Stanovují oficiální předpisy pro úrovně týmů, buildy hráčů, Superstar schopnosti, soupisky, přestupy, uvolnění, Walk-On hráče, vstupní drafty a soutěžní zápasy.",
   "All players and GMs are responsible for understanding and following these rules.": "Všichni hráči a GM odpovídají za pochopení a dodržování těchto pravidel.",
   "Each team is assigned an official tier. The team's tier determines how many Superstar Abilities each individual skater is permitted to equip.": "Každému týmu je přidělena oficiální úroveň. Úroveň týmu určuje, kolik Superstar schopností smí každý bruslař použít.",
   "1.1 TEAM ABILITY LIMITS": "1.1 LIMITY SCHOPNOSTÍ TÝMU",
@@ -1112,7 +1115,7 @@ const RULES_TR={
   "Players cannot exceed their team's assigned ability limit.": "Hráči nesmí překročit limit schopností přidělený jejich týmu.",
   "Players must select abilities from their registered play style's approved list.": "Hráči musí vybírat schopnosti ze schváleného seznamu svého registrovaného herního stylu.",
   "Players cannot equip abilities assigned to another play style.": "Hráči nesmí použít schopnosti přiřazené jinému hernímu stylu.",
-  "Players cannot use abilities that are not included in the official CHL ability assignments.": "Hráči nesmí používat schopnosti, které nejsou v oficiálním přehledu schopností CHL.",
+  "Players cannot use abilities that are not included in the official CEHL ability assignments.": "Hráči nesmí používat schopnosti, které nejsou v oficiálním přehledu schopností CEHL.",
   "1.3 APPROVED PLAY-STYLE ABILITIES": "1.3 SCHVÁLENÉ SCHOPNOSTI PRO HERNÍ STYLY",
   "The following lists are exhaustive. No abilities outside these lists are permitted.": "Následující seznamy jsou úplné. Schopnosti mimo tyto seznamy nejsou povoleny.",
   "1.4 GOALIE ABILITY RESTRICTIONS": "1.4 OMEZENÍ SCHOPNOSTÍ BRANKÁŘŮ",
@@ -1320,7 +1323,7 @@ const RULES_TR={
   "No team can approve an exception that affects another team's rights without league approval.": "Žádný tým nemůže schválit výjimku, která ovlivňuje práva jiného týmu, bez schválení ligou.",
   "Decisions and approved exceptions must be recorded.": "Rozhodnutí a schválené výjimky musí být zaznamenány.",
   "Any amendments to the rulebook must be communicated to all participating teams.": "Všechny změny pravidel musí být sděleny všem zúčastněným týmům.",
-  "1. Every player and GM is responsible for understanding the CHL rulebook.": "1. Každý hráč a GM odpovídá za pochopení pravidel CHL.",
+  "1. Every player and GM is responsible for understanding the CEHL rulebook.": "1. Každý hráč a GM odpovídá za pochopení pravidel CEHL.",
   "2. Not knowing a rule is not an acceptable defence.": "2. Neznání pravidla není přijatelná obrana.",
   "3. No player, GM or team is above the rules.": "3. Žádný hráč, GM ani tým nestojí nad pravidly.",
   "4. Rules apply equally to every participating team.": "4. Pravidla platí stejně pro každý zúčastněný tým.",
@@ -1331,29 +1334,29 @@ const RULES_TR={
   "9. League administration may amend regulations when necessary, with changes communicated to all teams.": "9. Správa ligy může podle potřeby pravidla upravit, přičemž změny budou sděleny všem týmům.",
   "10. These regulations apply throughout the entire season.": "10. Tato pravidla platí po celou sezónu.",
   "ONE LEAGUE. ONE STANDARD.": "JEDNA LIGA. JEDEN STANDARD.",
-  "This document is the governing rulebook for all CHL teams, GMs and registered players. Participation in the CHL constitutes acceptance of these regulations. League administration has final authority over all official league matters.": "Tento dokument je závazný řád pro všechny týmy CHL, GM a registrované hráče. Účast v CHL znamená přijetí těchto pravidel. Správa ligy má konečnou pravomoc ve všech oficiálních záležitostech ligy.",
+  "This document is the governing rulebook for all CEHL teams, GMs and registered players. Participation in the CEHL constitutes acceptance of these regulations. League administration has final authority over all official league matters.": "Tento dokument je závazný řád pro všechny týmy CEHL, GM a registrované hráče. Účast v CEHL znamená přijetí těchto pravidel. Správa ligy má konečnou pravomoc ve všech oficiálních záležitostech ligy.",
   "COMPETITIVE INTEGRITY • FAIR PLAY • ACCOUNTABILITY": "INTEGRITA SOUTĚŽE • FAIR PLAY • ODPOVĚDNOST",
   "Players must be selected through the official Entry Draft process.": "Hráči musí být vybráni prostřednictvím oficiálního vstupního draftu.",
   "POWER FORWARD": "POWER FORWARD",
-  "DANGLER": "DANGLER",
-  "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable": "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable",
-  "SNIPER": "SNIPER",
-  "TWO-WAY DEFENDER / FORWARD": "TWO-WAY DEFENDER / FORWARD",
-  "Big Rig · Unstoppable · Warrior · Spark Plug": "Big Rig · Unstoppable · Warrior · Spark Plug",
-  "Tape to Tape · Send It · Ankle Breaker": "Tape to Tape · Send It · Ankle Breaker",
-  "Rocket · Send It · Pressure+ · One Timer": "Rocket · Send It · Pressure+ · One Timer",
-  "DEFENSIVE D-MAN": "DEFENSIVE D-MAN",
   "Quick Release · One Timer · Backhand Beauty · Rocket": "Quick Release · One Timer · Backhand Beauty · Rocket",
-  "Ankle Breaker · Backhand Beauty · Pressure+": "Ankle Breaker · Backhand Beauty · Pressure+",
-  "OFFENSIVE DEFENDER": "OFFENSIVE DEFENDER",
-  "Quick Pick · Second Wind · Stick 'Em Up · No Contest": "Quick Pick · Second Wind · Stick 'Em Up · No Contest",
+  "GRINDER": "GRINDER",
+  "DEFENSIVE D-MAN": "DEFENSIVE D-MAN",
+  "Tape to Tape · Send It · Ankle Breaker · Quick Pick": "Tape to Tape · Send It · Ankle Breaker · Quick Pick",
+  "ENFORCER": "ENFORCER",
+  "PUCK MOVING DEFENSEMAN": "PUCK MOVING DEFENSEMAN",
   "Big Tipper · No Contest · Spark Plug · Born Leader": "Big Tipper · No Contest · Spark Plug · Born Leader",
   "Stick 'Em Up · Quick Pick · No Contest · Warrior": "Stick 'Em Up · Quick Pick · No Contest · Warrior",
-  "ENFORCER": "ENFORCER",
-  "GRINDER": "GRINDER",
-  "PUCK MOVING DEFENSEMAN": "PUCK MOVING DEFENSEMAN",
+  "Rocket · Send It · Pressure+ · One Timer": "Rocket · Send It · Pressure+ · One Timer",
+  "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable": "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable",
   "PLAYMAKER": "PLAYMAKER",
-  "Tape to Tape · Send It · Ankle Breaker · Quick Pick": "Tape to Tape · Send It · Ankle Breaker · Quick Pick"
+  "OFFENSIVE DEFENDER": "OFFENSIVE DEFENDER",
+  "Big Rig · Unstoppable · Warrior · Spark Plug": "Big Rig · Unstoppable · Warrior · Spark Plug",
+  "Quick Pick · Second Wind · Stick 'Em Up · No Contest": "Quick Pick · Second Wind · Stick 'Em Up · No Contest",
+  "Ankle Breaker · Backhand Beauty · Pressure+": "Ankle Breaker · Backhand Beauty · Pressure+",
+  "DANGLER": "DANGLER",
+  "TWO-WAY DEFENDER / FORWARD": "TWO-WAY DEFENDER / FORWARD",
+  "SNIPER": "SNIPER",
+  "Tape to Tape · Send It · Ankle Breaker": "Tape to Tape · Send It · Ankle Breaker"
  },
  "fi": {
   "Overview": "Yleiskatsaus",
@@ -1367,7 +1370,7 @@ const RULES_TR={
   "DISCIPLINARY PROCEDURES": "KURINPITOMENETTELY",
   "GENERAL RULES & FINAL PROVISIONS": "YLEISET SÄÄNNÖT JA LOPPUMÄÄRÄYKSET",
   "OFFICIAL RULEBOOK (Season 3)": "VIRALLINEN SÄÄNTÖKIRJA (kausi 3)",
-  "One league. One standard. Every CHL team, GM and registered player plays by these rules. Participation in the CHL means accepting them.": "Yksi sarja. Yksi standardi. Jokainen CHL-joukkue, GM ja rekisteröity pelaaja pelaa näiden sääntöjen mukaan. CHL:ään osallistuminen tarkoittaa niiden hyväksymistä.",
+  "One league. One standard. Every CEHL team, GM and registered player plays by these rules. Participation in the CEHL means accepting them.": "Yksi sarja. Yksi standardi. Jokainen CEHL-joukkue, GM ja rekisteröity pelaaja pelaa näiden sääntöjen mukaan. CEHL:ään osallistuminen tarkoittaa niiden hyväksymistä.",
   "CONTENTS": "SISÄLTÖ",
   "LEAGUE FORMAT 1 TEAM TIERS & ABILITY RESTRICTIONS 2 WALK-ONS, TRADES & ROSTER RULES 3 END-OF-SEASON REGULATIONS 4 ROSTER MANAGEMENT & PLAYER ELIGIBILITY 5 MATCH DAY REGULATIONS 6 FAIR PLAY & LEAGUE INTEGRITY 7 DISCIPLINARY PROCEDURES 8 GENERAL RULES & FINAL PROVISIONS": "SARJAN MUOTO 1 JOUKKUETASOT JA KYKYRAJOITUKSET 2 WALK-ON-PELAAJAT, SIIRROT JA KOKOONPANOSÄÄNNÖT 3 KAUDEN LOPUN MÄÄRÄYKSET 4 KOKOONPANON HALLINTA JA PELAAJIEN KELPOISUUS 5 OTTELUPÄIVÄN MÄÄRÄYKSET 6 REILU PELI JA SARJAN EHEYS 7 KURINPITOMENETTELY 8 YLEISET SÄÄNNÖT JA LOPPUMÄÄRÄYKSET",
   "KEY SETTINGS": "KESKEISET ASETUKSET",
@@ -1410,8 +1413,8 @@ const RULES_TR={
   "Bottom 50% of the standings (places 5–8 with 8 teams)": "Taulukon alempi 50 % (sijat 5–8, kun joukkueita on 8)",
   "SERIES FORMAT": "SARJAMUOTO",
   "Every playoff series is Best of 3.": "Jokainen pudotuspelisarja pelataan paremmuussarjana 2 voittoon.",
-  "CHL OFFICIAL LEAGUE RULEBOOK": "CHL:N VIRALLINEN SÄÄNTÖKIRJA",
-  "This rulebook governs all CHL teams, General Managers (GMs) and registered players. It establishes the official regulations for team tiers, player builds, Superstar Abilities, rosters, trades, releases, Walk-Ons, Entry Drafts and competitive matches.": "Tämä säännöstö koskee kaikkia CHL-joukkueita, general managereita (GM) ja rekisteröityjä pelaajia. Se määrittää virallisesti joukkuetasot, pelaajabuildit, Superstar-kyvyt, kokoonpanot, siirrot, vapautukset, walk-on-pelaajat, tulokkaiden draftit ja kilpailulliset ottelut.",
+  "CEHL OFFICIAL LEAGUE RULEBOOK": "CEHL:N VIRALLINEN SÄÄNTÖKIRJA",
+  "This rulebook governs all CEHL teams, General Managers (GMs) and registered players. It establishes the official regulations for team tiers, player builds, Superstar Abilities, rosters, trades, releases, Walk-Ons, Entry Drafts and competitive matches.": "Tämä säännöstö koskee kaikkia CEHL-joukkueita, general managereita (GM) ja rekisteröityjä pelaajia. Se määrittää virallisesti joukkuetasot, pelaajabuildit, Superstar-kyvyt, kokoonpanot, siirrot, vapautukset, walk-on-pelaajat, tulokkaiden draftit ja kilpailulliset ottelut.",
   "All players and GMs are responsible for understanding and following these rules.": "Kaikki pelaajat ja GM:t vastaavat näiden sääntöjen ymmärtämisestä ja noudattamisesta.",
   "Each team is assigned an official tier. The team's tier determines how many Superstar Abilities each individual skater is permitted to equip.": "Jokaiselle joukkueelle määritetään virallinen taso. Joukkueen taso määrää, kuinka monta Superstar-kykyä kukin luistelija saa käyttää.",
   "1.1 TEAM ABILITY LIMITS": "1.1 JOUKKUEEN KYKYRAJAT",
@@ -1430,7 +1433,7 @@ const RULES_TR={
   "Players cannot exceed their team's assigned ability limit.": "Pelaajat eivät saa ylittää joukkueelleen määrättyä kykyrajaa.",
   "Players must select abilities from their registered play style's approved list.": "Pelaajien on valittava kykynsä rekisteröidyn pelityylinsä hyväksytystä listasta.",
   "Players cannot equip abilities assigned to another play style.": "Pelaajat eivät saa käyttää toiselle pelityylille määrättyjä kykyjä.",
-  "Players cannot use abilities that are not included in the official CHL ability assignments.": "Pelaajat eivät saa käyttää kykyjä, jotka eivät kuulu CHL:n virallisiin kykymäärityksiin.",
+  "Players cannot use abilities that are not included in the official CEHL ability assignments.": "Pelaajat eivät saa käyttää kykyjä, jotka eivät kuulu CEHL:n virallisiin kykymäärityksiin.",
   "1.3 APPROVED PLAY-STYLE ABILITIES": "1.3 HYVÄKSYTYT PELITYYLIKYVYT",
   "The following lists are exhaustive. No abilities outside these lists are permitted.": "Seuraavat listat ovat tyhjentäviä. Näiden listojen ulkopuolisia kykyjä ei sallita.",
   "1.4 GOALIE ABILITY RESTRICTIONS": "1.4 MAALIVAHTIEN KYKYRAJOITUKSET",
@@ -1638,7 +1641,7 @@ const RULES_TR={
   "No team can approve an exception that affects another team's rights without league approval.": "Yksikään joukkue ei voi hyväksyä poikkeusta, joka vaikuttaa toisen joukkueen oikeuksiin, ilman sarjan hyväksyntää.",
   "Decisions and approved exceptions must be recorded.": "Päätökset ja hyväksytyt poikkeukset on kirjattava.",
   "Any amendments to the rulebook must be communicated to all participating teams.": "Kaikista säännöstön muutoksista on tiedotettava kaikille mukana oleville joukkueille.",
-  "1. Every player and GM is responsible for understanding the CHL rulebook.": "1. Jokainen pelaaja ja GM vastaa CHL:n säännöstön ymmärtämisestä.",
+  "1. Every player and GM is responsible for understanding the CEHL rulebook.": "1. Jokainen pelaaja ja GM vastaa CEHL:n säännöstön ymmärtämisestä.",
   "2. Not knowing a rule is not an acceptable defence.": "2. Säännön tuntematta jättäminen ei ole hyväksyttävä puolustus.",
   "3. No player, GM or team is above the rules.": "3. Mikään pelaaja, GM tai joukkue ei ole sääntöjen yläpuolella.",
   "4. Rules apply equally to every participating team.": "4. Säännöt koskevat yhtä lailla jokaista mukana olevaa joukkuetta.",
@@ -1649,29 +1652,29 @@ const RULES_TR={
   "9. League administration may amend regulations when necessary, with changes communicated to all teams.": "9. Sarjan hallinto voi tarvittaessa muuttaa määräyksiä, ja muutoksista tiedotetaan kaikille joukkueille.",
   "10. These regulations apply throughout the entire season.": "10. Nämä määräykset ovat voimassa koko kauden ajan.",
   "ONE LEAGUE. ONE STANDARD.": "YKSI SARJA. YKSI STANDARDI.",
-  "This document is the governing rulebook for all CHL teams, GMs and registered players. Participation in the CHL constitutes acceptance of these regulations. League administration has final authority over all official league matters.": "Tämä asiakirja on kaikkia CHL-joukkueita, GM:ejä ja rekisteröityjä pelaajia koskeva säännöstö. CHL:ään osallistuminen tarkoittaa näiden määräysten hyväksymistä. Sarjan hallinnolla on lopullinen päätäntävalta kaikissa virallisissa sarja-asioissa.",
+  "This document is the governing rulebook for all CEHL teams, GMs and registered players. Participation in the CEHL constitutes acceptance of these regulations. League administration has final authority over all official league matters.": "Tämä asiakirja on kaikkia CEHL-joukkueita, GM:ejä ja rekisteröityjä pelaajia koskeva säännöstö. CEHL:ään osallistuminen tarkoittaa näiden määräysten hyväksymistä. Sarjan hallinnolla on lopullinen päätäntävalta kaikissa virallisissa sarja-asioissa.",
   "COMPETITIVE INTEGRITY • FAIR PLAY • ACCOUNTABILITY": "KILPAILULLINEN EHEYS • REILU PELI • VASTUULLISUUS",
   "Players must be selected through the official Entry Draft process.": "Pelaajat on valittava virallisen tulokkaiden draftin kautta.",
   "POWER FORWARD": "POWER FORWARD",
-  "DANGLER": "DANGLER",
-  "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable": "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable",
-  "SNIPER": "SNIPER",
-  "TWO-WAY DEFENDER / FORWARD": "TWO-WAY DEFENDER / FORWARD",
-  "Big Rig · Unstoppable · Warrior · Spark Plug": "Big Rig · Unstoppable · Warrior · Spark Plug",
-  "Tape to Tape · Send It · Ankle Breaker": "Tape to Tape · Send It · Ankle Breaker",
-  "Rocket · Send It · Pressure+ · One Timer": "Rocket · Send It · Pressure+ · One Timer",
-  "DEFENSIVE D-MAN": "DEFENSIVE D-MAN",
   "Quick Release · One Timer · Backhand Beauty · Rocket": "Quick Release · One Timer · Backhand Beauty · Rocket",
-  "Ankle Breaker · Backhand Beauty · Pressure+": "Ankle Breaker · Backhand Beauty · Pressure+",
-  "OFFENSIVE DEFENDER": "OFFENSIVE DEFENDER",
-  "Quick Pick · Second Wind · Stick 'Em Up · No Contest": "Quick Pick · Second Wind · Stick 'Em Up · No Contest",
+  "GRINDER": "GRINDER",
+  "DEFENSIVE D-MAN": "DEFENSIVE D-MAN",
+  "Tape to Tape · Send It · Ankle Breaker · Quick Pick": "Tape to Tape · Send It · Ankle Breaker · Quick Pick",
+  "ENFORCER": "ENFORCER",
+  "PUCK MOVING DEFENSEMAN": "PUCK MOVING DEFENSEMAN",
   "Big Tipper · No Contest · Spark Plug · Born Leader": "Big Tipper · No Contest · Spark Plug · Born Leader",
   "Stick 'Em Up · Quick Pick · No Contest · Warrior": "Stick 'Em Up · Quick Pick · No Contest · Warrior",
-  "ENFORCER": "ENFORCER",
-  "GRINDER": "GRINDER",
-  "PUCK MOVING DEFENSEMAN": "PUCK MOVING DEFENSEMAN",
+  "Rocket · Send It · Pressure+ · One Timer": "Rocket · Send It · Pressure+ · One Timer",
+  "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable": "Truculence · Hipster · Big Rig · Spark Plug · Unstoppable",
   "PLAYMAKER": "PLAYMAKER",
-  "Tape to Tape · Send It · Ankle Breaker · Quick Pick": "Tape to Tape · Send It · Ankle Breaker · Quick Pick"
+  "OFFENSIVE DEFENDER": "OFFENSIVE DEFENDER",
+  "Big Rig · Unstoppable · Warrior · Spark Plug": "Big Rig · Unstoppable · Warrior · Spark Plug",
+  "Quick Pick · Second Wind · Stick 'Em Up · No Contest": "Quick Pick · Second Wind · Stick 'Em Up · No Contest",
+  "Ankle Breaker · Backhand Beauty · Pressure+": "Ankle Breaker · Backhand Beauty · Pressure+",
+  "DANGLER": "DANGLER",
+  "TWO-WAY DEFENDER / FORWARD": "TWO-WAY DEFENDER / FORWARD",
+  "SNIPER": "SNIPER",
+  "Tape to Tape · Send It · Ankle Breaker": "Tape to Tape · Send It · Ankle Breaker"
  }
 };
 /*RULES_TR:END*/
@@ -1825,7 +1828,7 @@ $('#df').addEventListener('submit',async e=>{e.preventDefault();const v=id=>$('#
   if(!v('d-tag')||!v('d-disc')){$('#d-msg').textContent='Add your gamertag and Discord name.';return}
   if(kind==='Team'&&!v('d-team')){$('#d-msg').textContent='Add your team name.';return}
   const entry={kind,tag:v('d-tag'),discord:v('d-disc'),pos1:v('d-p1'),pos2:v('d-p2'),platform:v('d-plat'),team:kind==='Team'?v('d-team'):'',avail:v('d-av'),at:new Date().toString()};
-  const txt=`🏒 CHL ${kind==='Free agent'?'free agent':'Season 3 draft'} entry\nType: ${kind==='Team'?'Team – '+entry.team:kind}\nGamertag: ${entry.tag}\nDiscord: ${entry.discord}\nPosition: ${entry.pos1}${entry.pos2!=='None'?' / '+entry.pos2:''}\nPlatform: ${entry.platform}\nAvailability: ${entry.avail||'—'}`;
+  const txt=`🏒 CEHL ${kind==='Free agent'?'free agent':'Season 3 draft'} entry\nType: ${kind==='Team'?'Team – '+entry.team:kind}\nGamertag: ${entry.tag}\nDiscord: ${entry.discord}\nPosition: ${entry.pos1}${entry.pos2!=='None'?' / '+entry.pos2:''}\nPlatform: ${entry.platform}\nAvailability: ${entry.avail||'—'}`;
   const btn=$('#df button[type=submit]');
   if(D&&D.entry_url){btn.disabled=true;$('#d-msg').textContent='Sending your entry…';
     try{const r=await fetch(D.entry_url,{method:'POST',body:JSON.stringify({...entry,season:'S'+(+String(D.current).slice(1)+1),website:$('#d-hp').value})});const j=await r.json();
@@ -1915,13 +1918,13 @@ addEventListener('load',fitAll);fitNav();
 
 const I18N={
 cs:{
-"Chel Hockey League home":"Chel Hockey League – domů","Sections":"Sekce","Sections within this page":"Sekce této stránky","Join Discord":"Připojit se na Discord","Join the Discord":"Připojit se na Discord","Language":"Jazyk",
+"Continental Elite Hockey League home":"Continental Elite Hockey League – domů","Sections":"Sekce","Sections within this page":"Sekce této stránky","Join Discord":"Připojit se na Discord","Join the Discord":"Připojit se na Discord","Language":"Jazyk",
 "Home":"Domů","Schedule":"Rozpis","Standings":"Tabulka","Stats":"Statistiky","Awards":"Ocenění","Trades & Draft":"Přestupy a draft","Rules":"Pravidla",
 "Table":"Tabulka","Playoffs":"Play-off","History":"Historie","Results":"Výsledky","Leaders":"Přední hráči","Skater ratings":"Hodnocení bruslařů","Goalie ratings":"Hodnocení brankářů","Power ranking":"Žebříček síly",
 "Team of the Week":"Tým týdne","Team of the Season":"Tým sezóny","Team of the week":"Tým týdne","Team of the season":"Tým sezóny","Draft board & sign-up":"Draft a přihláška","Draft board":"Draft","Trades":"Přestupy",
-"Chel Hockey League · EASHL 4v4 · Free to join":"Chel Hockey League · EASHL 4v4 · Vstup zdarma",
+"Continental Elite Hockey League · EASHL 4v4 · Free to join":"Continental Elite Hockey League · EASHL 4v4 · Vstup zdarma",
 "Get drafted. Take the ice. Win the title.":"Nechte se draftovat. Vyjeďte na led. Vyhrajte titul.",
-"Welcome to the league. The CHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.":"Vítejte v lize. CHL je komunitní liga 4v4 v EA NHL hraná na EASHL. Hráče do ligy draftuje GM a pak každý zápasový týden soupeří o místa v play-off a o titul.",
+"Welcome to the league. The CEHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.":"Vítejte v lize. CEHL je komunitní liga 4v4 v EA NHL hraná na EASHL. Hráče do ligy draftuje GM a pak každý zápasový týden soupeří o místa v play-off a o titul.",
 "Enter the draft":"Přihlásit se do draftu","Dropping the puck…":"Puk letí…",
 "Six opponents, each home and away · 12 regular-season games":"Šest soupeřů, každý doma i venku · 12 zápasů základní části",
 "Skater ratings ":"Hodnocení bruslařů ","Ranked against skaters only":"Hodnoceno pouze mezi bruslaři","Search gamertag":"Hledat hráče","Search skaters":"Hledat bruslaře","Search goalies":"Hledat brankáře",
@@ -1935,7 +1938,7 @@ cs:{
 "Biggest win":"Největší výhra","Heaviest defeat":"Největší prohra","Highest-scoring game":"Nejvíce gólů v zápase","Longest win streak":"Nejdelší série výher",
 "Goals in a season":"Góly v sezóně","Assists in a season":"Asistence v sezóně","Points in a season":"Body v sezóně","Best +/- in a season":"Nejlepší +/- v sezóně","Saves in a season":"Zákroky v sezóně","Best save % (3+ GP)":"Nejlepší úspěšnost zákroků (3+ zápasy)","Best GSAx in a season":"Nejlepší GSAx v sezóně",
 "No season games yet.":"Sezóna zatím bez zápasů.","No players on this roster.":"Na soupisce nejsou hráči.","No upcoming fixtures.":"Žádné nadcházející zápasy.","No trades or releases logged.":"Žádné přestupy ani uvolnění.","No games for this club this season.":"Tým tuto sezónu zatím nehrál.","No club records yet.":"Zatím žádné klubové rekordy.","No record holders for this club yet.":"Pro tento klub zatím žádní držitelé rekordů.","No results yet.":"Výsledky zatím nejsou.",
-"New to the CHL?":"Nový v CHL?","How the league works":"Jak liga funguje","Get drafted":"Nechte se draftovat",
+"New to the CEHL?":"Nový v CEHL?","How the league works":"Jak liga funguje","Get drafted":"Nechte se draftovat",
 "Join as an individual player or as a team. GMs draft players into the league. Walk-ons and free agents can join during a season.":"Přidejte se jako jednotlivec nebo jako tým. GM do ligy draftují hráče. Walk-ony a volní hráči se mohou připojit během sezóny.",
 "Regular season":"Základní část","Each team plays six opponents, each one home and away. That is 12 regular-season games, with no need to play the whole league.":"Každý tým hraje se šesti soupeři, každým doma i venku. To je 12 zápasů základní části, celá liga se hrát nemusí.",
 "The top half of the table play the Winners bracket and the bottom half the Losers bracket. Every series is best of three.":"Horní polovina tabulky hraje vítězný pavouk, spodní polovina poražený pavouk. Každá série se hraje na tři vítězství.",
@@ -1960,7 +1963,7 @@ cs:{
 "Final · best of 3":"Finále · na 3 vítězství","Free agent":"Volný hráč","Join the free agent pool":"Přidat se mezi volné hráče","Sending your entry…":"Odesílám přihlášku…","You are in the free agent pool. Your entry has been posted in the league Discord.":"Jsi mezi volnými hráči. Tvoje přihláška byla zveřejněna na ligovém Discordu.","You are in the draft. Your entry has been posted in the league Discord.":"Jsi v draftu. Tvoje přihláška byla zveřejněna na ligovém Discordu.","This gamertag has already entered. The admins have it.":"Toto herní jméno už je přihlášené. Admini ho mají.","Lots of entries right now. Try again in a few minutes.":"Právě teď je přihlášek hodně. Zkus to za pár minut.","Something went wrong. Copy your entry below and post it in Discord.":"Něco se pokazilo. Zkopíruj přihlášku níže a pošli ji na Discord.","Could not reach the entry service. Copy your entry below and post it in Discord.":"Službu přihlášek se nepodařilo zastihnout. Zkopíruj přihlášku níže a pošli ji na Discord.","Next up":"Na řadě","Best of 3":"Na 3 vítězství","More":"Více","Main":"Hlavní","Trophies":"Trofeje","Trophy cabinet":"Trofejová vitrína","Season winners":"Vítězové sezóny","Top goal scorer":"Nejlepší střelec","Top assists":"Nejvíce asistencí","Most points":"Nejvíce bodů","Playoff top goal scorer":"Nejlepší střelec play-off","Goalie of the season":"Brankář sezóny","Team of the Season":"Tým sezóny","Team of the Week":"Tým týdne","Champion":"Mistr","No trophies yet.":"Zatím žádné trofeje.","TBD":"Určí se","Forfeit":"Kontumace","3rd place":"3. místo","Projected: if the regular season ended today":"Předpoklad: pokud by základní část skončila dnes",
 "Trades & signings":"Přestupy a podpisy","Recent moves":"Poslední přestupy","Draft picks held":"Držené draftové volby","History ":"Historie ","League history":"Historie ligy","All-time leaders":"Všech dob přední hráči","All-time":"Celkem",
 "Champions":"Vítězové","To be confirmed":"Bude upřesněno","In progress":"Probíhá","Regular-season winner":"Vítěz základní části","(leading)":"(vede)","Teams":"Týmy",
-"Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Oficiální pravidla CHL (sezóna 3), převzatá z karty Pravidla ligy. Vyberte kategorii nebo hledejte.",
+"Official CEHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Oficiální pravidla CEHL (sezóna 3), převzatá z karty Pravidla ligy. Vyberte kategorii nebo hledejte.",
 "Rule categories":"Kategorie pravidel","Search the rules":"Hledat v pravidlech","Overview":"Přehled",
 "Season 3 draft sign-up":"Přihláška do draftu sezóny 3","Enter the draft as a player, or enter a full team. Fill this in and post the result in the league Discord so the admins can add you to the pool.":"Přihlaste se do draftu jako hráč nebo přihlaste celý tým. Vyplňte formulář a výsledek pošlete na Discord ligy, aby vás správci mohli přidat do výběru.",
 "Entry type":"Typ přihlášky","Enter as a player":"Přihlásit se jako hráč","Enter as a team":"Přihlásit se jako tým","Gamertag / PSN":"Herní jméno / PSN","Discord name":"Jméno na Discordu","Primary position":"Hlavní pozice","Secondary position":"Vedlejší pozice","None":"Žádná","Platform":"Platforma","Team name":"Název týmu","Availability":"Dostupnost","e.g. Mon and Wed evenings, 19:00–22:00 UK":"např. pondělí a středa večer, 19:00–22:00 UK","Create my entry":"Vytvořit přihlášku","Copy entry":"Kopírovat přihlášku","Open Discord":"Otevřít Discord","How the draft works":"Jak draft funguje",
@@ -1976,13 +1979,13 @@ cs:{
 "Trades & signings ":"Přestupy a podpisy ","Draft board and sign-up":"Draft a přihláška","Faceoff % ":"Vhazování % ","Team ":"Tým ","Go":"Jdi"
 },
 fi:{
-"Chel Hockey League home":"Chel Hockey League – etusivu","Sections":"Osiot","Sections within this page":"Tämän sivun osiot","Join Discord":"Liity Discordiin","Join the Discord":"Liity Discordiin","Language":"Kieli",
+"Continental Elite Hockey League home":"Continental Elite Hockey League – etusivu","Sections":"Osiot","Sections within this page":"Tämän sivun osiot","Join Discord":"Liity Discordiin","Join the Discord":"Liity Discordiin","Language":"Kieli",
 "Home":"Etusivu","Schedule":"Aikataulu","Standings":"Sarjataulukko","Stats":"Tilastot","Awards":"Palkinnot","Trades & Draft":"Siirrot ja varaukset","Rules":"Säännöt",
 "Table":"Taulukko","Playoffs":"Pudotuspelit","History":"Historia","Results":"Tulokset","Leaders":"Kärkipelaajat","Skater ratings":"Kenttäpelaajien arvosanat","Goalie ratings":"Maalivahtien arvosanat","Power ranking":"Vahvuuslista",
 "Team of the Week":"Viikon joukkue","Team of the Season":"Kauden joukkue","Team of the week":"Viikon joukkue","Team of the season":"Kauden joukkue","Draft board & sign-up":"Varausjärjestys ja ilmoittautuminen","Draft board":"Varausjärjestys","Trades":"Siirrot",
-"Chel Hockey League · EASHL 4v4 · Free to join":"Chel Hockey League · EASHL 4v4 · Ilmainen liittyä",
+"Continental Elite Hockey League · EASHL 4v4 · Free to join":"Continental Elite Hockey League · EASHL 4v4 · Ilmainen liittyä",
 "Get drafted. Take the ice. Win the title.":"Tule varatuksi. Astu jäälle. Voita mestaruus.",
-"Welcome to the league. The CHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.":"Tervetuloa liigaan. CHL on yhteisön ylläpitämä 4v4-liiga EA NHL:ssä, pelattuna EASHL:ssä. GM:t varaavat pelaajat liigaan, ja joka otteluviikko kilpaillaan pudotuspelipaikoista ja kauden mestaruudesta.",
+"Welcome to the league. The CEHL is a community-run 4v4 EA NHL league played on EASHL. Players are drafted in by a GM, then compete every match week for playoff places and the season championship.":"Tervetuloa liigaan. CEHL on yhteisön ylläpitämä 4v4-liiga EA NHL:ssä, pelattuna EASHL:ssä. GM:t varaavat pelaajat liigaan, ja joka otteluviikko kilpaillaan pudotuspelipaikoista ja kauden mestaruudesta.",
 "Enter the draft":"Ilmoittaudu varaukseen","Dropping the puck…":"Kiekko putoaa…",
 "Six opponents, each home and away · 12 regular-season games":"Kuusi vastustajaa, kotona ja vieraissa · 12 runkosarjan ottelua",
 "Skater ratings ":"Kenttäpelaajien arvosanat ","Ranked against skaters only":"Järjestys vain kenttäpelaajien kesken","Search gamertag":"Hae pelaajaa","Search skaters":"Hae kenttäpelaajia","Search goalies":"Hae maalivahteja",
@@ -1996,7 +1999,7 @@ fi:{
 "Biggest win":"Suurin voitto","Heaviest defeat":"Suurin tappio","Highest-scoring game":"Eniten maaleja ottelussa","Longest win streak":"Pisin voittoputki",
 "Goals in a season":"Maalit kaudessa","Assists in a season":"Syötöt kaudessa","Points in a season":"Pisteet kaudessa","Best +/- in a season":"Paras +/- kaudessa","Saves in a season":"Torjunnat kaudessa","Best save % (3+ GP)":"Paras torjuntaprosentti (3+ ottelua)","Best GSAx in a season":"Paras GSAx kaudessa",
 "No season games yet.":"Kautta ei ole vielä otteluita.","No players on this roster.":"Kokoonpanossa ei ole pelaajia.","No upcoming fixtures.":"Ei tulevia otteluita.","No trades or releases logged.":"Ei siirtoja tai vapautuksia.","No games for this club this season.":"Seura ei ole pelannut tällä kaudella.","No club records yet.":"Seuran ennätyksiä ei vielä ole.","No record holders for this club yet.":"Tälle seuralle ei vielä ole ennätyshaltijoita.","No results yet.":"Tuloksia ei vielä ole.",
-"New to the CHL?":"Uusi CHL:ssä?","How the league works":"Näin liiga toimii","Get drafted":"Tule varatuksi",
+"New to the CEHL?":"Uusi CEHL:ssä?","How the league works":"Näin liiga toimii","Get drafted":"Tule varatuksi",
 "Join as an individual player or as a team. GMs draft players into the league. Walk-ons and free agents can join during a season.":"Liity yksittäisenä pelaajana tai joukkueena. GM:t varaavat pelaajat liigaan. Walk-onit ja vapaat pelaajat voivat liittyä kauden aikana.",
 "Regular season":"Runkosarja","Each team plays six opponents, each one home and away. That is 12 regular-season games, with no need to play the whole league.":"Jokainen joukkue pelaa kuutta vastustajaa vastaan, kerran kotona ja kerran vieraissa. Se on 12 runkosarjan ottelua, eikä koko liigaa tarvitse pelata.",
 "The top half of the table play the Winners bracket and the bottom half the Losers bracket. Every series is best of three.":"Taulukon yläpuoliskko pelaa voittajien lohkossa ja alapuoliskko häviäjien lohkossa. Jokainen sarja pelataan parhaaksi kolmesta.",
@@ -2021,7 +2024,7 @@ fi:{
 "Final · best of 3":"Finaali · parhaaksi kolmesta","Free agent":"Vapaa pelaaja","Join the free agent pool":"Liity vapaiden pelaajien listalle","Sending your entry…":"Lähetetään ilmoittautumista…","You are in the free agent pool. Your entry has been posted in the league Discord.":"Olet vapaiden pelaajien listalla. Ilmoittautumisesi on julkaistu liigan Discordissa.","You are in the draft. Your entry has been posted in the league Discord.":"Olet mukana draftissa. Ilmoittautumisesi on julkaistu liigan Discordissa.","This gamertag has already entered. The admins have it.":"Tällä pelitunnuksella on jo ilmoittauduttu. Ylläpito on saanut sen.","Lots of entries right now. Try again in a few minutes.":"Ilmoittautumisia on nyt paljon. Yritä uudelleen muutaman minuutin päästä.","Something went wrong. Copy your entry below and post it in Discord.":"Jokin meni pieleen. Kopioi ilmoittautumisesi alta ja julkaise se Discordissa.","Could not reach the entry service. Copy your entry below and post it in Discord.":"Ilmoittautumispalveluun ei saatu yhteyttä. Kopioi ilmoittautumisesi alta ja julkaise se Discordissa.","Next up":"Seuraavaksi","Best of 3":"Paras kolmesta","More":"Lisää","Main":"Päävalikko","Trophies":"Palkinnot","Trophy cabinet":"Palkintokaappi","Season winners":"Kauden voittajat","Top goal scorer":"Parhaat maalintekijät","Top assists":"Eniten syöttöpisteitä","Most points":"Eniten pisteitä","Playoff top goal scorer":"Pudotuspelien paras maalintekijä","Goalie of the season":"Kauden maalivahti","Team of the Season":"Kauden joukkue","Team of the Week":"Viikon joukkue","Champion":"Mestari","No trophies yet.":"Ei vielä palkintoja.","TBD":"Selviää","Forfeit":"Hylätty","3rd place":"3. sija","Projected: if the regular season ended today":"Ennuste: jos runkosarja päättyisi tänään",
 "Trades & signings":"Siirrot ja sopimukset","Recent moves":"Viimeisimmät siirrot","Draft picks held":"Hallussa olevat varausvuorot","History ":"Historia ","League history":"Liigan historia","All-time leaders":"Kaikkien aikojen kärkipelaajat","All-time":"Kaikki kaudet",
 "Champions":"Mestarit","To be confirmed":"Vahvistetaan","In progress":"Käynnissä","Regular-season winner":"Runkosarjan voittaja","(leading)":"(johtaa)","Teams":"Joukkueet",
-"Official CHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Virallinen CHL-säännöstö (kausi 3), liigan Säännöt-välilehdeltä. Valitse kategoria tai hae.",
+"Official CEHL rulebook (Season 3), taken from the league Rules tab. Pick a category or search.":"Virallinen CEHL-säännöstö (kausi 3), liigan Säännöt-välilehdeltä. Valitse kategoria tai hae.",
 "Rule categories":"Sääntöluokat","Search the rules":"Hae säännöistä","Overview":"Yleiskatsaus",
 "Season 3 draft sign-up":"Kauden 3 varaus-ilmoittautuminen","Enter the draft as a player, or enter a full team. Fill this in and post the result in the league Discord so the admins can add you to the pool.":"Ilmoittaudu varaukseen pelaajana tai koko joukkueena. Täytä lomake ja lähetä tulos liigan Discordiin, jotta ylläpitäjät voivat lisätä sinut poolin.",
 "Entry type":"Ilmoittautumisen tyyppi","Enter as a player":"Ilmoittaudu pelaajana","Enter as a team":"Ilmoittaudu joukkueena","Gamertag / PSN":"Pelitunnus / PSN","Discord name":"Discord-nimi","Primary position":"Pääpelipaikka","Secondary position":"Toissijainen pelipaikka","None":"Ei mitään","Platform":"Alusta","Team name":"Joukkueen nimi","Availability":"Saatavuus","e.g. Mon and Wed evenings, 19:00–22:00 UK":"esim. ma ja ke illat, 19:00–22:00 UK","Create my entry":"Luo ilmoittautumiseni","Copy entry":"Kopioi ilmoittautuminen","Open Discord":"Avaa Discord","How the draft works":"Näin varaus toimii",
@@ -2160,7 +2163,7 @@ function renderCard(arg){
       <div class="cd-pl"><div class="cd-num"><small>PICK</small><b>${n}</b></div>${box(team,'l')}</div>
       <div class="cd-kit">${kitSVG(team,name,p.jersey)}</div>
       <div class="cd-pr">${echo(name)}<div class="cd-meta">${p.pos?esc(p.pos):''}${p.rating!=null?` · Rating <b>${p.rating}</b>`:''}${tro?` · 🏆 ${tro}`:''}</div>
-      ${stat?`<ul class="cd-stats">${stat}</ul>`:'<p class="cd-new">New to the CHL</p>'}</div>
+      ${stat?`<ul class="cd-stats">${stat}</ul>`:'<p class="cd-new">New to the CEHL</p>'}</div>
       <div class="cd-foot"><span>${esc(team)} select ${esc(name)}</span><span>chelhockeyleague.com</span></div></div>`;
   }
   else if(kind==='t'){
@@ -2293,6 +2296,7 @@ function renderCard(arg){
       `**Playoff picture**`,...pp,'',`Full stats: <https://chelhockeyleague.com>`].filter((l,i,a)=>!(l===''&&a[i-1]==='')).join('\n');
     root.innerHTML='';window.CARD_META={key:s+'-REVIEW',text:text.slice(0,1990)};
   }
+  {const c=root.querySelector('.cd');if(c&&!c.querySelector('.cd-crest'))c.insertAdjacentHTML('beforeend','<img class="cd-crest" src="logos/cehl-160.png" alt="">')}
   const fit=()=>root.querySelectorAll('.cd-echo').forEach(h=>{h.style.fontSize='';const pe=h.parentElement,avail=(pe.classList.contains('cd-pr')||pe.classList.contains('cd-npl'))?pe.clientWidth:1088;let fs=parseFloat(getComputedStyle(h).fontSize);let w=h.scrollWidth;if(w>avail)h.style.fontSize=Math.floor(fs*avail/w*.96)+'px'});
   fit();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit();root.dataset.ready='1'});
 }
@@ -2613,6 +2617,29 @@ body.cardmode>*:not(#cardroot):not(.kit-defs){display:none!important}
 .cd-slot.big{height:440px}.cd-slot.big .cd-sj{top:15%;left:-6%;right:-6%}.cd-slot.big .cd-ss{font-size:52px}.cd-slot.big .cd-sp{font-size:20px}
 .cd-slot.big .cd-sn b{font-size:24px}.cd-slot.big .cd-sn em{display:block;margin-top:6px;font:600 13px/1.25 "Saira Condensed",sans-serif;color:#cdbcd3;font-style:normal}
 .cd-aw{top:122px;width:250px;right:36px}.cd-aw>div{display:grid;gap:4px}.cd-aw span{font-size:14px}.cd-aw b{font-size:30px!important;line-height:1.05;overflow-wrap:anywhere}.cd-aw b.sm{font-size:22px!important}.cd-aw em{font:900 30px/1 "Big Shoulders Display",sans-serif;color:#FF2D6F;font-style:normal}
+</style>
+<style id="cehl">
+/* ===== CEHL brand ===== */
+.logo .crestlogo{width:44px;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));transition:transform .25s}
+.logo:hover .crestlogo{transform:scale(1.06) rotate(-2deg)}
+@media(max-width:1100px){.logo .crestlogo{width:36px}}
+.sting .sting-crest{position:absolute;left:50%;top:50%;width:130px;margin:-75px 0 0 -65px;opacity:0;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))}
+.sting.run .sting-crest{animation:stingc .8s ease both}
+@keyframes stingc{0%{opacity:0;transform:scale(.7)}35%,65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.sting.run .sting-crest{animation:none}}
+/* Europe map theming */
+.h4-hero{isolation:isolate}
+.h4-hero{border-bottom:4px solid var(--red)}
+.h4-hero::after{content:"";position:absolute;left:auto;bottom:auto;height:auto;right:-4%;top:50%;width:min(62vw,820px);aspect-ratio:427/372;transform:translateY(-50%);background:url(logos/europe.svg) center/contain no-repeat;opacity:.2;mix-blend-mode:screen;pointer-events:none;z-index:-1;-webkit-mask-image:radial-gradient(70% 70% at 55% 45%,#000 45%,transparent 100%);mask-image:radial-gradient(70% 70% at 55% 45%,#000 45%,transparent 100%)}
+.view>.vh:first-child::before{content:"";position:absolute;right:max(2vw,calc(50vw - 640px));top:50%;width:min(46vw,560px);aspect-ratio:427/372;transform:translateY(-50%) rotate(-4deg);background:url(logos/europe.svg) center/contain no-repeat;opacity:.16;mix-blend-mode:screen;pointer-events:none;-webkit-mask-image:radial-gradient(70% 70% at 50% 50%,#000 40%,transparent 100%);mask-image:radial-gradient(70% 70% at 50% 50%,#000 40%,transparent 100%)}
+.foot{position:relative;overflow:hidden}
+.foot::before{content:"";position:absolute;right:-60px;bottom:-80px;width:360px;aspect-ratio:427/372;background:url(logos/europe.svg) center/contain no-repeat;opacity:.08;pointer-events:none}
+.h4-crest{display:block;width:clamp(96px,12vw,150px);height:auto;margin:0 0 14px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.6))}
+.foot-crest{width:56px;height:auto;vertical-align:middle;margin-right:10px}
+@media(max-width:700px){.h4-hero::after{width:110vw;right:-30vw;opacity:.14}.view>.vh:first-child::before{width:78vw;right:-14vw;opacity:.12}}
+/* Discord graphics */
+.cd::before{content:"";position:absolute;right:-40px;top:-30px;width:760px;aspect-ratio:427/372;background:url(logos/europe.svg) center/contain no-repeat;opacity:.13;mix-blend-mode:screen;z-index:1;pointer-events:none;-webkit-mask-image:radial-gradient(70% 70% at 55% 45%,#000 40%,transparent 100%);mask-image:radial-gradient(70% 70% at 55% 45%,#000 40%,transparent 100%)}
+.cd-crest{position:absolute;right:40px;top:26px;width:74px;z-index:3;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 </style>
 </body>
 </html>
