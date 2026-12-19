@@ -31,7 +31,7 @@
  * Setup (once):
  *   - Open the season sheet > Extensions > Apps Script, paste this file, save.
  *   - Project settings > Script properties > add:
- *       DISCORD_WEBHOOK_DRAFT = the webhook URL for the draft channel
+ *       DISCORD_WEBHOOK_ENTRIES = the webhook URL for the draft entries channel
  *       DATA_URL              = https://chelhockeyleague.com/data.json
  *   - Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  *   - Send the web app URL to the league admin (it goes in admin.json as entry_url).
@@ -187,7 +187,7 @@ function ratings_() {
 }
 
 function postDiscord_(entry) {
-  const url = PropertiesService.getScriptProperties().getProperty('DISCORD_WEBHOOK_DRAFT');
+  const url = PropertiesService.getScriptProperties().getProperty('DISCORD_WEBHOOK_ENTRIES');
   if (!url) return false;
   const season = entry.season ? 'Season ' + entry.season.replace(/^S/, '') : 'the';
   let embed;
@@ -212,7 +212,7 @@ function postDiscord_(entry) {
   }
   const res = UrlFetchApp.fetch(url, {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    payload: JSON.stringify({ username: 'CEHL Draft', embeds: [embed], allowed_mentions: { parse: [] } })
+    payload: JSON.stringify({ username: 'CEHL Entries', embeds: [embed], allowed_mentions: { parse: [] } })
   });
   return res.getResponseCode() < 300;
 }
