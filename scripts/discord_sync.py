@@ -3,6 +3,9 @@
 
   discord_sync.py push OLD_REF NEW_REF [--dry-run]
       Posts results and draft picks that are new between two commits of data.json.
+  discord_sync.py scheduled [--dry-run]
+      Sends dated text posts from .github/discord-scheduled.json whose date has arrived (up to 2 days late),
+      once each; posted ids are recorded in .github/discord-state.json.
   discord_sync.py queue [--dry-run]
       Sends the one-off posts listed in .github/discord-queue.json, then empties it.
   discord_sync.py weekly totw|fixtures|news [--dry-run]
@@ -197,6 +200,26 @@ HOOKS = {"RESULTS": ("DISCORD_WEBHOOK_RESULTS", "CEHL Results"), "DRAFT": ("DISC
          "AWARDS": ("DISCORD_WEBHOOK_AWARDS", "CEHL Awards"), "NEWS": ("DISCORD_WEBHOOK_NEWS", "CEHL News"),
          "FIXTURES": ("DISCORD_WEBHOOK_FIXTURES", "CEHL Fixtures")}
 
+SCHED = ".github/discord-scheduled.json"; STATE = ".github/discord-state.json"
+def run_scheduled(dry):
+    import datetime as _dt
+    if not os.path.exists(SCHED): print("No schedule"); return
+    items = json.load(open(SCHED)).get("items", [])
+    st = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    done = set(st.get("scheduled", []))
+    today = _dt.datetime.now(_dt.timezone.utc).date()
+    due = [it for it in items if it["id"] not in done and 0 <= (today - _dt.date.fromisoformat(it["date"])).days <= 2]
+    if not due: print("Nothing due", today); return
+    for it in due:
+        env_name, user = HOOKS[it["hook"]]; url = os.environ.get(env_name, "")
+        content = (("@everyone\n" if it.get("mention") else "") + it["text"])[:2000]
+        if dry or not url:
+            print(f"--- [{it['hook']}] {it['id']} {'(no webhook set)' if not url else ''}"); print(content); continue
+        send(url, user, content, [], [], bool(it.get("mention"))); print("Posted", it["id"])
+        done.add(it["id"])
+    if not dry:
+        st["scheduled"] = sorted(done); json.dump(st, open(STATE, "w"), indent=1)
+
 def run_queue(dry):
     if not os.path.exists(QUEUE): print("No queue"); return
     q = json.load(open(QUEUE)); items = q.get("items", [])
@@ -254,6 +277,8 @@ def main():
     mode = args[0]
     if mode == "queue":
         run_queue(dry); return
+    if mode == "scheduled":
+        run_scheduled(dry); return
     if mode == "push":
         old, new = load(args[1]), load(args[2])
         if new is None: print("No data.json at new revision"); return

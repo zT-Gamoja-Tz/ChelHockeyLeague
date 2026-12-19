@@ -1,0 +1,29 @@
+name: Discord scheduled announcements
+on:
+  schedule:
+    - cron: "7 18 * * *"   # daily 18:07 UTC: post any announcement dated today
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: discord
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post due announcements
+        env:
+          DISCORD_WEBHOOK_NEWS: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
+          DISCORD_WEBHOOK_DRAFT: ${{ secrets.DISCORD_WEBHOOK_DRAFT }}
+          DISCORD_WEBHOOK_RESULTS: ${{ secrets.DISCORD_WEBHOOK_RESULTS }}
+          DISCORD_WEBHOOK_AWARDS: ${{ secrets.DISCORD_WEBHOOK_AWARDS }}
+          DISCORD_WEBHOOK_FIXTURES: ${{ secrets.DISCORD_WEBHOOK_FIXTURES }}
+        run: python3 scripts/discord_sync.py scheduled
+      - name: Remember what was posted
+        run: |
+          if [ -n "$(git status --porcelain .github/discord-state.json)" ]; then
+            git config user.name "chl-bot"; git config user.email "chl-bot@users.noreply.github.com"
+            git add .github/discord-state.json && git commit -m "Discord: record scheduled post" && git pull --rebase -q && git push
+          fi
