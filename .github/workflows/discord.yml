@@ -1,0 +1,24 @@
+name: Post results and draft picks to Discord
+on:
+  push:
+    branches: [main]
+    paths: [data.json]
+permissions:
+  contents: read
+concurrency:
+  group: discord-results
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Post to Discord
+        env:
+          DISCORD_WEBHOOK_RESULTS: ${{ secrets.DISCORD_WEBHOOK_RESULTS }}
+          DISCORD_WEBHOOK_DRAFT: ${{ secrets.DISCORD_WEBHOOK_DRAFT }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_RESULTS$DISCORD_WEBHOOK_DRAFT" ]; then echo "No webhook secret set; skipping"; exit 0; fi
+          python3 scripts/discord_sync.py "${{ github.event.before }}" "${{ github.sha }}"
