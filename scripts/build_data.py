@@ -482,6 +482,8 @@ for (s, w) in WEEKS:
         t1 = best_lineup(rs, IMPACT)
         totw.append(dict(s=s, w=w, team=t1, team2=best_lineup(rs, IMPACT, exclude={x['name'] for x in t1})))
 tots = {s: best_lineup([r for r in allrows if r['season'] == s and r['stage'] == 'Regular'], IMPACT) for s in SEASONS}
+# Team of the Playoffs: same picker, playoff games only
+topo = {s: t for s in SEASONS for t in [best_lineup([r for r in allrows if r['season'] == s and r['stage'] != 'Regular'], IMPACT)] if t}
 
 # ---------- rating week, power ranking ----------
 RWEEKS = [k for k in WEEKS if any(by_pw.get((p, k[0], k[1])) for p in players)]
@@ -673,7 +675,7 @@ out = dict(
              for g in results],
     fixtures=fixtures, playoffs=PLAYOFFS,
     leaders={**{s: leaders(s) for s in SEASONS + ['ALL']}, **{s + '-PO': leaders(s + '-PO') for s in PLAYOFFS if PLAYOFFS[s]['started']}},
-    players=plist, totw=totw, tots=tots, risers=risers, fallers=fallers, power=power,
+    players=plist, totw=totw, tots=tots, topo=topo, risers=risers, fallers=fallers, power=power,
     moves=moves, picks=dict(picks), history=history, draft=draft, pool=pool,
     discord=admin.get('discord', 'https://discord.gg/Ta8H2gxk9n'), warnings=WARN,
     matched=[dict(typed=a, player=b) for a, b in MATCHED])

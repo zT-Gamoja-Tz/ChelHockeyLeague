@@ -1,3 +1,12 @@
 {
- "items": []
+ "mention": true,
+ "gap_seconds": 0,
+ "items": [
+  {
+   "hook": "AWARDS",
+   "type": "card",
+   "card": "ss/S2/po",
+   "text": "🏆 **PLAYOFF ALL-STARS · SEASON 2**\n\nThe bracket is settled and the trophy is in Good Vibes' cabinet. Here are the four players who owned the postseason, picked on total impact across every playoff game.\n\n🎯 **SeaRaider21 (C)** drove the champions with 32 points and 32 takeaways in six games, and scored three in the Game 3 decider.\n⚡ **Aqutz1 (W)** shared the playoff points lead with 34, including 21 assists.\n🛡️ **NaplamJayHee (D)** led every defender with 15 goals and 34 points.\n🧤 **Bagera1984 (G)** is the only all-star from outside Good Vibes. He posted a .836 save percentage and +15.9 goals saved above expected, and his 23-save Game 2 forced the final the distance.\n\nFull playoff stats: <https://chelhockeyleague.com/#stats>"
+  }
+ ]
 }

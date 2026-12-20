@@ -2483,16 +2483,19 @@ function renderCard(arg){
     window.CARD_META={key:cur+'-W'+W+'-'+wk.length,text:text.slice(0,2000)};
   }
   else if(kind==='ss'){
-    const s=rest[0]||D.current,team=(D.tots||{})[s]||[];
+    const s=rest[0]||D.current,po=rest[1]==='po',team=((po?D.topo:D.tots)||{})[s]||[];
     if(!team.length){root.innerHTML='';window.CARD_META={skip:true};root.dataset.ready='1';return}
     const slot=x=>{const k=kitFor(x.team),p=P[x.name]||{};return `<div class="cd-slot big" style="--k1:${k.bg||k.body};--k2:${k.sleeve}"><span class="cd-sp">${esc(String(x.pos)[0])}</span><b class="cd-ss">${x.score.toFixed(0)}</b><span class="cd-sj">${kitSVG(x.team,x.name,p.jersey)}</span><div class="cd-sn"><b>${esc(x.name)}</b><span>${crest(x.team)}${esc(x.team)}</span><em>${esc(x.line)}</em></div></div>`};
-    const tr=(D.trophies||{})[s]||{};const aw=['points','goals','assists','goalie'].filter(k=>tr[k]).map(k=>({l:tr[k].label,n:tr[k].names.join(' & '),v:k==='goalie'?'':tr[k].value}));
-    root.innerHTML=`<div class="cd cd-tots"><div class="cd-top"><span class="cd-tag">Team of the Season</span><span class="cd-sub">${esc(SN[s]||s)} · Regular season</span></div>
+    const tr=(D.trophies||{})[s]||{};let aw=['points','goals','assists','goalie'].filter(k=>tr[k]).map(k=>({l:tr[k].label,n:tr[k].names.join(' & '),v:k==='goalie'?'':tr[k].value}));
+    if(po){const L=(D.leaders||{})[s+'-PO']||{};const top=(k,l,f)=>{const r=L[k]||[];if(!r.length)return null;const v=r[0].v,n=r.filter(x=>x.v===v).map(x=>x.name);return {l,n:n.join(' & '),v:f?f(v):v}};
+      aw=[top('P','Playoff points leader'),top('G','Playoff goals leader'),top('A','Playoff assists leader'),top('SVP','Best playoff save %',v=>'.'+String(Math.round(v*1000)).padStart(3,'0'))].filter(Boolean)}
+    root.innerHTML=`<div class="cd cd-tots"><div class="cd-top"><span class="cd-tag">${po?'Team of the Playoffs':'Team of the Season'}</span><span class="cd-sub">${esc(SN[s]||s)} · ${po?'Playoffs':'Regular season'}</span></div>
       <div class="cd-trow">${team.map(slot).join('')}</div>
-      <div class="cd-side cd-aw">${aw.map(a=>`<div><span>${esc(a.l)}</span><b class="${a.n.length>14?'sm':''}">${esc(a.n)}</b>${a.v!==''?`<em>${a.v|0}</em>`:''}</div>`).join('')}</div>
+      <div class="cd-side cd-aw">${aw.map(a=>`<div><span>${esc(a.l)}</span><b class="${a.n.length>14?'sm':''}">${esc(a.n)}</b>${a.v!==''?`<em>${typeof a.v==='string'?esc(a.v):a.v|0}</em>`:''}</div>`).join('')}</div>
       <div class="cd-foot"><span>All-star team picked on total impact</span><span>chelhockeyleague.com</span></div></div>`;
     const L=x=>`**${String(x.pos)[0]}** ${x.name} · ${x.team} · ${x.line}`;
-    window.CARD_META={key:s+'-TOTS',title:`🏆 TEAM OF THE SEASON | ${SN[s]||s} · Regular season`,
+    if(po){window.CARD_META={key:s+'-TOPO',title:`🏆 TEAM OF THE PLAYOFFS | ${SN[s]||s}`,description:`${team.map(L).join('\n')}\n\n**Playoff leaders**\n${aw.map(a=>`🏅 ${a.l}: **${a.n}** (${a.v})`).join('\n')}`,footer:'Picked on total impact across every playoff game',color:0xFB3449}}
+    if(!po)window.CARD_META={key:s+'-TOTS',title:`🏆 TEAM OF THE SEASON | ${SN[s]||s} · Regular season`,
       description:`The regular season is over and the all-star team is in. Four players, picked on total impact across every game they played.\n\n${team.map(L).join('\n')}\n\n**Season awards**\n${aw.map(a=>`🏅 ${a.l}: **${a.n}**${a.v!==''?` (${a.v|0})`:''}`).join('\n')}`,
       footer:'Picked on total impact (game rating above 60, summed over the season)',color:0xFB3449};
   } else if(kind==='sr'){
