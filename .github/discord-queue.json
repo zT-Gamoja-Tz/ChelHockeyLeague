@@ -1,17 +1,3 @@
 {
- "mention": true,
- "gap_seconds": 5,
- "items": [
-  {
-   "hook": "NEWS",
-   "type": "card",
-   "card": "b",
-   "text": "# 🏆 SEASON 2 FINALS WEEK 🏆\nFour teams are left in the CEHL. Two trophies are still up for grabs. Every series is best of 3.\n\n## 🥇 WINNERS FINAL\n**Good Vibes Hockey (1st) vs Red Reaper (3rd)**\n\n**Good Vibes Hockey** went 11-1 in the regular season with a **+79 goal difference**, which took top spot on goal difference from LV. LV's 5-3 win is the only loss GVH took all regular season. Baaah! won Game 1 of the semi 8-7, and GVH answered 9-5 and 15-2.\n👀 **Aqutz1**: 58G 63A, **121 points** in 13 games\n👀 **NaplamJayHee**: leads the playoffs with **26 points** in 3 games\n👀 **SeaRaider21**: 111 points and **78 takeaways**\n\n**Red Reaper** swept 2nd seed LV 6-3 and 11-6. LV had lost one game all season before that series.\n👀 **Poxwelll**: **41 goals in 8 games**, plus 10G 16P in the semi alone\n👀 **CaptainZymp**: **13 assists** in two playoff games\n👀 **T-StringBikini**: 28 points in 6 regular-season games\n👀 **Bagera1984**: .795 SV% in the playoffs, up from .755\n\n📊 They met twice in the regular season: GVH won 12-2 and 7-3. Can the Reapers flip the script?\n\n## 🥉 LOSERS FINAL (5th Place)\n**Nyyttikestit (5th) vs Slovak Lions (6th)**\n\nBoth teams got through their semis on forfeit, so this is their first real hockey in a while.\n👀 **riksoni-** (NYY): 29 points in 6 games\n👀 **flirtti_bambu** (NYY): 17 goals, 27 hits\n👀 **LaRrY26691** (NYY): 37 takeaways, 17 blocks\n👀 **sebaxs** (SL): 46 points, the Lions' engine\n👀 **David921** (SL): **20 points in 2 games**\n🥅 **Tobias212121** (SL) faced **258 shots** and made 167 saves\n\n📊 Their regular-season meetings: Lions won 6-5 and 8-7 in OT. A one-goal rivalry.\n\nThe champion gets their name on the Season 2 trophy. Get in the stands. 🔥"
-  },
-  {
-   "hook": "FIXTURES",
-   "type": "card",
-   "card": "f"
-  }
- ]
+ "items": []
 }
