@@ -1,0 +1,106 @@
+"""Renders the site against a data file and checks every page shows the data correctly. Blocks publishing on failure.
+
+Usage: python3 scripts/smoke_test.py [site_dir]    (site_dir holds index.html + data.json; default: repo root)
+"""
+import sys, os, json, threading, http.server, functools, socketserver
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..'))
+D = json.load(open(os.path.join(ROOT, 'data.json')))
+CUR = D['current']
+FAIL = []
+def fail(m): FAIL.append(m)
+
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Q, directory=ROOT))
+port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f'http://127.0.0.1:{port}/'
+
+def ignorable(msg):
+    return ('404' in msg or 'Failed to load resource' in msg or 'ERR_' in msg or 'net::' in msg
+            or 'script.google.com' in msg or 'fonts.g' in msg or 'CORS' in msg)
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for vw in ({'width': 1280, 'height': 900}, {'width': 390, 'height': 844}):
+        ctx = b.new_context(viewport=vw)
+        ctx.route('https://script.google.com/**', lambda r: r.abort())
+        pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append('page error: ' + str(e)))
+        pg.on('console', lambda m: errs.append(f'console {m.type}: {m.text}') if m.type == 'error' and not ignorable(m.text) else None)
+        tag = f'[{vw["width"]}px]'
+        def go(h, wait=900):
+            pg.goto(BASE + '#' + h); pg.wait_for_timeout(wait)
+        def text(sel):
+            el = pg.query_selector(sel); return el.inner_text() if el else ''
+        go('home', 2200)
+        if pg.query_selector('#hfeat'): fail(f'{tag} home: "Next up" block is still on the page')
+        hfx = text('#h-fx')
+        po = (D.get('playoffs') or {}).get(CUR)
+        if po:
+            for sr in po['winners'] + po['losers']:
+                if sr['done'] and sr['a'] and sr['b'] and sr['a'].upper() in hfx.upper() and sr['b'].upper() in hfx.upper() and hfx.upper().find(sr['label'].split(' · ')[0].upper()) >= 0:
+                    fail(f'{tag} home upcoming shows finished series {sr["label"]}')
+            pending = [s for s in po['winners'] + po['losers'] if s['a'] and s['b'] and not s['done']]
+            for s in pending[:3]:
+                if s['a'].upper() not in hfx.upper(): fail(f'{tag} home upcoming is missing {s["label"]} ({s["a"]} v {s["b"]})')
+        latest = max([r for r in D['results'] if r['s'] == CUR], key=lambda r: (r['w'], int(r['id'].split('-G')[-1])), default=None)
+        if latest and latest['id'] not in text('#h-res'): fail(f'{tag} home latest results do not show {latest["id"]}')
+        go('schedule/results')
+        if latest and latest['id'] not in text('#fx-list'): fail(f'{tag} results tab does not open on the latest game {latest["id"]}')
+        go('standings/playoffs')
+        br = text('#br') + text('#br-note')
+        if po:
+            for s in po['winners'] + po['losers']:
+                for t in (s['a'], s['b']):
+                    if t and t.upper() not in br.upper(): fail(f'{tag} bracket missing {t} in {s["label"]}')
+            if po['champion'] and po['champion'] not in br: fail(f'{tag} bracket does not name champion {po["champion"]}')
+        go('stats/power')
+        rw = D['rating_week']
+        if rw['label'].upper() not in text('#pw-wk').upper(): fail(f'{tag} power ranking label "{text("#pw-wk")}" does not say {rw["label"]}')
+        first = text('#pw-top .prow')
+        if D['power'] and D['power'][0]['name'] not in first: fail(f'{tag} power ranking #1 is not {D["power"][0]["name"]}')
+        go('stats/leaders')
+        if (CUR + '-PO') in D['leaders']:
+            btn = pg.query_selector(f'#ld-seg button[data-k="{CUR}-PO"]')
+            if not btn: fail(f'{tag} stats has no playoff option')
+            else:
+                btn.click(); pg.wait_for_timeout(300)
+                if len(pg.query_selector_all('#ld-table tbody tr')) < 2: fail(f'{tag} playoff stats table is empty')
+        go('trades/draft')
+        n = len(D.get('pool') or [])
+        if f'{n} ' not in text('#dp-sum'): fail(f'{tag} draft pool count "{text("#dp-sum")}" should be {n}')
+        for e in (D.get('pool') or [])[:30]:
+            if e['tag'] not in text('#dp-list'): fail(f'{tag} draft pool missing {e["tag"]}')
+        go('standings/table')
+        if D.get('next') and not pg.query_selector(f'#st-seg button[data-k="{D["next"]["s"]}"]'): fail(f'{tag} standings has no {D["next"]["s"]} tab')
+        for v in ('schedule/schedule', 'stats/skaters', 'stats/goalies', 'awards/totw', 'awards/tots', 'standings/history', 'trades/trades', 'rules/book'):
+            go(v, 500)
+        # every player card and team page renders, and shows the Players-tab team and jersey
+        bad = pg.evaluate("""() => { const out = [];
+            const {D, openCard, closeCard} = window.CEHL;
+            for (const p of D.players) { try { openCard(p.name); const t = document.querySelector('#cf').innerText;
+                if (!t.includes(p.team)) out.push(p.name + ': card does not show team ' + p.team);
+              } catch (e) { out.push(p.name + ': ' + e.message) } }
+            closeCard(); return out }""")
+        for m in bad: fail(f'{tag} player card {m}')
+        for t in D['teams']:
+            go('team/' + t, 300)
+        for e in errs: fail(f'{tag} {e}')
+        ctx.close()
+    # Discord cards used by the bot
+    ctx = b.new_context(viewport={'width': 1200, 'height': 675}); pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    cards = ['t', 'n', 'f'] + (['r/' + latest['id']] if latest else [])
+    for c in cards:
+        pg.goto(BASE + '#card/' + c)
+        try: pg.wait_for_selector('#cardroot[data-ready]', timeout=15000)
+        except Exception: fail(f'Discord card {c} did not render')
+    for e in errs: fail(f'Discord card page error: {e}')
+    b.close()
+srv.shutdown()
+print(f'SMOKE TEST: {len(FAIL)} failure(s)')
+for m in FAIL: print('  FAIL', m)
+sys.exit(1 if FAIL else 0)

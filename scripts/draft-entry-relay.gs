@@ -121,6 +121,7 @@ function doPost(e) {
         });
         writeReserved_(ss, entry, team, now);
       }
+      CacheService.getScriptCache().remove('feed');
       const posted = postDiscord_(entry);
       es.getRange(row, 12).setValue(posted ? 'Yes' : 'Failed');
     } finally { lock.releaseLock(); }
@@ -158,7 +159,25 @@ function installQueueTrigger() {
   ScriptApp.newTrigger('postQueued').timeBased().everyMinutes(QUEUE_EVERY_MIN).create();
 }
 
-function doGet() { return json_({ ok: true, service: 'CEHL entry relay' }); }
+/** GET ?feed=public : the public sign-up list for the website (live draft pool and registered teams).
+ *  Only public columns: type, gamertag, positions, platform, season, and the team name on GM rows.
+ *  Discord names, availability and the private Reserved tab are never sent. Cached for 60 seconds. */
+function doGet(e) {
+  if (!(e && e.parameter && e.parameter.feed === 'public')) return json_({ ok: true, service: 'CEHL entry relay' });
+  const cache = CacheService.getScriptCache(), hit = cache.get('feed');
+  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  const es = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ENTRIES), out = [];
+  if (es && es.getLastRow() > 1) {
+    es.getRange(2, 1, es.getLastRow() - 1, 10).getValues().forEach(r => {
+      if (!r[2] || KINDS.indexOf(r[1]) < 0) return;
+      out.push({ kind: r[1], tag: String(r[2]).trim(), pos1: String(r[4] || ''), pos2: String(r[5] || ''), platform: String(r[6] || ''),
+                 team: r[1] === 'GM' ? String(r[7] || '').trim() : '', season: String(r[9] || '').trim() });
+    });
+  }
+  const body = JSON.stringify({ ok: true, entries: out, at: new Date().toISOString() });
+  cache.put('feed', body, 60);
+  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+}
 
 function sheet_(ss, name, head) {
   const sh = ss.getSheetByName(name) || ss.insertSheet(name);
