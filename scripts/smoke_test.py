@@ -56,7 +56,7 @@ with sync_playwright() as p:
             for s in po['winners'] + po['losers']:
                 for t in (s['a'], s['b']):
                     if t and t.upper() not in br.upper(): fail(f'{tag} bracket missing {t} in {s["label"]}')
-            if po['champion'] and po['champion'] not in br: fail(f'{tag} bracket does not name champion {po["champion"]}')
+            if po['champion'] and po['champion'].upper() not in br.upper(): fail(f'{tag} bracket does not name champion {po["champion"]}')
         go('stats/power')
         rw = D['rating_week']
         if rw['label'].upper() not in text('#pw-wk').upper(): fail(f'{tag} power ranking label "{text("#pw-wk")}" does not say {rw["label"]}')
