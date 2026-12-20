@@ -67,6 +67,10 @@ function doPost(e) {
     if (!entry.tag || !entry.discord || !entry.season || entry.tag.length < 3) return json_({ ok: false, error: 'missing' });
     if (!(entry.number >= 1 && entry.number <= 99)) return json_({ ok: false, error: 'number' });
     if (entry.kind === 'GM' && !entry.team) return json_({ ok: false, error: 'missing team' });
+    // a gamertag that is clearly an existing player's picks up that player (typed form kept in the Check column)
+    const known = names_(data_()), typed = {};
+    const resolve = t => { const m = matchTag_(t, known); if (m && m !== t) { typed[norm_(m)] = t; return m; } return t; };
+    entry.tag = resolve(entry.tag);
 
     // GM's team: up to 6 players, each with a jersey number 1-99 and a position; no repeated tags or numbers
     const team = [];
@@ -78,7 +82,7 @@ function doPost(e) {
         if (!(n >= 1 && n <= 99)) return json_({ ok: false, error: 'number' });
         if (tags[norm_(t)] || nums[n]) return json_({ ok: false, error: 'repeat' });
         tags[norm_(t)] = 1; nums[n] = 1;
-        team.push({ tag: t, number: n, pos: POS.indexOf(r.pos) >= 0 ? r.pos : '' });
+        team.push({ tag: resolve(t), number: n, pos: POS.indexOf(r.pos) >= 0 ? r.pos : '' });
       }
     }
 
@@ -108,6 +112,7 @@ function doPost(e) {
       if (have) { es.getRange(have, 1, 1, vals.length).setValues([vals]); row = have; }       // a signed-up player becoming a GM
       else { es.appendRow(vals); row = es.getLastRow(); }
       if (sameDiscord_(es, entry.discord, entry.tag, entry.season)) es.getRange(row, 14).setValue('Check: Discord name used by another gamertag');
+      else if (typed[norm_(entry.tag)]) es.getRange(row, 14).setValue('Matched existing player (entered as ' + typed[norm_(entry.tag)] + ')');
 
       if (entry.kind === 'GM') {
         team.forEach(p => {
@@ -117,7 +122,8 @@ function doPost(e) {
             if (was !== p.number) { es.getRange(r, 13).setValue(p.number); if (was) es.getRange(r, 14).setValue('Number changed by GM (was ' + was + ')'); }
             return;
           }
-          es.appendRow([now, 'Player', p.tag, '', p.pos, 'None', entry.platform, '', '', entry.season, 'Reserved', 'Queued', p.number]);
+          es.appendRow([now, 'Player', p.tag, '', p.pos, 'None', entry.platform, '', '', entry.season, 'Reserved', 'Queued', p.number,
+                        typed[norm_(p.tag)] ? 'Matched existing player (entered as ' + typed[norm_(p.tag)] + ')' : '']);
         });
         writeReserved_(ss, entry, team, now);
       }
@@ -166,11 +172,11 @@ function doGet(e) {
   if (!(e && e.parameter && e.parameter.feed === 'public')) return json_({ ok: true, service: 'CEHL entry relay' });
   const cache = CacheService.getScriptCache(), hit = cache.get('feed');
   if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
-  const es = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ENTRIES), out = [];
+  const es = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ENTRIES), out = [], known = names_(data_());
   if (es && es.getLastRow() > 1) {
     es.getRange(2, 1, es.getLastRow() - 1, 10).getValues().forEach(r => {
       if (!r[2] || KINDS.indexOf(r[1]) < 0) return;
-      out.push({ kind: r[1], tag: String(r[2]).trim(), pos1: String(r[4] || ''), pos2: String(r[5] || ''), platform: String(r[6] || ''),
+      out.push({ kind: r[1], tag: matchTag_(String(r[2]).trim(), known) || String(r[2]).trim(), pos1: String(r[4] || ''), pos2: String(r[5] || ''), platform: String(r[6] || ''),
                  team: r[1] === 'GM' ? String(r[7] || '').trim() : '', season: String(r[9] || '').trim() });
     });
   }
@@ -186,6 +192,44 @@ function sheet_(ss, name, head) {
 }
 
 function norm_(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+
+/* ---- gamertag matching (same rules as scripts/tagmatch.py) ----
+ * A typed gamertag picks up an existing league player when it is clearly the same person:
+ * same name with only digits added/dropped at the end (both 5+ letters), one letter off (both 7+),
+ * or two letters off (both 10+). Only a single clear candidate counts. */
+function lev_(a, b) {
+  if (Math.abs(a.length - b.length) > 3) return 4;
+  let prev = []; for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] !== b[j - 1] ? 1 : 0));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function closeTag_(a, b) {
+  if (a === b) return true;
+  const s = a.length <= b.length ? a : b, l = a.length <= b.length ? b : a;
+  if (s.length >= 5 && l.indexOf(s) === 0 && /^\d+$/.test(l.slice(s.length))) return true;
+  const d = lev_(a, b), m = Math.min(a.length, b.length);
+  return (m >= 7 && d <= 1) || (m >= 10 && d <= 2);
+}
+function matchTag_(tag, names) {
+  const n = norm_(tag); if (!n) return null;
+  const ex = names.find(x => norm_(x) === n); if (ex) return ex;
+  const c = names.filter(x => closeTag_(n, norm_(x)));
+  return c.length === 1 ? c[0] : null;
+}
+
+/** League data (data.json) and its player names. */
+function data_() {
+  try {
+    const src = PropertiesService.getScriptProperties().getProperty('DATA_URL');
+    return src ? JSON.parse(UrlFetchApp.fetch(src, { muteHttpExceptions: true }).getContentText()) : {};
+  } catch (e) { return {}; }
+}
+function names_(d) { return ((d && d.players) || []).map(p => p.name); }
+
 
 function rowOf_(sh, tag, season) {
   const n = sh.getLastRow() - 1;
@@ -275,7 +319,7 @@ function history_(tag) {
     const src = PropertiesService.getScriptProperties().getProperty('DATA_URL');
     if (!src) return [];
     const d = JSON.parse(UrlFetchApp.fetch(src, { muteHttpExceptions: true }).getContentText());
-    const p = (d.players || []).find(x => norm_(x.name) === norm_(tag));
+    const m = matchTag_(tag, names_(d)), p = m ? (d.players || []).find(x => x.name === m) : null;
     if (!p) return ['_New to the CEHL. No previous league games._'];
     const out = ['**CEHL history**'];
     Object.keys(p.seasons || {}).sort().forEach(s => {

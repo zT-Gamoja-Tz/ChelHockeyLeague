@@ -936,8 +936,11 @@ function applyLive(f){
   const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');let changed=false;
   const ds=(D.draft||{}).season, taken=new Set(((D.draft||{}).picks||[]).filter(p=>p.player).map(p=>norm(p.player)));
   const have=new Set((D.pool||[]).map(x=>norm(x.tag)));D.pool=D.pool||[];
-  f.entries.filter(e=>e.season===ds&&(e.kind==='Player'||e.kind==='GM')).forEach(e=>{const k=norm(e.tag);if(!k||have.has(k)||taken.has(k))return;have.add(k);
-    const pl=Object.values(P).find(p=>norm(p.name)===k);D.pool.push({tag:e.tag,pos1:e.pos1||(pl?pl.grp:''),pos2:e.pos2||'',platform:e.platform||'',rating:pl?pl.rating:null,new:!pl,live:true});changed=true});
+  const lev=(a,b)=>{if(Math.abs(a.length-b.length)>3)return 4;let pv=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(pv[j]+1,c[j-1]+1,pv[j-1]+(a[i-1]!==b[j-1]));pv=c}return pv[b.length]};
+  const close=(a,b)=>{if(a===b)return true;const s=a.length<=b.length?a:b,l=a.length<=b.length?b:a;if(s.length>=5&&l.startsWith(s)&&/^\d+$/.test(l.slice(s.length)))return true;const d=lev(a,b),m=Math.min(a.length,b.length);return (m>=7&&d<=1)||(m>=10&&d<=2)};
+  const names=Object.keys(P),match=t=>{const n=norm(t);const ex=names.find(x=>norm(x)===n);if(ex)return ex;const c=names.filter(x=>close(n,norm(x)));return c.length===1?c[0]:t};
+  f.entries.filter(e=>e.season===ds&&(e.kind==='Player'||e.kind==='GM')).forEach(e=>{e={...e,tag:match(e.tag)};const k=norm(e.tag);if(!k||have.has(k)||taken.has(k))return;have.add(k);
+    const pl=P[e.tag]||Object.values(P).find(p=>norm(p.name)===k);D.pool.push({tag:e.tag,pos1:e.pos1||(pl?pl.grp:''),pos2:e.pos2||'',platform:e.platform||'',rating:pl?pl.rating:null,new:!pl,live:true});changed=true});
   D.pool.sort((a,b)=>(a.rating==null)-(b.rating==null)||(b.rating||0)-(a.rating||0)||a.tag.toLowerCase().localeCompare(b.tag.toLowerCase()));
   const addTeam=(season,team)=>{
     if(season===D.current){const rows=D.standings[season]=D.standings[season]||[];if(!rows.some(r=>norm(r.team)===norm(team))){rows.push({...zeroRow(team),rank:rows.length+1});(D.teams=D.teams||[]).push(team);changed=true}}

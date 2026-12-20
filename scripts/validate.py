@@ -180,18 +180,22 @@ for i, r in enumerate(ws.iter_rows(min_row=5, values_only=True), start=5):
         if team != 'Free Agent':
             if n in by_team[team]: warn(f'{team}: jersey #{n} used by both {by_team[team][n]} and {name}')
             by_team[team][n] = name
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tagmatch
 names_known = list(P)
+for m in D.get('matched', []): warn(f'Sign-up "{m["typed"]}" matched to existing player {m["player"]} (add to admin.json not_same if wrong)')
 if 'Draft Entries' in wb.sheetnames:
     for r in wb['Draft Entries'].iter_rows(min_row=2, values_only=True):
         if not r or not c(r[2]): continue
         tag = c(r[2])
-        if tag.lower() in {n.lower() for n in names_known}: continue
-        close = difflib.get_close_matches(tag.lower(), [n.lower() for n in names_known], n=1, cutoff=0.75)
-        if close: warn(f'Draft entry "{tag}" looks like existing player "{next(n for n in names_known if n.lower() == close[0])}" (typo?)')
+        if tagmatch.match(tag, names_known, admin.get('aliases'), admin.get('not_same', [])): continue
+        close = difflib.get_close_matches(tag.lower(), [n.lower() for n in names_known], n=1, cutoff=0.8)
+        if close: warn(f'Draft entry "{tag}" is near "{next(n for n in names_known if n.lower() == close[0])}" but not close enough to auto-match: add an alias if it is the same player')
 
 # ---- 9. Draft pool and next season ----
 ds = D['draft']['season']
-entries = {low(r[2]) for r in (wb['Draft Entries'].iter_rows(min_row=2, values_only=True) if 'Draft Entries' in wb.sheetnames else [])
+_m = lambda t: low(tagmatch.match(t, list(P), admin.get('aliases'), admin.get('not_same', [])) or t)
+entries = {_m(r[2]) for r in (wb['Draft Entries'].iter_rows(min_row=2, values_only=True) if 'Draft Entries' in wb.sheetnames else [])
            if r and c(r[2]) and c(r[9]) == ds and c(r[1]) in ('Player', 'GM')}
 taken = {low(p['player']) for p in D['draft']['picks'] if p['player']}
 if len(D['pool']) != len(entries - taken): err(f'Draft pool shows {len(D["pool"])} players, sign-ups give {len(entries - taken)}')

@@ -17,6 +17,8 @@ import json, collections, datetime, sys, os, re
 import statistics as st
 import numpy as np
 import openpyxl
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tagmatch
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'CHL.xlsx'
 ADMIN = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', 'data', 'admin.json')
@@ -358,10 +360,20 @@ def main_team(rs):
 def line(r): return f"{int(r['sv'])} SV / {int(r['sa'])} SA" if r['grp'] == 'G' else f"{int(r['g'])}G {int(r['a'])}A {int(r['pm']):+d}"
 
 # jersey numbers: Players tab "Jersey #" wins; otherwise the latest number the player gave on a sign-up
+KNOWN = list(dict.fromkeys(players + [pname(r[0]) for r in players_tab]))
+MATCHED = []   # sign-up gamertags auto-matched to an existing player: (typed, existing)
+def ent(tag):
+    # a sign-up / draft gamertag that is clearly an existing player's tag picks up that player
+    t = clean(tag)
+    m = tagmatch.match(t, KNOWN, admin.get('aliases'), admin.get('not_same', []))
+    if m and m != t:
+        if (t, m) not in MATCHED and tagmatch.norm(t) != tagmatch.norm(m): MATCHED.append((t, m))
+        return m
+    return pname(t)
 JERSEY = {}
 for r in de_rows:
     n = r[12] if len(r) > 12 else None
-    if isinstance(n, (int, float)) and 1 <= int(n) <= 99: JERSEY[pname(r[2]).lower()] = int(n)
+    if isinstance(n, (int, float)) and 1 <= int(n) <= 99: JERSEY[ent(r[2]).lower()] = int(n)
 JERSEY.update(roster_jersey)
 
 POSNAME = {'C': 'Centre', 'W': 'Wing', 'D': 'Defence', 'G': 'Goalie'}
@@ -563,7 +575,7 @@ draft_picks = []
 for r in dp_ws.iter_rows(min_row=4, values_only=True):
     if isinstance(r[0], (int, float)) and clean(r[1]):
         draft_picks.append(dict(rd=int(r[0]), orig=disp(tname(r[1])), owner=disp(tname(r[2])) if clean(r[2]) else '',
-                                player=pname(r[3]) if clean(r[3]) else '', held=disp(tname(r[4])) if clean(r[4]) else disp(tname(r[1])),
+                                player=ent(r[3]) if clean(r[3]) else '', held=disp(tname(r[4])) if clean(r[4]) else disp(tname(r[1])),
                                 status=clean(r[5]) or 'Available'))
 if snum(DRAFT_S) < snum(SIGNUP_S):
     # Draft Picks tab still holds an older draft: show the sign-up season's board from registered teams (order to be confirmed)
@@ -579,7 +591,7 @@ _pos = {x['name'].lower(): x['grp'] for x in plist}
 pool, seen = [], set()
 for r in reversed(de_rows):
     if clean(r[1]) not in ('Player', 'GM') or clean(r[9]) != DRAFT_S: continue
-    tag = pname(r[2]); k = tag.lower()
+    tag = ent(r[2]); k = tag.lower()
     if k in seen: continue
     seen.add(k)
     if k in taken: continue
@@ -663,7 +675,8 @@ out = dict(
     leaders={**{s: leaders(s) for s in SEASONS + ['ALL']}, **{s + '-PO': leaders(s + '-PO') for s in PLAYOFFS if PLAYOFFS[s]['started']}},
     players=plist, totw=totw, tots=tots, risers=risers, fallers=fallers, power=power,
     moves=moves, picks=dict(picks), history=history, draft=draft, pool=pool,
-    discord=admin.get('discord', 'https://discord.gg/Ta8H2gxk9n'), warnings=WARN)
+    discord=admin.get('discord', 'https://discord.gg/Ta8H2gxk9n'), warnings=WARN,
+    matched=[dict(typed=a, player=b) for a, b in MATCHED])
 os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
 json.dump(out, open(OUT, 'w'), separators=(',', ':'), ensure_ascii=False)
 print(f"built {OUT}: {len(plist)} players, {sum(1 for x in plist if x['rating'])} rated, {len(results)} results, "
