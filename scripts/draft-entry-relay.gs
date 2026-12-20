@@ -128,8 +128,10 @@ function doPost(e) {
         writeReserved_(ss, entry, team, now);
       }
       CacheService.getScriptCache().remove('feed');
-      const posted = postDiscord_(entry);
-      es.getRange(row, 12).setValue(posted ? 'Yes' : 'Failed');
+      let posted;
+      try { posted = postDiscord_(entry); } catch (err) { posted = { ok: false, why: String(err).slice(0, 120) }; }
+      es.getRange(row, 12).setValue(posted.ok ? 'Yes' : 'Failed x1');
+      if (!posted.ok) es.getRange(row, 14).setValue('Discord post failed: ' + posted.why);
     } finally { lock.releaseLock(); }
     return json_({ ok: true });
   } catch (err) {
@@ -145,21 +147,36 @@ function postQueued() {
   try {
     const es = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ENTRIES);
     if (!es || es.getLastRow() < 2) return;
-    const v = es.getRange(2, 1, es.getLastRow() - 1, 13).getValues();
+    const v = es.getRange(2, 1, es.getLastRow() - 1, 14).getValues();
     const num = s => Number(String(s).replace(/^S/, '')) || 0;
     const cur = v.reduce((m, r) => num(r[9]) > num(m) ? r[9] : m, '');
+    const tries = st => st === 'Queued' || st === 'Not posted' ? 0 : (/^Failed( x(\d))?/.exec(st) ? Number((/x(\d)/.exec(st) || [0, 1])[1]) : 9);
     for (let i = 0; i < v.length; i++) {
-      const r = v[i];
-      if (r[1] !== 'Player' || r[10] !== 'Reserved' || r[9] !== cur || ['Queued', 'Not posted'].indexOf(r[11]) < 0) continue;
-      const ok = postDiscord_({ kind: 'Player', tag: String(r[2]), discord: String(r[3] || ''), pos1: r[4], pos2: r[5] || 'None',
-                                platform: r[6], avail: String(r[8] || ''), season: r[9], number: r[12] });
-      es.getRange(i + 2, 12).setValue(ok ? 'Yes' : 'Failed');
-      return;
+      const r = v[i], st = String(r[11] || '');
+      if (r[1] !== 'Player' || r[10] !== 'Reserved' || r[9] !== cur || tries(st) >= 3) continue;
+      let res;
+      try {
+        res = postDiscord_({ kind: 'Player', tag: String(r[2]), discord: String(r[3] || ''), pos1: r[4], pos2: r[5] || 'None',
+                             platform: r[6], avail: String(r[8] || ''), season: r[9], number: r[12] });
+      } catch (err) { res = { ok: false, why: String(err).slice(0, 120) }; }
+      if (res.ok) { es.getRange(i + 2, 12).setValue('Yes'); if (/^Discord post failed/.test(r[13])) es.getRange(i + 2, 14).setValue(''); }
+      else {
+        const n = tries(st) + 1;
+        es.getRange(i + 2, 12).setValue(n >= 3 ? 'Failed x3' : 'Failed x' + n);
+        es.getRange(i + 2, 14).setValue('Discord post failed: ' + res.why);
+      }
+      return;                                   // one post per run
     }
   } finally { lock.releaseLock(); }
 }
 
 /** Run once from the editor: (re)creates the timer that drains the entry queue. */
+function queueStatus() {   // run from the editor to see whether the timer exists and what is waiting
+  const t = ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'postQueued').length;
+  const es = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ENTRIES);
+  const left = es ? es.getRange(2, 12, Math.max(1, es.getLastRow() - 1), 1).getValues().filter(r => /Queued|Not posted|Failed x[12]$/.test(r[0])).length : 0;
+  Logger.log('Queue timers: ' + t + ' · posts waiting: ' + left);
+}
 function installQueueTrigger() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'postQueued').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('postQueued').timeBased().everyMinutes(QUEUE_EVERY_MIN).create();
@@ -307,11 +324,19 @@ function postDiscord_(entry) {
       color: 0xFB3449, footer: { text: 'Draft pool' }
     };
   }
-  const res = UrlFetchApp.fetch(url, {
+  const send = () => UrlFetchApp.fetch(url, {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     payload: JSON.stringify({ username: 'CEHL Entries', embeds: [embed], allowed_mentions: { parse: [] } })
   });
-  return res.getResponseCode() < 300;
+  let res = send();
+  if (res.getResponseCode() === 429) {                       // Discord rate limit: wait as told, then try once more
+    let wait = 2;
+    try { wait = Number(JSON.parse(res.getContentText()).retry_after) || 2; } catch (e) {}
+    Utilities.sleep(Math.min(30, wait + 0.5) * 1000);
+    res = send();
+  }
+  const code = res.getResponseCode();
+  return { ok: code < 300, why: 'HTTP ' + code + ' ' + String(res.getContentText() || '').slice(0, 100) };
 }
 
 function history_(tag) {
