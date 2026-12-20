@@ -1,0 +1,41 @@
+name: Discord draft entries
+# The sheet's entry script (Apps Script) hands each draft entry / team registration to GitHub,
+# and this posts it to #draft-entries. Posting from GitHub avoids Discord blocking Google's shared servers.
+on:
+  repository_dispatch:
+    types: [cehl-entry]
+permissions: {}
+concurrency:
+  group: discord-entries
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Post to #draft-entries
+        env:
+          HOOK: ${{ secrets.DISCORD_WEBHOOK_ENTRIES }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request, urllib.error
+          hook = os.environ.get("HOOK", "")
+          if not hook: raise SystemExit("DISCORD_WEBHOOK_ENTRIES secret is not set")
+          ev = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+          p = ev.get("client_payload") or {}
+          embed = p.get("embed")
+          if not isinstance(embed, dict) or not embed.get("title"): raise SystemExit("No embed in the payload")
+          body = json.dumps({"username": "CEHL Entries", "embeds": [embed], "allowed_mentions": {"parse": []}}).encode()
+          for attempt in range(6):
+              req = urllib.request.Request(hook, data=body, headers={"Content-Type": "application/json", "User-Agent": "CEHL-entries (github actions)"})
+              try:
+                  urllib.request.urlopen(req, timeout=20); print("Posted:", embed["title"][:80]); break
+              except urllib.error.HTTPError as e:
+                  if e.code == 429:
+                      try: wait = float(json.loads(e.read().decode() or "{}").get("retry_after", 5))
+                      except Exception: wait = 5
+                      print(f"Rate limited, waiting {wait:.1f}s"); time.sleep(min(wait, 60) + 1); continue
+                  raise SystemExit(f"Discord refused the post: HTTP {e.code}")
+          else:
+              raise SystemExit("Still rate limited after 6 tries")
+          PY

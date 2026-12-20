@@ -45,6 +45,7 @@ const ENTRIES = 'Draft Entries';
 const RESERVED = 'Reserved';
 const KINDS = ['Player', 'GM'];
 const MAX_RESERVED = 6;   // plus the GM = 7
+const GITHUB_REPO = 'zT-Gamoja-Tz/ChelHockeyLeague';   // where draft-entry posts are sent from
 const QUEUE_EVERY_MIN = 15;   // one queued draft-entry post per run (allowed: 1, 5, 10, 15 or 30)
 const E_HEAD = ['Received', 'Type', 'Gamertag', 'Discord', 'Position', 'Secondary', 'Platform', 'Team', 'Availability', 'Season', 'Source', 'Posted to Discord', 'Jersey number', 'Check'];
 const R_HEAD = ['Team', 'GM', 'Gamertag', 'Jersey number', 'Position', 'Rating at sign-up', 'Draft order', 'Received', 'Check'];
@@ -302,7 +303,7 @@ function ratings_() {
 
 function postDiscord_(entry) {
   const url = PropertiesService.getScriptProperties().getProperty('DISCORD_WEBHOOK_ENTRIES');
-  if (!url) return false;
+  if (!url && !PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN')) return { ok: false, why: 'no webhook or GitHub token set' };
   const season = entry.season ? 'Season ' + entry.season.replace(/^S/, '') : 'the';
   let embed;
   if (entry.kind === 'GM') {
@@ -323,6 +324,17 @@ function postDiscord_(entry) {
       description: (lines.join('\n') + '\n\n' + hist.join('\n')).slice(0, 3800),
       color: 0xFB3449, footer: { text: 'Draft pool' }
     };
+  }
+  // Preferred route: hand the post to GitHub, which posts it to #draft-entries (Discord often blocks Google's shared servers).
+  const gh = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
+  if (gh) {
+    const r = UrlFetchApp.fetch('https://api.github.com/repos/' + GITHUB_REPO + '/dispatches', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + gh, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      payload: JSON.stringify({ event_type: 'cehl-entry', client_payload: { embed: embed } })
+    });
+    const c = r.getResponseCode();
+    return { ok: c === 204, via: 'GitHub', why: 'GitHub HTTP ' + c + ' ' + String(r.getContentText() || '').slice(0, 100) };
   }
   const send = () => UrlFetchApp.fetch(url, {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
