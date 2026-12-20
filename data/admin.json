@@ -36,11 +36,31 @@
       "num": "#B5EB3E",
       "stroke": "#2A1642",
       "name": "#B5EB3E"
+    },
+    "Good Vibes Hockey": {
+      "body": "#F28A2E",
+      "sleeve": "#151112",
+      "trim": "#F7E6BF",
+      "num": "#151112",
+      "stroke": "#F7E6BF",
+      "name": "#151112"
+    },
+    "Red Reaper": {
+      "body": "#C8141E",
+      "sleeve": "#141114",
+      "trim": "#EDE6D8",
+      "num": "#EDE6D8",
+      "stroke": "#141114",
+      "name": "#EDE6D8"
     }
   },
   "formats": {
     "current": "4v4",
-    "seasons": {"S1": "4v4", "S2": "4v4", "S3": "4v4"},
+    "seasons": {
+      "S1": "4v4",
+      "S2": "4v4",
+      "S3": "4v4"
+    },
     "modes": {
       "4v4": {
         "status": "Current format",
@@ -50,10 +70,22 @@
         "teams": "Team of the Week / Season: C · W · D · G",
         "notes": "The full CEHL rulebook applies.",
         "extra": [
-          ["Abilities", "1 ability per skater · Pro Gold · Competitive Blue or Gold · Development any colour"],
-          ["Goalies", "Max 3 abilities, any tier"],
-          ["Players", "Human players only, no CPU"],
-          ["Ratings", "Grouped C · W · D · G"]
+          [
+            "Abilities",
+            "1 ability per skater · Pro Gold · Competitive Blue or Gold · Development any colour"
+          ],
+          [
+            "Goalies",
+            "Max 3 abilities, any tier"
+          ],
+          [
+            "Players",
+            "Human players only, no CPU"
+          ],
+          [
+            "Ratings",
+            "Grouped C · W · D · G"
+          ]
         ]
       },
       "6v6": {
@@ -64,12 +96,30 @@
         "teams": "Team of the Week / Season: C · W · W · D · D · G",
         "notes": "All other rules follow the CEHL rulebook.",
         "extra": [
-          ["Abilities", "Same as 4v4: 1 ability per skater · Pro Gold · Competitive Blue or Gold · Development any colour"],
-          ["Play styles", "Same approved list as 4v4, no wing or side split"],
-          ["Goalies", "Same as 4v4: max 3 abilities, any tier"],
-          ["Players", "Human players only, no CPU"],
-          ["Ratings", "Same model as 4v4, grouped C · W · D · G"],
-          ["Dual entry", "Players may play a 4v4 and a 6v6 season at the same time"]
+          [
+            "Abilities",
+            "Same as 4v4: 1 ability per skater · Pro Gold · Competitive Blue or Gold · Development any colour"
+          ],
+          [
+            "Play styles",
+            "Same approved list as 4v4, no wing or side split"
+          ],
+          [
+            "Goalies",
+            "Same as 4v4: max 3 abilities, any tier"
+          ],
+          [
+            "Players",
+            "Human players only, no CPU"
+          ],
+          [
+            "Ratings",
+            "Same model as 4v4, grouped C · W · D · G"
+          ],
+          [
+            "Dual entry",
+            "Players may play a 4v4 and a 6v6 season at the same time"
+          ]
         ]
       }
     }
@@ -77,9 +127,27 @@
   "ability_rules": {
     "per_skater": 1,
     "tiers": [
-      {"name": "Pro", "allowed": ["Gold"]},
-      {"name": "Competitive", "allowed": ["Blue", "Gold"]},
-      {"name": "Development", "allowed": ["Red", "Blue", "Gold"]}
+      {
+        "name": "Pro",
+        "allowed": [
+          "Gold"
+        ]
+      },
+      {
+        "name": "Competitive",
+        "allowed": [
+          "Blue",
+          "Gold"
+        ]
+      },
+      {
+        "name": "Development",
+        "allowed": [
+          "Red",
+          "Blue",
+          "Gold"
+        ]
+      }
     ],
     "goalies": "Max 3 abilities, any colour, every tier"
   },
