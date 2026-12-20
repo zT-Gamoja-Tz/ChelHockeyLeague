@@ -2334,6 +2334,21 @@ function renderCard(arg){
       <div class="cd-foot"><span>${label==='Playoffs'?'Every series is best of 3':'Every team plays 2 games this week'}</span><span>chelhockeyleague.com</span></div></div>`;
     window.CARD_META={key,title:`📅 FIXTURES | ${SN[cur]||cur} · ${label}`,description:(label==='Playoffs'?'The bracket rolls on. Series still to play:':`The ${label.toLowerCase()} slate is set. Get your lines sorted.`)+'\n\n'+items.map(i=>`**${i.a}** vs **${i.b}** · ${i.l}`).join('\n'),footer:'Results go up on chelhockeyleague.com as they land',color:0x89040C};
   }
+  else if(kind==='b'){
+    const {st,w1,w2,wf,c1,c2,cf,po}=playoffState();
+    if(!po){root.innerHTML='';window.CARD_META={skip:true};root.dataset.ready='1';return}
+    const seed=n=>{const t=st.find(x=>x.team===n);return t?t.rank:''};
+    const row=(n,w,s)=>{if(!n)return '<div class="cb-r tbd"><b>TBD</b></div>';const won=s.done&&s.winner===n,lost=s.done&&s.winner!==n;
+      return `<div class="cb-r${won?' won':''}${lost?' out':''}" style="--tc:${tileColor(n)}"><span class="cb-sd">${seed(n)}</span>${crest(n)}<b${n.length>18?' class="sm"':''}>${esc(n)}</b><em>${s.g?w:'–'}</em></div>`};
+    const m=(lab,s,fin)=>`<div class="cb-m${fin?' fin':''}"><div class="cb-l">${lab}</div>${row(s.a,s.wa,s)}${row(s.b,s.wb,s)}${fin?`<div class="cb-st">${s.done?esc(s.winner)+' win '+Math.max(s.wa,s.wb)+'–'+Math.min(s.wa,s.wb):s.g?'Series '+s.wa+'–'+s.wb:'Best of 3 · up next'}</div>`:''}</div>`;
+    const side=(t,a,b,f,fl)=>`<div class="cb-side"><h2>${t}</h2><div class="cb-tree"><div class="cb-col">${m('Semi-final 1',a)}${m('Semi-final 2',b)}</div><svg class="cb-ln" viewBox="0 0 40 300" preserveAspectRatio="none"><path d="M0 75H20V225H0M20 150H40" fill="none" stroke="#FB3449" stroke-width="3"/></svg><div class="cb-fc">${m(fl,f,1)}</div></div></div>`;
+    const cur=D.current,ch=po.champion;
+    root.innerHTML=`<div class="cd cd-brk"><div class="cd-top"><span class="cd-tag">Playoffs</span><span class="cd-sub">${esc(SN[cur]||cur)} · ${ch?'Champions crowned':'Finals'}</span></div>
+      <div class="cb-wrap">${side('Winners bracket',w1,w2,wf,'Final')}${side('Losers bracket',c1,c2,cf,'5th place final')}</div>
+      <div class="cd-foot"><span>Every series is best of 3</span><span>chelhockeyleague.com</span></div></div>`;
+    const L=(l,s)=>`**${l}**: ${s.a||'TBD'} v ${s.b||'TBD'}${s.done?` · **${s.winner}** win ${Math.max(s.wa,s.wb)}–${Math.min(s.wa,s.wb)}`:s.g?` · ${s.wa}–${s.wb}`:''}`;
+    window.CARD_META={key:cur+'-BRACKET-'+[wf,cf].map(s=>s.wa+''+s.wb).join(''),title:`🏆 PLAYOFF BRACKET | ${SN[cur]||cur}`,description:[L('Winners final',wf),L('5th place final',cf)].join('\n'),footer:'Every series is best of 3',color:0xFB3449};
+  }
   else if(kind==='n'){
     const cur=D.current,played=D.results.filter(r=>r.s===cur&&!r.forfeit);
     const W=rest[0]?+rest[0]:Math.max(0,...played.map(r=>r.w));const wk=played.filter(r=>r.w===W);
@@ -2779,6 +2794,30 @@ body.cardmode>*:not(#cardroot):not(.kit-defs){display:none!important}
 @media(max-width:700px){.h4-hero::after{width:110vw;right:-30vw;opacity:.14}.view>.vh:first-child::before{width:78vw;right:-14vw;opacity:.12}}
 /* Discord graphics */
 .cd::before{content:"";position:absolute;right:-40px;top:-30px;width:760px;aspect-ratio:427/372;background:url(logos/europe.svg) center/contain no-repeat;opacity:.13;mix-blend-mode:screen;z-index:1;pointer-events:none;-webkit-mask-image:radial-gradient(70% 70% at 55% 45%,#000 40%,transparent 100%);mask-image:radial-gradient(70% 70% at 55% 45%,#000 40%,transparent 100%)}
+.cd-brk .cb-wrap{position:absolute;left:56px;right:56px;top:118px;bottom:66px;display:grid;grid-template-columns:1fr 1fr;gap:34px;z-index:2}
+.cb-side{display:flex;flex-direction:column;min-width:0}
+.cb-side h2{margin:0 0 10px;font:900 italic 30px/1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;transform:skewX(-7deg);transform-origin:0 100%}
+.cb-side:last-child h2{color:#e9d7ee}
+.cb-tree{flex:1;display:grid;grid-template-columns:1fr 28px 1.1fr;align-items:center;min-height:0}
+.cb-col{display:flex;flex-direction:column;justify-content:space-around;height:100%;gap:14px}
+.cb-ln{width:28px;height:60%}
+.cb-m{background:linear-gradient(180deg,rgba(28,24,34,.94),rgba(8,7,11,.94));box-shadow:0 16px 24px -14px #000;border-left:4px solid #89040C}
+.cb-m.fin{border-left-color:#FB3449;outline:2px solid #FB3449;outline-offset:3px}
+.cb-l{padding:7px 10px 5px;font:800 italic 14px/1 "Saira Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#cdbcd3}
+.cb-m.fin .cb-l{background:#FB3449;color:#fff;font-size:16px}
+.cb-r{position:relative;display:flex;align-items:center;gap:8px;height:44px;padding:0 10px 0 0;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--tc) 80%,#fff),color-mix(in srgb,var(--tc) 50%,#000));border-top:1px solid rgba(0,0,0,.4)}
+.cb-m.fin .cb-r{height:62px}
+.cb-r.out{filter:grayscale(.85) brightness(.55)}
+.cb-r.tbd{background:#1c1822;padding-left:12px}
+.cb-sd{flex:none;width:26px;align-self:stretch;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font:800 16px/1 "Saira Condensed",sans-serif}
+.cb-r .crest{flex:none;width:30px;height:30px}.cb-r .crest b{font-size:13px}
+.cb-m.fin .cb-r .crest{width:40px;height:40px}
+.cb-r>b{flex:1;min-width:0;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font:800 italic 15px/1 "Saira Condensed",sans-serif;text-transform:uppercase;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.cb-m.fin .cb-r>b{font-size:19px;line-height:1.02}
+.cb-r>b.sm{font-size:13px}.cb-m.fin .cb-r>b.sm{font-size:16px}
+.cb-r>em{flex:none;font:900 normal 26px/1 "Big Shoulders Display",sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.cb-r.won>em{color:#fff}
+.cb-st{padding:8px 10px;font:700 italic 15px/1 "Saira Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#FB3449;text-align:center}
 .cd-crest{position:absolute;right:40px;top:26px;width:74px;z-index:3;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 .ab-tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .ab-tier{position:relative;padding:16px 14px 14px;border-radius:4px;background:linear-gradient(180deg,var(--coal2),var(--black));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 -3px 0 var(--red)}

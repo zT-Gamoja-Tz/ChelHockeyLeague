@@ -8,6 +8,7 @@
       once each; posted ids are recorded in .github/discord-state.json.
   discord_sync.py queue [--dry-run]
       Sends the one-off posts listed in .github/discord-queue.json, then empties it.
+      An item with "text" posts that text with its card graphic attached (no embed).
   discord_sync.py weekly totw|fixtures|news [--dry-run]
       Posts Team of the Week (Mondays), the league spotlight (Wednesdays) or the
       coming week's fixtures (Fridays).
@@ -175,7 +176,7 @@ def post(url, user, embed, png):
 def send(url, user, content, embeds, pngs, mention=False):
     """One Discord message: optional text, up to 10 embeds, each with its own image."""
     for i, png in enumerate(pngs):
-        if png: embeds[i] = dict(embeds[i], image={"url": f"attachment://card{i}.png"})
+        if png and i < len(embeds): embeds[i] = dict(embeds[i], image={"url": f"attachment://card{i}.png"})
     payload = {"username": user, "allowed_mentions": {"parse": ["everyone"] if mention else []}}
     if content: payload["content"] = content[:2000]
     if embeds: payload["embeds"] = embeds[:10]
@@ -239,7 +240,10 @@ def run_queue(dry):
             else:
                 png, meta = cards.render(it["card"])
                 if not meta or meta.get("skip"): print("Nothing to post for", it); continue
-                if meta.get("text"):
+                if it.get("text"):
+                    # one-off announcement: our own text, the card graphic attached underneath
+                    content = (((content + "\n") if content else "") + it["text"])[:2000]; pngs.append(png)
+                elif meta.get("text"):
                     content = ((content + "\n") if content else "") + meta["text"]
                     if len(content) > 2000: content = content[:2000]
                 else:
