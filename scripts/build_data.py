@@ -158,6 +158,7 @@ for r in wb['Skaters'].iter_rows(min_row=5, values_only=True):
     gid = clean(r[0])
     sk.append(dict(psec=secs(r[13]), gid=gid, p=pname(r[1]), pos=clean(r[2]), g=num(r[3]), a=num(r[4]), pm=num(r[5]), hit=num(r[6]),
                    blk=num(r[7]), tk=num(r[8]), gv=num(r[9]), sh=num(r[10]),
+                   shg=(num(r[3]) if isinstance(r[10], (int, float)) or clean(r[10]) != '' else 0.0),  # goals in games with shots logged
                    pas=r[11] if isinstance(r[11], (int, float)) else None, fo=r[12] if isinstance(r[12], (int, float)) else None,
                    team=tname(r[14]), wk=row_week(gid, r[18]), season=clean(r[19]) or gid.split('-')[0], stage=row_stage(gid, r[20])))
 gk = []
@@ -302,7 +303,7 @@ state_G, hist_G, moves_G = run_engine('G')
 def agg(rows):
     out = collections.Counter()
     for r in rows:
-        for k in ('g', 'a', 'pm', 'hit', 'blk', 'tk', 'gv', 'sh', 'sv', 'sa', 'ga', 'psec'):
+        for k in ('g', 'a', 'pm', 'hit', 'blk', 'tk', 'gv', 'sh', 'shg', 'sv', 'sa', 'ga', 'psec'):
             if k in r: out[k] += r[k]
     out['gp'] = len({r['gid'] for r in rows})
     out['p'] = out['g'] + out['a']
@@ -312,7 +313,9 @@ def agg(rows):
     d['pas'] = round(st.mean(pas), 3) if pas else None
     d['fo'] = round(st.mean(fo), 3) if fo else None
     d['fog'] = len(fo)
-    if out['sh']: d['shp'] = round(out['g'] / out['sh'], 3)
+    # shooting % only counts goals from games where shots were logged (blank SH cells would inflate it)
+    if out['sh']: d['shp'] = round(out['shg'] / out['sh'], 3)
+    d.pop('shg', None)
     if out['gp']: d['gaa'] = round(out.get('ga', 0) / out['gp'], 2) if out.get('sa') else None
     if out['sa']:
         d['svp'] = round(out['sv'] / out['sa'], 3); d['gsax'] = round(out['sa'] * LG_GA_PER_SA - out['ga'], 1)

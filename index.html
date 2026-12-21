@@ -2527,24 +2527,26 @@ function renderCard(arg){
     const wf=(po.winners||[]).find(x=>x.id==='WF')||{};
     const fin=(wf.games||[]).map(i=>D.results.find(r=>r.id===i)).filter(Boolean).map(g=>{const cs=g.home===champ?g.hs:g.as_,os=g.home===champ?g.as_:g.hs;return `<span class="${cs>os?'w':''}">${cs}–${os}${g.dec&&g.dec!=='REG'?' <small>'+esc(g.dec)+'</small>':''}</span>`}).join('');
     const opp=wf.a===champ?wf.b:wf.a;
-    const tot={};D.players.forEach(p=>{const v=(p.seasons||{})[s];if(!v)return;const o=tot[p.name]={team:v.team,g:0,gp:0,pm:0,sa:0,ggp:0,pog:0};
-      [v.sk||{},(v.po||{}).sk||{}].forEach(k=>{o.g+=k.g||0;o.gp+=k.gp||0;o.pm+=k.pm||0});[v.gk||{},(v.po||{}).gk||{}].forEach(k=>{o.sa+=k.sa||0;o.ggp+=k.gp||0});o.pog=((v.po||{}).sk||{}).g||0});
-    const T=Object.entries(tot);
-    // best single game (goals), and whether the same player did it back to back
+    // below-the-surface numbers for the season (regular season + playoffs, read from data.json)
+    const tot={};D.players.forEach(p=>{const v=(p.seasons||{})[s];if(!v)return;const o=tot[p.name]={team:v.team,grp:p.grp,g:0,gp:0,sh:0,shg:0,hit:0,gsax:0,ggp:0};
+      [v.sk||{},(v.po||{}).sk||{}].forEach(k=>{o.g+=k.g||0;o.gp+=k.gp||0;o.hit+=k.hit||0;if(k.sh){o.sh+=k.sh;o.shg+=(k.shp||0)*k.sh}});
+      [v.gk||{},(v.po||{}).gk||{}].forEach(k=>{o.gsax+=k.gsax||0;o.ggp+=k.gp||0})});
+    const T=Object.entries(tot),top=(f,k)=>T.filter(f).sort((a,b)=>k(b[1])-k(a[1]))[0];
     let bg=null;D.players.forEach(p=>(p.games||[]).forEach(g=>{if(g.s!==s)return;const x=parse(g.line);if(x&&(!bg||x[0]>bg.v))bg={v:x[0],n:p.name}}));
     const bgN=bg?D.players.find(p=>p.name===bg.n).games.filter(g=>g.s===s&&(parse(g.line)||[0])[0]===bg.v).length:0;
-    const gpg=T.filter(([,o])=>o.gp>=5).sort((a,b)=>b[1].g/b[1].gp-a[1].g/a[1].gp)[0];
-    const pog=T.sort((a,b)=>b[1].pog-a[1].pog)[0];
-    const pmv=Math.max(...T.map(([,o])=>o.pm)),pmN=T.filter(([,o])=>o.pm===pmv);
-    const sf=T.filter(([,o])=>o.ggp>=5).sort((a,b)=>b[1].sa/b[1].ggp-a[1].sa/a[1].ggp)[0];
-    const pl=D.results.filter(r=>r.s===s&&!r.forfeit),goals=pl.reduce((a,r)=>a+r.hs+r.as_,0);
+    const shl=top(([,o])=>o.sh>=30,o=>o.shg/o.sh);
+    const gpg=top(([,o])=>o.gp>=5,o=>o.g/o.gp);
+    const dg=top(([,o])=>o.grp==='D',o=>o.g);
+    const hits=T.reduce((a,[,o])=>a+o.hit,0),hh=top(()=>true,o=>o.hit);
+    const gs=top(([,o])=>o.ggp>0,o=>o.gsax);
+    const pct=x=>(x*100).toFixed(1)+'%';
     const tiles=[
+      shl&&{v:pct(shl[1].shg/shl[1].sh),l:`Shooting % · ${Math.round(shl[1].shg)} goals on ${shl[1].sh|0} shots`,n:shl[0]},
+      gpg&&{v:(gpg[1].g/gpg[1].gp).toFixed(1),l:`Goals per game · ${gpg[1].g|0} in ${gpg[1].gp}${gpg[1].sh?` · ${pct(gpg[1].shg/gpg[1].sh)} Sh%`:''}`,n:gpg[0]},
+      gs&&{v:(gs[1].gsax>0?'+':'')+gs[1].gsax.toFixed(1),l:`Goals saved above expected · ${gs[1].ggp} GP`,n:gs[0]},
       bg&&{v:bg.v,l:bgN>1?`Goals in a game · did it ${bgN}×`:'Goals in one game',n:bg.n},
-      gpg&&{v:(gpg[1].g/gpg[1].gp).toFixed(1),l:`Goals per game · ${gpg[1].g|0} in ${gpg[1].gp}`,n:gpg[0]},
-      pog&&pog[1].pog&&{v:pog[1].pog|0,l:'Playoff goals',n:pog[0]},
-      pmN.length&&{v:(pmv>0?'+':'')+pmv,l:pmN.length>2?`Plus / minus · ${pmN.length} players tied`:'Plus / minus',n:pmN.length>2?(pmN.every(x=>x[1].team===pmN[0][1].team)?`${pmN[0][1].team} top line`:`${pmN.length} players`):pmN.map(x=>x[0]).join(' & ')},
-      sf&&{v:(sf[1].sa/sf[1].ggp).toFixed(1),l:`Shots faced per game · ${sf[1].sa|0} total`,n:sf[0]},
-      {v:goals,l:`Goals in ${pl.length} games`,n:'League total'}].filter(Boolean);
+      dg&&{v:dg[1].g|0,l:`Goals by a defenceman · ${dg[1].gp} GP`,n:dg[0]},
+      hh&&hits&&{v:Math.round(hh[1].hit/hits*100)+'%',l:`Of every hit in the league · ${hh[1].hit|0} in ${hh[1].gp} GP`,n:hh[0]}].filter(Boolean);
     root.innerHTML=`<div class="cd cd-su" style="--tc:${tileColor(champ)}"><div class="cd-top"><span class="cd-tag">Season review</span><span class="cd-sub">${esc(SN[s]||s)} · Wrapped</span></div>
       <div class="su-ch"><span class="su-k">${champ&&champ===reg?'Champions · double winners':'Champions'}</span>${crest(champ)}<b class="${champ.length>14?'sm':''}">${esc(champ||'TBD')}</b>
         ${fin?`<div class="su-fin"><em>Final v ${esc(opp||'')}</em><div>${fin}</div></div>`:''}</div>
