@@ -2519,6 +2519,39 @@ function renderCard(arg){
       `**Playoff picture**`,...pp,'',`Full stats: <https://chelhockeyleague.com>`].filter((l,i,a)=>!(l===''&&a[i-1]==='')).join('\n');
     root.innerHTML='';window.CARD_META={key:s+'-REVIEW',text:text.slice(0,1990)};
   }
+  else if(kind==='su'){
+    // season wrap-up graphic: #card/su/S2  (every value read from data.json)
+    const s=rest[0]||D.current,po=(D.playoffs||{})[s]||{},hist=(D.history||{})[s]||{};
+    const parse=l=>{const m=/(\d+)G (\d+)A/.exec(l||'');return m?[+m[1],+m[2]]:null};
+    const champ=hist.champion||'',reg=hist.regularSeason||'';
+    const wf=(po.winners||[]).find(x=>x.id==='WF')||{};
+    const fin=(wf.games||[]).map(i=>D.results.find(r=>r.id===i)).filter(Boolean).map(g=>{const cs=g.home===champ?g.hs:g.as_,os=g.home===champ?g.as_:g.hs;return `<span class="${cs>os?'w':''}">${cs}–${os}${g.dec&&g.dec!=='REG'?' <small>'+esc(g.dec)+'</small>':''}</span>`}).join('');
+    const opp=wf.a===champ?wf.b:wf.a;
+    const tot={};D.players.forEach(p=>{const v=(p.seasons||{})[s];if(!v)return;const o=tot[p.name]={team:v.team,g:0,gp:0,pm:0,sa:0,ggp:0,pog:0};
+      [v.sk||{},(v.po||{}).sk||{}].forEach(k=>{o.g+=k.g||0;o.gp+=k.gp||0;o.pm+=k.pm||0});[v.gk||{},(v.po||{}).gk||{}].forEach(k=>{o.sa+=k.sa||0;o.ggp+=k.gp||0});o.pog=((v.po||{}).sk||{}).g||0});
+    const T=Object.entries(tot);
+    // best single game (goals), and whether the same player did it back to back
+    let bg=null;D.players.forEach(p=>(p.games||[]).forEach(g=>{if(g.s!==s)return;const x=parse(g.line);if(x&&(!bg||x[0]>bg.v))bg={v:x[0],n:p.name}}));
+    const bgN=bg?D.players.find(p=>p.name===bg.n).games.filter(g=>g.s===s&&(parse(g.line)||[0])[0]===bg.v).length:0;
+    const gpg=T.filter(([,o])=>o.gp>=5).sort((a,b)=>b[1].g/b[1].gp-a[1].g/a[1].gp)[0];
+    const pog=T.sort((a,b)=>b[1].pog-a[1].pog)[0];
+    const pmv=Math.max(...T.map(([,o])=>o.pm)),pmN=T.filter(([,o])=>o.pm===pmv);
+    const sf=T.filter(([,o])=>o.ggp>=5).sort((a,b)=>b[1].sa/b[1].ggp-a[1].sa/a[1].ggp)[0];
+    const pl=D.results.filter(r=>r.s===s&&!r.forfeit),goals=pl.reduce((a,r)=>a+r.hs+r.as_,0);
+    const tiles=[
+      bg&&{v:bg.v,l:bgN>1?`Goals in a game · did it ${bgN}×`:'Goals in one game',n:bg.n},
+      gpg&&{v:(gpg[1].g/gpg[1].gp).toFixed(1),l:`Goals per game · ${gpg[1].g|0} in ${gpg[1].gp}`,n:gpg[0]},
+      pog&&pog[1].pog&&{v:pog[1].pog|0,l:'Playoff goals',n:pog[0]},
+      pmN.length&&{v:(pmv>0?'+':'')+pmv,l:pmN.length>2?`Plus / minus · ${pmN.length} players tied`:'Plus / minus',n:pmN.length>2?(pmN.every(x=>x[1].team===pmN[0][1].team)?`${pmN[0][1].team} top line`:`${pmN.length} players`):pmN.map(x=>x[0]).join(' & ')},
+      sf&&{v:(sf[1].sa/sf[1].ggp).toFixed(1),l:`Shots faced per game · ${sf[1].sa|0} total`,n:sf[0]},
+      {v:goals,l:`Goals in ${pl.length} games`,n:'League total'}].filter(Boolean);
+    root.innerHTML=`<div class="cd cd-su" style="--tc:${tileColor(champ)}"><div class="cd-top"><span class="cd-tag">Season review</span><span class="cd-sub">${esc(SN[s]||s)} · Wrapped</span></div>
+      <div class="su-ch"><span class="su-k">${champ&&champ===reg?'Champions · double winners':'Champions'}</span>${crest(champ)}<b class="${champ.length>14?'sm':''}">${esc(champ||'TBD')}</b>
+        ${fin?`<div class="su-fin"><em>Final v ${esc(opp||'')}</em><div>${fin}</div></div>`:''}</div>
+      <div class="su-grid">${tiles.map(t=>`<div><b>${esc(String(t.v))}</b><span>${esc(t.l)}</span><em>${esc(t.n)}</em></div>`).join('')}</div>
+      ${echo('Season '+String(+String(s).slice(1)+1)+' sign-ups open')}<div class="cd-foot"><span>Draft entry · team registration</span><span>chelhockeyleague.com</span></div></div>`;
+    window.CARD_META={key:s+'-WRAP',title:`${SN[s]||s} wrapped`,description:'',footer:'',color:0xFB3449};
+  }
   {const c=root.querySelector('.cd');if(c&&!c.querySelector('.cd-crest'))c.insertAdjacentHTML('beforeend','<img class="cd-crest" src="logos/cehl-160.png" alt="">')}
   const fit=()=>root.querySelectorAll('.cd-echo').forEach(h=>{h.style.fontSize='';const pe=h.parentElement,avail=(pe.classList.contains('cd-pr')||pe.classList.contains('cd-npl'))?pe.clientWidth:1088;let fs=parseFloat(getComputedStyle(h).fontSize);let w=h.scrollWidth;if(w>avail)h.style.fontSize=Math.floor(fs*avail/w*.96)+'px'});
   fit();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit();root.dataset.ready='1'});
@@ -2887,6 +2920,20 @@ body.cardmode>*:not(#cardroot):not(.kit-defs){display:none!important}
 .cb-r>em{flex:none;font:900 normal 26px/1 "Big Shoulders Display",sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 .cb-r.won>em{color:#fff}
 .cb-st{padding:8px 10px;font:700 italic 15px/1 "Saira Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#FB3449;text-align:center}
+.cd-su{background:radial-gradient(90% 120% at 18% 40%,#4a1253,#24072A 50%,#08070b)}
+.su-ch{position:absolute;left:56px;top:122px;width:400px;height:330px;z-index:2;padding:22px 24px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 55%,#08070b),#08070b 80%);border-left:8px solid #FB3449;box-sizing:border-box}
+.su-k{display:block;width:240px;font:800 italic 22px/1.1 "Saira Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#FB3449;margin:6px 0 0}
+.su-ch .crest{position:absolute;right:22px;top:20px;width:96px;height:96px;display:grid}
+.su-ch>b{position:absolute;left:24px;right:24px;top:132px;display:block;font:900 54px/.95 "Big Shoulders Display",sans-serif;text-transform:uppercase;transform:skewX(-6deg)}.su-ch>b.sm{font-size:44px}
+.su-fin{position:absolute;left:24px;right:24px;bottom:20px}
+.su-fin em{display:block;font:700 italic 17px/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#d9c8de;margin-bottom:6px}
+.su-fin div{display:flex;gap:16px;font:800 30px/1 "Big Shoulders Display",sans-serif;color:#a897b0}.su-fin .w{color:#fff}.su-fin small{font-size:16px;color:#FB3449}
+.su-grid{position:absolute;left:480px;right:40px;top:122px;height:330px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:12px;z-index:2}
+.su-grid>div{background:rgba(8,7,11,.78);border-top:5px solid #FB3449;padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.su-grid b{font:900 60px/.9 "Big Shoulders Display",sans-serif;transform:skewX(-6deg);transform-origin:0 100%}
+.su-grid span{font:700 italic 15px/1.15 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#d9c8de;margin-top:6px}
+.su-grid em{font:800 20px/1.05 "Saira Condensed",sans-serif;font-style:normal;color:#fff;margin-top:4px;overflow:hidden;max-height:2.1em}
+.cd-su .cd-echo{bottom:84px;font-size:54px}.cd-su .cd-echo::after{display:none}
 .cd-crest{position:absolute;right:40px;top:26px;width:74px;z-index:3;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 .ab-tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .ab-tier{position:relative;padding:16px 14px 14px;border-radius:4px;background:linear-gradient(180deg,var(--coal2),var(--black));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 -3px 0 var(--red)}
