@@ -61,9 +61,12 @@ def load(wb, tname, pname):
                       open=clean(r.get('sign-ups')).lower() == 'open', teams=[], games=[], sk=[], gk=[])
     for r in table(wb, '6s Teams'):
         s = out.get(clean(r.get('season'))); t = tname(r.get('team')); tag = clean(r.get('gamertag'))
-        if not s or not t or not tag: continue
+        if not s or not t: continue        # a row with no gamertag registers the team, roster to follow
         tm = next((x for x in s['teams'] if x['key'] == t), None)
         if not tm: tm = dict(key=t, gm='', tier='', players=[]); s['teams'].append(tm)
+        if not tag:
+            if clean(r.get('tier')): tm['tier'] = clean(r.get('tier'))
+            continue
         gm = clean(r.get('role')).upper() == 'GM'
         if gm: tm['gm'] = pname(tag)
         if clean(r.get('tier')): tm['tier'] = clean(r.get('tier'))

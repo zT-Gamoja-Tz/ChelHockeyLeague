@@ -2242,7 +2242,9 @@ function sixes(){
 let x6Relay=false;
 function applyLive6(f){
   if(!f||!Array.isArray(f.six)||!D.sixes)return false;x6Relay=true;const nm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');let ch=false;
-  f.six.forEach(t=>{const x=x6All()[t.season];if(!x||!t.team||x.games.length||x.teams.some(y=>nm(y.name)===nm(t.team)))return;
+  f.six.forEach(t=>{const x=x6All()[t.season];if(!x||!t.team||x.games.length)return;
+    const have=x.teams.find(y=>nm(y.name)===nm(t.team));
+    if(have){if(!have.players.length&&(t.players||[]).length){have.players=t.players;have.gm=t.gm||'';ch=true}return}
     x.teams.push({name:t.team,gm:t.gm||'',tier:'',players:t.players||[]});x.standings.push(zeroRow(t.team));x.standings.sort((a,b)=>a.team.localeCompare(b.team)).forEach((r,i)=>r.rank=i+1);ch=true});
   return ch}
 const x6Block=p=>{const e=Object.entries(p.sixes||{});if(!e.length)return '';

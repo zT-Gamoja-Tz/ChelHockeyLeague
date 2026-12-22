@@ -219,6 +219,8 @@ if '6s Setup' in wb.sheetnames:
     for i, r in rows6('6s Teams'):
         s, team, tag = c(r[1]), disp(r[2]), c(r[4])
         if s not in setup6: err(f'6s Teams row {i}: season "{s}" is not in 6s Setup'); continue
+        if not tag:
+            reg6[s][team]; continue        # team registered, roster to follow
         k = (s, low(_p6(tag)))
         if k in seen_reg: err(f'6s Teams row {i}: {tag} is already registered for {seen_reg[k]}')
         seen_reg[k] = team; reg6[s][team].append((tag, r[5], c(r[6])))
@@ -296,11 +298,14 @@ if '6s Setup' in wb.sheetnames:
         elif any(g['stage'] != 'Regular' and g['done'] for g in G.values()): err(f'{s}: a playoff game has a score but the league phase is not finished')
         if B['unmatched'] and B['seeded']: err(f'{s} playoff games that do not fit the bracket: {B["unmatched"]} (check teams and Stage against the seeds)')
         for team, pl in reg6[s].items():
+            if not pl:
+                warn(f'{s}: {team} is registered with no roster yet'); continue
             if len(pl) > 11: err(f'{s}: {team} has {len(pl)} registered players, the 6s maximum is 11')
             if len(pl) < 6: warn(f'{s}: {team} has {len(pl)} registered players, 6 are needed to play')
             if not any(x[2] == 'G' for x in pl): warn(f'{s}: {team} has no goalie registered')
             dup = [n for n, k in collections.Counter(x[1] for x in pl).items() if k > 1]
             if dup: warn(f'{s}: {team} uses jersey number {dup} more than once')
+        if set(reg6[s]) != {t['name'] for t in O['teams']}: err(f'{s}: teams on the site do not match 6s Teams')
         q = O['rating']
         if st6 and any(g['s'] == s for g in G.values() if g['done']):
             if q['setting'].lower() == 'auto': warn(f'{s}: scoring multiplier is auto, now {q["used"]} (4v4 points per skater ÷ 6s points per skater = {q["measured"]}, capped at 1). Type the number into 6s Setup after the final to lock it')

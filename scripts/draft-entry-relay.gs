@@ -180,9 +180,13 @@ function six_(d) {
     const drawn = sixRows_(ss, SIX_GAMES).some(r => String(r[1]).trim() === season);
     if (!sh || !set || String(set[8]).trim().toLowerCase() !== 'open' || drawn) return json_({ ok: false, error: 'closed' });
     const mine = sixRows_(ss, SIX_TEAMS).filter(r => String(r[1]).trim() === season);
-    if (mine.some(r => norm_(r[2]) === norm_(teamName))) return json_({ ok: false, error: 'team' });
+    if (mine.some(r => norm_(r[2]) === norm_(teamName) && String(r[4]).trim())) return json_({ ok: false, error: 'team' });
     const clash = players.find(p => mine.some(r => norm_(r[4]) === norm_(p.tag)));
     if (clash) return json_({ ok: false, error: 'taken', who: clash.typed });
+    // a team added by the league before its roster arrived holds one row with no gamertag: the real roster replaces it
+    const all = sixRows_(ss, SIX_TEAMS);
+    for (let i = all.length - 1; i >= 0; i--)
+      if (String(all[i][1]).trim() === season && norm_(all[i][2]) === norm_(teamName) && !String(all[i][4]).trim()) sh.deleteRow(i + 5);
     const now = new Date();
     const rows = players.map((p, i) => [now, season, teamName, i ? 'Player' : 'GM', p.tag, p.number, p.pos, platform, i ? '' : discord, '', '',
       norm_(p.typed) !== norm_(p.tag) ? 'Matched existing player (entered as ' + p.typed + ')' : '']);
@@ -203,8 +207,9 @@ function six_(d) {
 function sixFeed_() {
   const t = {}, out = [];
   sixRows_(SpreadsheetApp.getActiveSpreadsheet(), SIX_TEAMS).forEach(r => {
-    const s = String(r[1]).trim(), team = String(r[2]).trim(), tag = String(r[4]).trim(); if (!s || !team || !tag) return;
+    const s = String(r[1]).trim(), team = String(r[2]).trim(), tag = String(r[4]).trim(); if (!s || !team) return;
     const k = s + '|' + norm_(team); if (!t[k]) { t[k] = { season: s, team: team, gm: '', players: [] }; out.push(t[k]); }
+    if (!tag) return;
     const gm = String(r[3]).trim().toUpperCase() === 'GM'; if (gm) t[k].gm = tag;
     t[k].players.push({ tag: tag, number: Number(r[5]) || null, pos: String(r[6]).trim(), gm: gm });
   });
