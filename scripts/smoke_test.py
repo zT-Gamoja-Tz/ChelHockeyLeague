@@ -80,26 +80,39 @@ with sync_playwright() as p:
             go(v, 500)
         # 6s: every season's table, bracket, games, stats and rosters
         SX = D.get('sixes')
-        if not SX:
-            if pg.query_selector('#nav a[data-v="sixes"]'): fail(f'{tag} 6s menu shows but there is no 6s data')
-        else:
-            x = SX['seasons'][SX['current']]
-            go('sixes/cup'); up = lambda s: text(s).upper()
+        if SX:
+            x = SX['seasons'][SX['current']]; up = lambda s: text(s).upper()
+            def wide(where):
+                if pg.evaluate('document.documentElement.scrollWidth>innerWidth'): fail(f'{tag} {where} is wider than the screen')
+            go('home')
+            for sel, rows in (('#h-table', D['standings'][CUR][:6]), ('#h-table6', x['standings'][:6])):
+                for r in rows:
+                    if r['team'].upper() not in up(sel): fail(f'{tag} home table {sel} missing {r["team"]}')
+            wide('home')
+            go('standings/table')
             for r in x['standings']:
                 if r['team'].upper() not in up('#x6-table'): fail(f'{tag} 6s table missing {r["team"]}')
+            if pg.evaluate("document.querySelector('#x6-table').getBoundingClientRect().top<document.querySelector('#st-table').getBoundingClientRect().bottom"): fail(f'{tag} 6s table is not below the 4s table')
+            if x['bracket']['champion'] and x['bracket']['champion'].upper() not in up('#x6-info'): fail(f'{tag} 6s champion not shown')
+            wide('standings'); go('standings/playoffs')
             for r in x['bracket']['rounds']:
                 for t in r['ties']:
                     for n in (t['a'], t['b']):
                         if n and n.upper() not in up('#x6-br'): fail(f'{tag} 6s bracket missing {n}')
-            if x['bracket']['champion'] and x['bracket']['champion'].upper() not in up('#x6-info'): fail(f'{tag} 6s champion not shown')
-            if pg.evaluate('document.documentElement.scrollWidth>innerWidth'): fail(f'{tag} 6s page is wider than the screen')
-            go('sixes/games')
-            for g in x['games']:
-                if g['home'] and g['away'] and (g['done'] or g['stage'] == 'Regular') and g['id'].upper() not in up('#x6-games'): fail(f'{tag} 6s games missing {g["id"]}')
-            go('sixes/stats')
+            for where, sel, done in (('schedule/schedule', '#x6-fx', False), ('schedule/results', '#x6-res', True)):
+                go(where)
+                for g in x['games']:
+                    if g['home'] and g['away'] and g['done'] == done and (done or g['stage'] == 'Regular') and g['id'].upper() not in up(sel): fail(f'{tag} {sel} missing {g["id"]}')
+            go('stats/leaders')
             n6 = sum(1 for p in D['players'] if (p.get('sixes', {}).get(x['s'], {}).get('sk') or {}).get('gp'))
-            if n6 and len(pg.query_selector_all('#x6-stats tbody tr')) != n6: fail(f'{tag} 6s stats table should list {n6} skaters')
-            go('sixes/teams')
+            pg.click('#ld-fmt button[data-k="4s"]'); pg.wait_for_timeout(300); before = text('#ld-table')
+            pg.click('#ld-fmt button[data-k="6s"]'); pg.wait_for_timeout(300)
+            rows6 = len(pg.query_selector_all('#ld-table tbody tr'))
+            if rows6 != max(1, n6): fail(f'{tag} stats 6s filter lists {rows6} skaters, expected {n6}')
+            wide('6s stats')
+            pg.click('#ld-fmt button[data-k="4s"]'); pg.wait_for_timeout(300)
+            if text('#ld-table') != before: fail(f'{tag} stats do not return to 4s after filtering 6s')
+            go('trades/draft')
             for t in x['teams']:
                 for pl in t['players']:
                     if pl['tag'] not in text('#x6-teams'): fail(f'{tag} 6s roster missing {pl["tag"]} ({t["name"]})')

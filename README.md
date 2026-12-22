@@ -25,7 +25,8 @@ Separate competition, same players. Key `6S3`, game IDs `6S3-G1`... Everything l
 (6s Setup, 6s Teams, 6s Games, 6s Skaters, 6s Goalies) and goes through the same `scripts/update.sh`.
 - `scripts/sixes.py` reads the tabs and builds table, seeded single-game bracket, stats and Team of the Tournament (`sixes` in data.json).
 - Draw: `python3 scripts/sixes_fixtures.py 6S3 --games 3 "Team A" "Team B" ...` prints rows for 6s Games. A row with no score is a fixture.
-- Shared with 4v4: profiles, all-time totals and the player rating. 4v4 tables, results, leaders per season and Team of the Week are untouched.
+- Shared with 4v4: player profiles and the player rating. 4v4 tables, results, season and all-time totals, leaders and Team of the Week never include 6s games.
+- On the site 6s has no page of its own: it sits under the 4s block on Standings, Playoffs, Schedule, Results, Team of the Week and Draft; Home shows both tables; Stats has a 4s/6s filter. Links: `#six/table|bracket|fixtures|results|awards|teams|stats`.
 - Rating: goals, assists, +/- and goals against are multiplied by "Scoring multiplier" in 6s Setup. `auto` = 4v4 points per skater ÷ 6s points per
   skater, capped at 1. Benchmarks are set on 4v4 games only. The tournament is one rating week (+3 / -5 cap), placed after the "Rated after" season.
 - Teams level on points, wins and goal difference: the validator asks for a ruling, recorded in admin.json `sixes.tiebreak` {"6S3": ["Higher seed", "Lower seed"]}.

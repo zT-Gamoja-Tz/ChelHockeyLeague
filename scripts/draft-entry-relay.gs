@@ -192,7 +192,7 @@ function six_(d) {
     let posted;
     try {
       posted = send_({ title: ('🏒 ' + teamName + ' have entered ' + (String(set[1]).trim() || '6s')).slice(0, 256),
-        description: players.map((p, i) => '**' + (p.pos || '-') + '** ' + p.tag + ' #' + p.number + (i ? '' : ' · GM')).join('\n') + '\n\nchelhockeyleague.com/#sixes/teams',
+        description: players.map((p, i) => '**' + (p.pos || '-') + '** ' + p.tag + ' #' + p.number + (i ? '' : ' · GM')).join('\n') + '\n\nchelhockeyleague.com/#six/teams',
         color: 0xFF2D6F, footer: { text: '6s team registration' } });
     } catch (err) { posted = { ok: false, why: String(err).slice(0, 120) }; }
     sh.getRange(at, 11).setValue(posted.ok ? 'Yes' : 'Failed: ' + posted.why);

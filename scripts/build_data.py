@@ -409,6 +409,7 @@ POSNAME = {'C': 'Centre', 'W': 'Wing', 'D': 'Defence', 'G': 'Goalie'}
 plist = []
 for p in players:
     rs = prow[p]; grp = primary(p)
+    rs4 = [r for r in rs if not r.get('x6')]     # season and all-time totals are 4s only; 6s totals sit in 'sixes'
     seasons = {}
     for s in SEASONS:
         srs = [r for r in rs if r['season'] == s and r['stage'] == 'Regular']
@@ -433,10 +434,10 @@ for p in players:
                       best=dict(id=best['gid'], gr=round(best['gr'], 1), line=line(best)),
                       peak=max([h['r'] for h in ph if h['r'] is not None], default=None),
                       avg_gr=round(st.mean(r['gr'] for r in rs), 1),
-                      career=dict(sk=agg([r for r in rs if r['grp'] != 'G' and r['stage'] == 'Regular']),
-                                  gk=agg([r for r in rs if r['grp'] == 'G' and r['stage'] == 'Regular']),
-                                  po=dict(sk=agg([r for r in rs if r['grp'] != 'G' and r['stage'] != 'Regular']),
-                                          gk=agg([r for r in rs if r['grp'] == 'G' and r['stage'] != 'Regular']))),
+                      career=dict(sk=agg([r for r in rs4 if r['grp'] != 'G' and r['stage'] == 'Regular']),
+                                  gk=agg([r for r in rs4 if r['grp'] == 'G' and r['stage'] == 'Regular']),
+                                  po=dict(sk=agg([r for r in rs4 if r['grp'] != 'G' and r['stage'] != 'Regular']),
+                                          gk=agg([r for r in rs4 if r['grp'] == 'G' and r['stage'] != 'Regular']))),
                       games=[dict(id=r['gid'], s=r['season'], w=r['wk'], pos=r['pos'], gr=round(r['gr'], 1), line=line(r),
                                   po=r['stage'] != 'Regular')
                              for r in sorted(rs, key=lambda r: (sorder(r['season']), r['wk'], r['gid']))],

@@ -277,6 +277,10 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
   <section class="view" id="v-schedule" data-g="schedule" data-sub="schedule" aria-label="Schedule">
     <div class="vh"><h2>Schedule</h2><span class="mut cond">Six opponents, each home and away · 12 regular-season games</span></div>
     <div id="sc-list"></div>
+    <div class="x6-sec" id="six-fixtures" hidden>
+    <div class="vh x6-h"><h2>6s schedule</h2><span class="mut cond x6-when"></span></div>
+    <div id="x6-fx"></div>
+    </div>
   </section>
   <section class="view" id="v-skaters" data-g="stats" data-sub="skaters" aria-label="Skater ratings">
     <div class="vh"><h2>Skater ratings</h2><span class="mut cond">Ranked against skaters only</span></div>
@@ -324,7 +328,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
     </div>
   </section>
 <section class="view" id="v-home" data-g="home" aria-label="Home">
-    <a class="x6-ban" id="h-six" href="#sixes/cup" hidden></a>
+    <a class="x6-ban" id="h-six" href="#six/table" hidden></a>
     <div class="h4-sec su">
       <div class="h4-kicker" id="su-k">Draft sign-up open</div>
       <h2 class="h4-h">Sign up for the next season</h2>
@@ -347,13 +351,17 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
     <div class="h4-sec">
       <div class="h4-kicker">Right now</div>
       <h2 class="h4-h">This week in the league</h2>
+      <div class="h-tables">
+        <div class="panel"><div class="ptitle"><h3 id="h-t4">Standings</h3><a href="#standings" class="cond mut">Full table</a></div><div class="pbody scroll" id="h-table"></div></div>
+        <div class="panel" id="h-p6" hidden><div class="ptitle"><h3>6s standings</h3><a href="#six/table" class="cond mut">Full table</a></div><div class="pbody scroll" id="h-table6"></div></div>
+      </div>
       <div class="h4-grid">
-        <div class="panel"><div class="ptitle"><h3>Standings</h3><a href="#standings" class="cond mut">Full table</a></div><div class="pbody scroll" id="h-table"></div></div>
         <div class="panel"><div class="ptitle"><h3>Trades &amp; releases</h3><a href="#moves" class="cond mut">All moves</a></div><div class="pbody" id="h-moves"></div></div>
         <div class="panel"><div class="ptitle"><h3>Upcoming fixtures</h3><a href="#fixtures" class="cond mut">All fixtures</a></div><div class="pbody" id="h-fx"></div></div>
         <div class="panel"><div class="ptitle"><h3>Latest results</h3><a href="#fixtures" class="cond mut">All results</a></div><div class="pbody" id="h-res"></div></div>
         <div class="panel"><div class="ptitle"><h3>Points leaders</h3><a href="#leaders" class="cond mut">All stats</a></div><div class="pbody" id="h-pts"></div></div>
         <div class="panel"><div class="ptitle"><h3>Save % leaders</h3><a href="#leaders" class="cond mut">All goalies</a></div><div class="pbody" id="h-sv"></div></div>
+        <div class="panel" id="h-l6" hidden><div class="ptitle"><h3>6s points leaders</h3><a href="#six/stats" class="cond mut">All stats</a></div><div class="pbody" id="h-pts6"></div></div>
       </div>
     </div>
     <div class="h4-cta-band">
@@ -367,13 +375,23 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 
   <section class="view" id="v-standings" data-g="standings" data-sub="table" aria-label="Standings">
     <div class="vh"><h2>Standings</h2><div class="seg" id="st-seg"></div></div>
+    <div class="vh x6-h x6-only"><h2>4s standings</h2></div>
     <div class="panel scroll"><div class="pbody" id="st-table"></div></div>
     <p class="mut cond" style="margin-top:10px">Win 2 pts · OT/SO loss 1 pt · Regulation loss 0 · Level on points: wins, then goal difference · Home and Away show W–L · Top 4 make the playoffs</p>
+    <div class="x6-sec" id="six-table" hidden>
+    <div class="vh x6-h"><h2>6s standings</h2><span class="mut cond x6-nm"></span><div class="seg" id="x6-seg" hidden></div></div>
+    <div id="x6-info"></div>
+    <div class="panel scroll" style="margin-top:14px"><div class="pbody" id="x6-table"></div></div>
+    </div>
   </section>
 
   <section class="view" id="v-fixtures" data-g="schedule" data-sub="results" aria-label="Results">
     <div class="vh"><h2>Results</h2><span class="mut cond" id="fx-sub"></span><div class="seg" id="fx-seg"></div></div>
     <div id="fx-list"></div>
+    <div class="x6-sec" id="six-results" hidden>
+    <div class="vh x6-h"><h2>6s results</h2><span class="mut cond x6-nm"></span></div>
+    <div id="x6-res"></div>
+    </div>
   </section>
 
 <style>
@@ -401,7 +419,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .rt.p{background:none;color:var(--mut);font-weight:400}
 </style>
   <section class="view" id="v-leaders" data-g="stats" data-sub="leaders" aria-label="Stats leaders">
-    <div class="vh"><h2>Stats</h2><div class="seg" id="ld-seg"></div></div>
+    <div class="vh"><h2>Stats</h2><div class="ld-top"><div class="seg" id="ld-fmt" role="group" aria-label="Format"></div><div class="seg" id="ld-seg"></div></div></div>
     <div class="lboards" id="ld-strip" aria-label="Category leaders"></div>
     <div class="ctl">
       <div class="seg" id="ld-kind"></div>
@@ -496,6 +514,10 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
   <section class="view" id="v-awards" data-g="awards" data-sub="totw" aria-label="Team of the week">
     <div class="vh"><h2>Team of the Week</h2><div class="seg" id="aw-seg"></div></div>
     <div id="aw-week"></div>
+    <div class="x6-sec" id="six-tott" hidden>
+    <div class="vh x6-h"><h2>6s Team of the Tournament</h2><span class="mut cond x6-nm"></span></div>
+    <div class="xi x6" id="x6-tott"></div>
+    </div>
   </section>
   <section class="view" id="v-tots" data-g="awards" data-sub="tots" aria-label="Team of the season">
     <div class="vh"><h2>Team of the Season</h2><div class="seg" id="ts-seg"></div></div>
@@ -597,6 +619,10 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
     <div id="br"></div>
     <div id="br-up" style="margin-top:20px"></div>
     <p class="mut cond" style="margin-top:14px">Top half to the Winners bracket, bottom half to the Losers bracket · 1 v 4, 2 v 3 in each · Every series is best of 3</p>
+    <div class="x6-sec" id="six-bracket" hidden>
+    <div class="vh x6-h"><h2>6s knockout</h2><span class="mut cond" id="x6-bnote"></span></div>
+    <div id="x6-br"></div>
+    </div>
   </section>
 
 <style>
@@ -694,51 +720,6 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
     <div class="vh"><h2>Formats</h2><span class="mut cond">How the league runs in each EASHL format</span></div>
     <div id="gm-body"></div>
   </section>
-  <section class="view" id="v-six" data-g="sixes" data-sub="cup" aria-label="6s tournament">
-    <div class="vh"><h2 id="x6-title">6s</h2><div class="seg" id="x6-seg" hidden></div></div>
-    <div id="x6-info"></div>
-    <div class="wk-h"><h3>League table</h3><span class="mut cond">Win 2 pts · OT/SO loss 1 pt · then wins, then goal difference</span></div>
-    <div class="panel"><div class="pbody scroll" id="x6-table"></div></div>
-    <div class="wk-h" style="margin-top:32px"><h3>Knockout</h3><span class="mut cond" id="x6-bnote"></span></div>
-    <div id="x6-br"></div>
-    <div id="x6-tott"></div>
-  </section>
-  <section class="view" id="v-six-games" data-g="sixes" data-sub="games" aria-label="6s games">
-    <div class="vh"><h2>6s games</h2><span class="mut cond" id="x6-gwhen"></span></div>
-    <div id="x6-games"></div>
-  </section>
-  <section class="view" id="v-six-stats" data-g="sixes" data-sub="stats" aria-label="6s stats">
-    <div class="vh"><h2>6s stats</h2><div class="seg" id="x6-kind"></div></div>
-    <div class="lboards" id="x6-lead"></div>
-    <div class="tw"><table class="st" id="x6-stats"></table></div>
-    <p class="mut cond" style="margin-top:10px">League and knockout games together. 6s games also count towards all-time totals and the player rating, with a scoring multiplier on goals, assists, plus/minus and goals against.</p>
-  </section>
-  <section class="view" id="v-six-teams" data-g="sixes" data-sub="teams" aria-label="6s teams and sign-up">
-    <div class="vh"><h2>6s teams</h2><span class="mut cond" id="x6-tsum"></span></div>
-    <div class="x6-teams" id="x6-teams"></div>
-    <div class="grid2" id="x6-signup" style="margin-top:30px">
-      <div>
-        <h2 style="margin-bottom:10px">Register your 6s team</h2>
-        <p class="mut">Full teams only: 6 to 11 players, human players only. There is no draft and no free agent list for this tournament. Your roster is shown on this page.</p>
-        <form class="dform" id="sf" novalidate>
-          <input type="text" name="website" id="s-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-          <div class="row2">
-            <label for="s-team">Team name<input id="s-team" required autocomplete="off" maxlength="40"></label>
-            <label for="s-disc">Discord name<input id="s-disc" required autocomplete="off" maxlength="40"></label>
-          </div>
-          <label for="s-plat">Platform<select id="s-plat"><option>PlayStation 5</option><option>Xbox Series X|S</option><option>Mixed</option></select></label>
-          <fieldset class="d-gm"><legend>Your roster</legend>
-            <p class="mut">You are player 1. Every player needs a gamertag, a jersey number from 1 to 99 and a position. At least one goalie.</p>
-            <div class="d-res" id="s-rows"></div>
-          </fieldset>
-          <button class="go" type="submit">Register my 6s team</button>
-          <p id="s-msg" role="status" class="mut"></p>
-          <div id="s-out" hidden><div class="out" id="s-text"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" class="go" id="s-copy" style="font-size:17px">Copy entry</button><a class="disc" href="https://discord.gg/Ta8H2gxk9n">Open Discord</a></div></div>
-        </form>
-      </div>
-      <div class="panel" style="align-self:start"><div class="ptitle"><h3>How it works</h3></div><div class="pbody" id="x6-how"></div></div>
-    </div>
-  </section>
   <section class="view" id="v-draft" data-g="trades" data-sub="draft" aria-label="Draft board and sign-up">
     <div class="vh"><h2>Draft board</h2><span class="mut cond" id="db-sum"></span></div>
     <div class="dbd card">
@@ -795,6 +776,32 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
         </ul>
         <div id="d-admin"></div>
       </div>
+    </div>
+    <div class="x6-sec" id="six-teams" hidden>
+    <div class="vh x6-h"><h2>6s teams</h2><span class="mut cond" id="x6-tsum"></span></div>
+    <div class="x6-teams" id="x6-teams"></div>
+    <div class="grid2" id="x6-signup" style="margin-top:30px">
+      <div>
+        <h2 style="margin-bottom:10px">Register your 6s team</h2>
+        <p class="mut">Full teams only: 6 to 11 players, human players only. There is no draft and no free agent list for this tournament. Your roster is shown on this page.</p>
+        <form class="dform" id="sf" novalidate>
+          <input type="text" name="website" id="s-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+          <div class="row2">
+            <label for="s-team">Team name<input id="s-team" required autocomplete="off" maxlength="40"></label>
+            <label for="s-disc">Discord name<input id="s-disc" required autocomplete="off" maxlength="40"></label>
+          </div>
+          <label for="s-plat">Platform<select id="s-plat"><option>PlayStation 5</option><option>Xbox Series X|S</option><option>Mixed</option></select></label>
+          <fieldset class="d-gm"><legend>Your roster</legend>
+            <p class="mut">You are player 1. Every player needs a gamertag, a jersey number from 1 to 99 and a position. At least one goalie.</p>
+            <div class="d-res" id="s-rows"></div>
+          </fieldset>
+          <button class="go" type="submit">Register my 6s team</button>
+          <p id="s-msg" role="status" class="mut"></p>
+          <div id="s-out" hidden><div class="out" id="s-text"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" class="go" id="s-copy" style="font-size:17px">Copy entry</button><a class="disc" href="https://discord.gg/Ta8H2gxk9n">Open Discord</a></div></div>
+        </form>
+      </div>
+      <div class="panel" style="align-self:start"><div class="ptitle"><h3>How it works</h3></div><div class="pbody" id="x6-how"></div></div>
+    </div>
     </div>
   </section>
 </main>
@@ -917,8 +924,8 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VIEWS=[['home','Home'],['schedule','Schedule'],['standings','Standings'],['stats','Stats'],['awards','Awards'],['sixes','6s'],['trades','Trades &amp; Draft'],['rules','Rules']];
-const SUBS={schedule:[['schedule','Schedule'],['results','Results']],standings:[['table','Table'],['playoffs','Playoffs'],['history','History']],stats:[['leaders','Leaders'],['skaters','Skater ratings'],['goalies','Goalie ratings'],['power','Power ranking']],awards:[['totw','Team of the Week'],['tots','Team of the Season']],sixes:[['cup','Table &amp; bracket'],['games','Games'],['stats','Stats'],['teams','Teams &amp; sign-up']],trades:[['trades','Trades'],['draft','Draft board &amp; sign-up']],rules:[['book','Rulebook'],['abilities','Abilities'],['formats','Formats']]};
+const VIEWS=[['home','Home'],['schedule','Schedule'],['standings','Standings'],['stats','Stats'],['awards','Awards'],['trades','Trades &amp; Draft'],['rules','Rules']];
+const SUBS={schedule:[['schedule','Schedule'],['results','Results']],standings:[['table','Table'],['playoffs','Playoffs'],['history','History']],stats:[['leaders','Leaders'],['skaters','Skater ratings'],['goalies','Goalie ratings'],['power','Power ranking']],awards:[['totw','Team of the Week'],['tots','Team of the Season']],trades:[['trades','Trades'],['draft','Draft board &amp; sign-up']],rules:[['book','Rulebook'],['abilities','Abilities'],['formats','Formats']]};
 const LEGACY={fixtures:'schedule/results',leaders:'stats/leaders',power:'stats/power',awards:'awards/totw',bracket:'standings/playoffs',history:'standings/history',moves:'trades/trades',draft:'trades/draft',players:'stats/skaters'};
 const TCOL={'Good Vibes Hockey':'#e0a100','Baaah!':'#2c8f5a','LV Obliteration Unit':'#5a3fd1','Slovak Lions':'#1f6fd1','Red Reaper':'#c8102e','Nyyttikestit':'#0f8c9c','Cheshire Wildcats':'#d1567a','Slovenské Legendy':'#7a5230','Crawlers':'#58606b','Nyytitjakestit':'#444','Free Agent':'#4a3350'};
 const init=t=>{const w=String(t).replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
@@ -1065,27 +1072,29 @@ const SKC=[['gp','GP',0],['g','G',0],['a','A',0],['p','P',0],['pm','+/-',3],['sh
 const GKC=[['gp','GP',0],['sv','SV',0],['sa','SA',0],['ga','GA',0],['svp','SV%',1],['gaa','GAA',4],['gsax','GSAx',3],['rating','RTG',6]];
 const fmtV=(v,t,pg)=>{if(v==null||Number.isNaN(v))return '–';if(t===1)return v.toFixed(3).replace(/^0/,'');if(t===2)return (v*100).toFixed(1)+'%';if(t===3)return (v>0?'+':'')+(pg?v.toFixed(2):Math.round(v*10)/10);if(t===4)return v.toFixed(2);if(t===5){if(!v)return '–';const m=Math.floor(v/60),x=Math.round(v%60);return m+':'+String(x).padStart(2,'0')}if(t===6)return v;return pg?v.toFixed(2):v};
 function leaders(){
-  const S={scope:D.current,kind:'sk',mode:'tot',key:'p',dir:-1};
-  const tsel=$('#ld-team');[...new Set(D.players.map(p=>p.team))].sort().forEach(t=>tsel.insertAdjacentHTML('beforeend',`<option>${esc(t)}</option>`));
-  const rowsFor=()=>D.players.map(p=>{const po=S.scope.endsWith('-PO'),ss=po?S.scope.slice(0,-3):S.scope;const src=S.scope==='ALL'?p.career:po?((p.seasons[ss]||{}).po||null):(p.seasons[S.scope]||null);if(!src)return null;const d=src[S.kind];if(!d||!d.gp)return null;
-    const r={...d,name:p.name,team:S.scope==='ALL'||ss===D.current?p.team:p.seasons[ss].team,pos:p.pos,rating:p.rating,prov:p.rating==null,pgp:p.gp};r.tkgv=d.gv?d.tk/d.gv:d.tk;
+  const S={scope:D.current,kind:'sk',mode:'tot',key:'p',dir:-1},six=()=>S.scope.startsWith('6S');
+  const tsel=$('#ld-team');[...new Set([...D.players.map(p=>p.team),...Object.values(x6All()).flatMap(x=>x.teams.map(t=>t.name))])].sort().forEach(t=>tsel.insertAdjacentHTML('beforeend',`<option>${esc(t)}</option>`));
+  const rowsFor=()=>D.players.map(p=>{const po=S.scope.endsWith('-PO'),ss=po?S.scope.slice(0,-3):S.scope;const src=six()?((p.sixes||{})[S.scope]||null):S.scope==='ALL'?p.career:po?((p.seasons[ss]||{}).po||null):(p.seasons[S.scope]||null);if(!src)return null;const d=src[S.kind];if(!d||!d.gp)return null;
+    const r={...d,name:p.name,team:six()?src.team:S.scope==='ALL'||ss===D.current?p.team:p.seasons[ss].team,pos:p.pos,rating:p.rating,prov:p.rating==null,pgp:p.gp};r.tkgv=d.gv?d.tk/d.gv:d.tk;
     if(S.mode==='pg'){['g','a','p','pm','sh','hit','blk','tk','gv','sv','sa','ga','gsax','psec'].forEach(k=>{if(r[k]!=null)r[k]=r[k]/d.gp})}return r}).filter(Boolean);
-  const cols=()=>S.kind==='sk'?SKC:GKC;
+  const cols=()=>S.kind==='sk'?SKC:six()?GKC.filter(c=>c[0]!=='gsax'):GKC;
   const draw=()=>{const C=cols();const q=$('#ld-q').value.toLowerCase(),ps=$('#ld-pos').value,tm=$('#ld-team').value,mn=+$('#ld-min').value;
     let R=rowsFor().filter(r=>(!q||r.name.toLowerCase().includes(q))&&(!ps||S.kind==='gk'||r.pos===ps)&&(!tm||r.team===tm)&&r.gp>=mn);
     const k=S.key;R.sort((a,b)=>{const x=a[k],y=b[k];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x-y)*S.dir||a.name.localeCompare(b.name)});
-    $('#ld-table').innerHTML=`<thead><tr><th>#</th><th data-k="name">Player</th><th>Team</th>${C.map(([c,l])=>`<th data-k="${c}" ${c===k?`aria-sort="${S.dir<0?'descending':'ascending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>${R.map((r,i)=>`<tr style="--i:${Math.min(i,20)}"><td class="num">${i+1}</td><td>${pbtn(r.name)}</td><td>${team(r.team)}</td>${C.map(([c,,t])=>`<td class="num${c===k?' sorted':''}">${c==='rating'?`<span class="rt${r.prov?' p':''}">${r.prov?'P':r.rating}</span>`:fmtV(r[c],t,S.mode==='pg'&&!t)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${C.length+3}" class="mut" style="text-align:left">No players match these filters.</td></tr>`}</tbody>`;
+    $('#ld-table').innerHTML=`<thead><tr><th>#</th><th data-k="name">Player</th><th>Team</th>${C.map(([c,l])=>`<th data-k="${c}" ${c===k?`aria-sort="${S.dir<0?'descending':'ascending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>${R.map((r,i)=>`<tr style="--i:${Math.min(i,20)}"><td class="num">${i+1}</td><td>${pbtn(r.name)}</td><td>${team(r.team)}</td>${C.map(([c,,t])=>`<td class="num${c===k?' sorted':''}">${c==='rating'?`<span class="rt${r.prov?' p':''}">${r.prov?'P':r.rating}</span>`:fmtV(r[c],t,S.mode==='pg'&&!t)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${C.length+3}" class="mut" style="text-align:left">${six()&&!rowsFor().length?'Stats appear here once games are played.':'No players match these filters.'}</td></tr>`}</tbody>`;
     $('#ld-sort').innerHTML=C.map(([c,l])=>`<option value="${c}" ${c===k?'selected':''}>Sort: ${l}</option>`).join('');
     $('#ld-pos').disabled=S.kind==='gk';if(!RM)$('#ld-table').querySelectorAll('tbody tr').forEach((el,i)=>{if(i<25)el.style.animation=`rise .4s ${i*18}ms both`});
     strip()};
-  const strip=()=>{const L=D.leaders[S.scope];const cats=S.kind==='sk'?[['P','Points','p'],['G','Goals','g'],['A','Assists','a'],['PM','Plus / minus','pm'],['HIT','Hits','hit'],['BLK','Blocks','blk'],['TK','Takeaways','tk'],['FO','Faceoff %','fo'],['GV','Fewest giveaways','gv']]:[['SVP','Save %','svp'],['SV','Saves','sv'],['GSAX','GSAx','gsax']];
+  const strip=()=>{const L=six()?x6All()[S.scope].leaders:D.leaders[S.scope];const cats=(S.kind==='sk'?[['P','Points','p'],['G','Goals','g'],['A','Assists','a'],['PM','Plus / minus','pm'],['HIT','Hits','hit'],['BLK','Blocks','blk'],['TK','Takeaways','tk'],['FO','Faceoff %','fo'],['GV','Fewest giveaways','gv']]:[['SVP','Save %','svp'],['SV','Saves','sv'],['GSAX','GSAx','gsax']]).filter(c=>L[c[0]]&&(!six()||L[c[0]].length));
     const key=S.scope+'|'+S.kind;if(strip.k===key)return;strip.k=key;
     $('#ld-strip').innerHTML=cats.map(([c,l])=>{const f=LCATS.find(x=>x[0]===c)[2];return `<div class="lbox">${lboard(L[c],f,l,10)}</div>`}).join('')};
   $('#ld-table').onclick=e=>{const th=e.target.closest('th[data-k]');if(!th||e.target.closest('[data-p]'))return;const k=th.dataset.k;if(k==='name'){S.key='name';return}S.dir=S.key===k?-S.dir:(k==='gv'||k==='ga'||k==='gaa'?1:-1);S.key=k;draw()};
   $('#ld-sort').onchange=e=>{S.key=e.target.value;S.dir=['gv','ga','gaa'].includes(S.key)?1:-1;draw()};
   ['#ld-q','#ld-pos','#ld-team','#ld-min'].forEach(x=>$(x).addEventListener('input',draw));
   const poScopes=Object.keys(D.leaders).filter(k=>k.endsWith('-PO')).sort().reverse().map(k=>[k,(SN[k.slice(0,-3)]||k.slice(0,-3))+' playoffs']);
-  seg($('#ld-seg'),[[D.current,SN[D.current]],...poScopes.filter(x=>x[0]===D.current+'-PO'),...Object.keys(D.standings).filter(s=>s!==D.current).reverse().map(s=>[s,SN[s]]),...poScopes.filter(x=>x[0]!==D.current+'-PO'),['ALL','All-time']],D.current,v=>{S.scope=v;strip.k='';draw()});
+  const four=[[D.current,SN[D.current]],...poScopes.filter(x=>x[0]===D.current+'-PO'),...Object.keys(D.standings).filter(s=>s!==D.current).reverse().map(s=>[s,SN[s]]),...poScopes.filter(x=>x[0]!==D.current+'-PO'),['ALL','All-time']],sixS=Object.keys(x6All()).sort((a,b)=>+b.slice(2)-+a.slice(2)).map(k=>[k,x6All()[k].name]);
+  const setF=f=>{const it=f==='6s'?sixS:four;S.scope=it[0][0];strip.k='';if(f==='6s'&&S.key==='gsax')S.key='svp';seg($('#ld-seg'),it,S.scope,v=>{S.scope=v;strip.k='';draw()});draw()};
+  $('#ld-fmt').hidden=!sixS.length;if(sixS.length)seg($('#ld-fmt'),[['4s','4s'],['6s','6s']],ldWant,setF);setF(sixS.length?ldWant:'4s');
   seg($('#ld-kind'),[['sk','Skaters'],['gk','Goalies']],'sk',v=>{S.kind=v;S.key=v==='sk'?'p':'svp';S.dir=-1;draw()});
   seg($('#ld-mode'),[['tot','Totals'],['pg','Per game']],'tot',v=>{S.mode=v;draw()});
   draw()}
@@ -2138,12 +2147,14 @@ function clubHistory(name){
   const lb=(get,label,fmt=v=>v,f=()=>true)=>{const r=L.filter(f).map(x=>({n:x.n,v:get(x)})).filter(x=>x.v).sort((a,b)=>b.v-a.v).slice(0,3);return r.length?`<div class="lsub">${label}</div>${r.map((x,i)=>`<div class="lrow"><span class="rk">${i+1}</span><span class="who">${pbtn(x.n)}</span><span class="v num">${fmt(x.v)}</span></div>`).join('')}`:''};
   $('#tm-alllead').innerHTML=[lb(x=>x.p,'Points'),lb(x=>x.g,'Goals'),lb(x=>x.a,'Assists'),lb(x=>x.gp+x.ggp,'Games played'),lb(x=>x.sv,'Saves'),lb(x=>x.sa?x.sv/x.sa:0,'Save % (5+ GP)',v=>v.toFixed(3).replace(/^0/,''),x=>x.ggp>=5)].join('')||'<p class="mut">No club leaders yet.</p>';
 }
-/* ---------- 6s tournaments (data.sixes). Own table, bracket, stats and teams; never mixed into the 4v4 pages ---------- */
-let X6=null,x6Kind='sk',x6Sort='p',x6Dir=-1;
+/* ---------- 6s tournaments (data.sixes). Shown on the shared pages, always under the 4s block and never in the same table ---------- */
+let X6=null;
+let ldWant='4s';
+const ldFmt=f=>{ldWant=f;const b=document.querySelector(`#ld-fmt button[data-k="${f}"]`);if(b)b.click()};
 const x6All=()=>(D&&D.sixes&&D.sixes.seasons)||{};
 const x6On=()=>x6All()[X6]||null;
 const x6Name=n=>P[n]?pbtn(n):esc(n);
-const x6Team=t=>`<span class="tm">${crest(t)}<span class="tn">${esc(t)}</span></span>`;
+const x6Team=t=>team(t);
 // CET is UTC+1; shown in CET plus the visitor's own clock
 const x6At=x=>x.date?new Date(`${x.date}T${x.start||'20:00'}:00+01:00`):null;
 function x6When(x){const d=x6At(x);if(!d||isNaN(d))return 'Date to be confirmed';const loc=LANG==='cs'?'cs-CZ':LANG==='fi'?'fi-FI':'en-GB';return d.toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Berlin'})+' · '+x.start+' CET'}
@@ -2166,38 +2177,34 @@ function x6Render(){
   const x=x6On();if(!x)return;SN[x.s]=x.name;
   const keys=Object.keys(x6All()).sort((a,b)=>+b.slice(2)-+a.slice(2)),sg=$('#x6-seg');sg.hidden=keys.length<2;
   if(keys.length>1)seg(sg,keys.map(k=>[k,x6All()[k].name]),X6,k=>{X6=k;x6Render()});
-  $('#x6-title').textContent=x.name;
-  const ch=x.bracket.champion,lt=x6Local(x),lg=x.games.filter(g=>g.stage==='Regular'),nd=x.games.filter(g=>g.done).length;
+  document.querySelectorAll('.x6-sec').forEach(e=>e.hidden=false);document.querySelectorAll('.x6-nm').forEach(e=>e.textContent=x.name);document.querySelectorAll('.x6-when').forEach(e=>e.textContent=x6When(x));
+  document.body.classList.add('has6');$('#h-t4').textContent='4s standings';$('#h-p6').hidden=$('#h-l6').hidden=false;
+  const ch=x.bracket.champion,lt=x6Local(x),lg=x.games.filter(g=>g.stage==='Regular'),mini=x.standings.slice(0,6);
   $('#x6-info').innerHTML=(ch?`<div class="x6-champ" style="--tc:${tileColor(ch)}">${crest(ch)}<div><span class="cond">Champions</span><b>${esc(ch)}</b></div></div>`:'')+
     `<div class="snap x6-hero"><div><span>When</span><b style="font-size:24px">${esc(x6When(x))}</b>${lt?`<span>${esc(lt)} <span>your time</span></span>`:''}</div><div><span>Teams</span><b class="num">${x.teams.length||'TBC'}</b></div><div><span>League games each</span><b class="num">${x.league_games}</b></div><div><span>Knockout</span><b style="font-size:24px">Single game</b></div></div>`+
-    (x.open&&!lg.length?`<p style="margin:14px 0 0"><a class="h4-btn main" href="#sixes/teams">Register your team</a></p>`:'');
+    (x.open&&!lg.length?`<p style="margin:14px 0 0"><a class="h4-btn main" href="#six/teams">Register your team</a></p>`:'');
   $('#x6-table').innerHTML=x6Table(x);
   $('#x6-bnote').textContent=ch?'Complete':x.bracket.seeded?'Seeded from the final league table':'Seeded once every league game is played';
   $('#x6-br').innerHTML=x6Bracket(x);
-  $('#x6-tott').innerHTML=x.tott.length?`<div class="wk-h" style="margin-top:34px"><h3>${ch?'Team of the Tournament':'Team of the Tournament so far'}</h3></div><div class="xi x6">${xi(x.tott)}</div>`:'';
-  $('#x6-gwhen').textContent=x6When(x)+(nd?` · ${nd} / ${lg.length+x6Tot(x)}`:'');
+  $('#six-tott').hidden=!x.tott.length;$('#x6-tott').innerHTML=xi(x.tott);
+  $('#h-table6').innerHTML=mini.length?`<table class="ht"><thead><tr><th>#</th><th>Team</th><th>GP</th><th>W</th><th>L</th><th>PTS</th></tr></thead><tbody>${mini.map(r=>`<tr><td class="num">${r.rank}</td><td>${tlk(r.team)}</td><td class="num">${r.gp}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table>`:`<p class="mut">No teams registered yet.</p>${x.open?'<p><a class="su-go" style="color:#fff;text-decoration:none" href="#six/teams">Register your team</a></p>':''}`;
+  $('#h-pts6').innerHTML=x.leaders.P.length?lboard(x.leaders.P,v=>v,'Points',5):'<p class="mut">Stats appear here once games are played.</p>';
   const rs=[...new Set(lg.map(g=>g.r))].sort((a,b)=>a-b);
-  const ko=x.bracket.rounds.map(r=>[r.label,r.ties.map(t=>x.games.find(g=>g.id===t.game)||(t.a&&t.b?{id:r.label,home:t.a,away:t.b,dec:'REG'}:null)).filter(Boolean)]).filter(r=>r[1].length);
-  $('#x6-games').innerHTML=(rs.map(r=>[`League round ${r}`,lg.filter(g=>g.r===r)]).concat(ko)).map(([l,gs])=>`<div class="wk-h"><h3>${esc(l)}</h3></div><div class="sc-grid">${gs.map(x6Tile).join('')}</div>`).join('')||'<p class="mut">The draw is posted here once the teams are confirmed.</p>';
-  seg($('#x6-kind'),[['sk','Skaters'],['gk','Goalies']],x6Kind,k=>{x6Kind=k;x6Sort=k==='sk'?'p':'svp';x6Dir=-1;x6Stats()});x6Stats();
+  const ko=x.bracket.rounds.map(r=>[r.label,r.ties.map(t=>x.games.find(g=>g.id===t.game)||(t.a&&t.b?{id:r.label,home:t.a,away:t.b,dec:'REG'}:null)).filter(Boolean)]);
+  const all=rs.map(r=>[`League round ${r}`,lg.filter(g=>g.r===r)]).concat(ko);
+  const list=(done,none)=>all.map(([l,gs])=>[l,gs.filter(g=>!!g.done===done)]).filter(r=>r[1].length).map(([l,gs])=>`<div class="wk-h"><h3>${esc(l)}</h3></div><div class="sc-grid">${gs.map(x6Tile).join('')}</div>`).join('')||`<p class="mut">${none}</p>`;
+  $('#x6-fx').innerHTML=list(false,ch?'Every 6s game has been played.':lg.length?'No upcoming fixtures.':'The draw is posted here once the teams are confirmed.');
+  $('#x6-res').innerHTML=list(true,'No results yet.');
   const pl=x.teams.reduce((a,t)=>a+t.players.length,0);
   $('#x6-tsum').textContent=x.teams.length?`${x.teams.length} teams · ${pl} players`:'';
   $('#x6-teams').innerHTML=x.teams.map(t=>`<div class="panel x6-team"><div class="ptitle">${crest(t.name)}<h3>${esc(t.name)}</h3>${t.tier?`<span class="chip" style="margin-left:auto">${esc(t.tier)}</span>`:''}</div><div class="pbody">${t.players.map(p=>`<div class="x6-p"><span class="num">${p.number??'–'}</span><span>${x6Name(p.tag)}${p.gm?' <small class="mut">GM</small>':''}</span><span class="cond mut">${esc(p.pos)}</span></div>`).join('')||'<p class="mut">Roster to be confirmed.</p>'}</div></div>`).join('')||'<p class="mut">No teams registered yet.</p>';
   $('#x6-signup').hidden=!(x.open&&!lg.length);$('#x6-signup').style.display=$('#x6-signup').hidden?'none':'';
   $('#x6-how').innerHTML=`<ul class="x6-how">${[`One night: ${x6When(x)}`,`League phase: ${x.league_games} games, a different opponent each time`,`Top ${x.bracket.size} in the table go to the knockout`,'Every knockout game is a single game: win or go home','5 skaters and a goalie per team, human players only','Same ability rules as 4v4: 1 per skater by team tier, goalies up to 3','Games count towards your CEHL player rating'].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
   const b=$('#h-six'),age=x6At(x)?(Date.now()-x6At(x))/864e5:0;b.hidden=age>7;
-  if(!b.hidden)b.innerHTML=`<div><b>${esc(ch?ch:x.name)}</b><span>${ch?`<span>Champions</span> · ${esc(x.name)}`:esc(x6When(x))}</span></div><span class="su-go">${ch||lg.length?'Table and bracket':'Register your team'}</span>`,b.href=ch||lg.length?'#sixes/cup':'#sixes/teams';
+  if(!b.hidden)b.innerHTML=`<div><b>${esc(ch?ch:x.name)}</b><span>${ch?`<span>Champions</span> · ${esc(x.name)}`:esc(x6When(x))}</span></div><span class="su-go">${ch||lg.length?'Table and bracket':'Register your team'}</span>`,b.href=ch||lg.length?'#six/table':'#six/teams';
 }
-function x6Stats(){
-  const x=x6On(),L=x.leaders,sk=x6Kind==='sk',lc=k=>LCATS.find(c=>c[0]===k)[2];
-  $('#x6-lead').innerHTML=x.phase==='signup'||x.phase==='scheduled'?'':(sk?[['P','Points'],['G','Goals'],['A','Assists'],['HIT','Hits'],['BLK','Blocks'],['TK','Takeaways']]:[['SVP','Save %'],['SV','Saves']]).map(([k,l])=>`<div class="lbox">${lboard(L[k],lc(k),l,5)}</div>`).join('');
-  const C=(sk?SKC:GKC).filter(c=>c[0]!=='rating'&&c[0]!=='gsax');
-  const R=D.players.filter(p=>((((p.sixes||{})[x.s]||{})[x6Kind])||{}).gp).map(p=>{const d=p.sixes[x.s][x6Kind];return {...d,name:p.name,team:p.sixes[x.s].team,tkgv:d.gv?d.tk/d.gv:d.tk}}).sort((a,b)=>((a[x6Sort]??-1e9)-(b[x6Sort]??-1e9))*x6Dir||a.name.localeCompare(b.name));
-  $('#x6-stats').innerHTML=R.length?`<thead><tr><th>#</th><th>Player</th><th>Team</th>${C.map(([c,l])=>`<th data-k="${c}" style="cursor:pointer"${c===x6Sort?` aria-sort="${x6Dir<0?'descending':'ascending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>${R.map((r,i)=>`<tr><td class="num">${i+1}</td><td>${pbtn(r.name)}</td><td>${x6Team(r.team)}</td>${C.map(([c,,t])=>`<td class="num${c===x6Sort?' sorted':''}">${esc(fmtV(r[c],t))}</td>`).join('')}</tr>`).join('')}</tbody>`:'<tbody><tr><td class="mut" style="text-align:left">Stats appear here once games are played.</td></tr></tbody>';
-}
-$('#x6-stats').onclick=e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;x6Dir=x6Sort===k?-x6Dir:(['gv','ga','gaa'].includes(k)?1:-1);x6Sort=k;x6Stats()};
 function sixes(){
-  if(!D.sixes){SUBS.sixes=null;VIEWS.splice(VIEWS.findIndex(v=>v[0]==='sixes'),1);document.querySelectorAll('[data-v="sixes"]').forEach(a=>a.remove());fitNav();return}
+  if(!D.sixes)return;
   Object.values(x6All()).forEach(x=>SN[x.s]=x.name);X6=X6||D.sixes.current;x6Render()}
 // live 6s registrations from the entry relay (?feed=public -> six:[{season,team,gm,players:[{tag,number,pos,gm}]}])
 let x6Relay=false;
@@ -2207,11 +2214,11 @@ function applyLive6(f){
     x.teams.push({name:t.team,gm:t.gm||'',tier:'',players:t.players||[]});x.standings.push(zeroRow(t.team));x.standings.sort((a,b)=>a.team.localeCompare(b.team)).forEach((r,i)=>r.rank=i+1);ch=true});
   return ch}
 const x6Block=p=>{const e=Object.entries(p.sixes||{});if(!e.length)return '';
-  return `<h4>6s</h4><table><thead><tr><th>Season</th><th>GP</th><th>G</th><th>A</th><th>P</th><th>+/-</th></tr></thead><tbody>${e.map(([s,v])=>v.sk&&v.sk.gp?`<tr><td>${esc(s)}</td><td class="num">${v.sk.gp}</td><td class="num">${v.sk.g}</td><td class="num">${v.sk.a}</td><td class="num">${v.sk.p}</td><td class="num">${esc(fmtV(v.sk.pm,3))}</td></tr>`:'').join('')}</tbody></table>${e.filter(([,v])=>v.gk&&v.gk.gp).map(([s,v])=>`<div class="cond mut" style="font-size:13px">${esc(s)} · G · ${v.gk.gp} GP · ${v.gk.sv} SV · ${esc(fmtV(v.gk.svp,1))} SV%</div>`).join('')}`};
+  return `<h4>6s stats</h4><table><thead><tr><th>Season</th><th>GP</th><th>G</th><th>A</th><th>P</th><th>+/-</th></tr></thead><tbody>${e.map(([s,v])=>v.sk&&v.sk.gp?`<tr><td>${esc(s)}</td><td class="num">${v.sk.gp}</td><td class="num">${v.sk.g}</td><td class="num">${v.sk.a}</td><td class="num">${v.sk.p}</td><td class="num">${esc(fmtV(v.sk.pm,3))}</td></tr>`:'').join('')}</tbody></table>${e.filter(([,v])=>v.gk&&v.gk.gp).map(([s,v])=>`<div class="cond mut" style="font-size:13px">${esc(s)} · G · ${v.gk.gp} GP · ${v.gk.sv} SV · ${esc(fmtV(v.gk.svp,1))} SV%</div>`).join('')}`};
 function x6TeamPanel(name){
   const el=$('#tm-six'),x=x6All()[(D.sixes||{}).current],t=x&&x.teams.find(y=>y.name===name);if(!t){el.innerHTML='';return}
   const r=x.standings.find(y=>y.team===name)||{};
-  el.innerHTML=`<div class="panel x6-team" style="margin-top:16px"><div class="ptitle"><h3>${esc(x.name)}</h3><a href="#sixes/cup" style="margin-left:auto">Table and bracket</a></div><div class="pbody">${r.gp?`<p class="cond">${r.w}-${r.l}${r.otl?'-'+r.otl:''} · ${r.pts} pts · GD ${r.gd>0?'+':''}${r.gd}${x.bracket.champion===name?' · 🏆':''}</p>`:''}${t.players.map(p=>`<div class="x6-p"><span class="num">${p.number??'–'}</span><span>${x6Name(p.tag)}</span><span class="cond mut">${esc(p.pos)}</span></div>`).join('')}</div></div>`}
+  el.innerHTML=`<div class="panel x6-team" style="margin-top:16px"><div class="ptitle"><h3>${esc(x.name)}</h3><a href="#six/table" style="margin-left:auto">Table and bracket</a></div><div class="pbody">${r.gp?`<p class="cond">${r.w}-${r.l}${r.otl?'-'+r.otl:''} · ${r.pts} pts · GD ${r.gd>0?'+':''}${r.gd}${x.bracket.champion===name?' · 🏆':''}</p>`:''}${t.players.map(p=>`<div class="x6-p"><span class="num">${p.number??'–'}</span><span>${x6Name(p.tag)}</span><span class="cond mut">${esc(p.pos)}</span></div>`).join('')}</div></div>`}
 /* 6s team registration */
 $('#s-rows').innerHTML=Array.from({length:11},(_,i)=>`<div class="d-rr"><span class="d-rn num">${i+1}</span><input class="d-r" autocomplete="off" maxlength="32" aria-label="Player ${i+1} gamertag" placeholder="${i?'Gamertag':'Your gamertag'}"><input class="d-rj" type="number" inputmode="numeric" min="1" max="99" aria-label="Player ${i+1} jersey number" placeholder="#"><select class="d-rp" aria-label="Player ${i+1} position">${['C','LW','RW','LD','RD','G'].map((p,k)=>`<option${k===(i<6?i:0)?' selected':''}>${p}</option>`).join('')}</select></div>`).join('');
 $('#sf').addEventListener('submit',async e=>{e.preventDefault();const v=id=>$('#'+id).value.trim(),m=t=>{$('#s-msg').textContent=t},x=x6On();
@@ -2474,7 +2481,7 @@ I18N_PAT.push(
 [/^League phase: (\d+) games, a different opponent each time$/,{cs:'Tabulka: $1 zápasy, pokaždé jiný soupeř',fi:'Sarjavaihe: $1 ottelua, joka kerta eri vastustaja'}],
 [/^(\d+) teams · (\d+) players$/,{cs:'$1 týmů · $2 hráčů',fi:'$1 joukkuetta · $2 pelaajaa'}],
 [/^(.+) is already on another 6s team\.$/,{cs:'$1 už je v jiném týmu 6s.',fi:'$1 on jo toisessa 6s-joukkueessa.'}]);
-Object.entries({"cs":{"6s games":"Zápasy 6s","6s stats":"Statistiky 6s","6s teams":"Týmy 6s","Games":"Zápasy","Table & bracket":"Tabulka a pavouk","Teams & sign-up":"Týmy a přihláška","League table":"Tabulka","Knockout":"Vyřazovací část","Win 2 pts · OT/SO loss 1 pt · then wins, then goal difference":"Výhra 2 b. · prohra v prodl./nájezdech 1 b. · pak výhry, pak rozdíl skóre","When":"Kdy","your time":"vašeho času","League games each":"Zápasů v tabulce na tým","Single game":"Jeden zápas","Register your team":"Přihlásit tým","Complete":"Dokončeno","Seeded from the final league table":"Nasazení podle konečné tabulky","Seeded once every league game is played":"Nasazení po odehrání všech zápasů v tabulce","in the table":"v tabulce","Quarter-final":"Čtvrtfinále","Semi-final":"Semifinále","Final":"Finále","Team of the Tournament":"Tým turnaje","Team of the Tournament so far":"Tým turnaje (zatím)","The draw is posted here once the teams are confirmed.":"Rozlosování zde bude, jakmile budou týmy potvrzeny.","Stats appear here once games are played.":"Statistiky se zobrazí po odehrání zápasů.","Roster to be confirmed.":"Soupiska bude upřesněna.","No teams registered yet.":"Zatím nejsou přihlášeny žádné týmy.","Register your 6s team":"Přihlaste svůj tým 6s","Full teams only: 6 to 11 players, human players only. There is no draft and no free agent list for this tournament. Your roster is shown on this page.":"Pouze celé týmy: 6 až 11 hráčů, jen skuteční hráči. Tento turnaj nemá draft ani seznam volných hráčů. Vaše soupiska se zobrazí na této stránce.","Your roster":"Vaše soupiska","You are player 1. Every player needs a gamertag, a jersey number from 1 to 99 and a position. At least one goalie.":"Vy jste hráč 1. Každý hráč potřebuje herní jméno, číslo dresu 1 až 99 a pozici. Alespoň jeden brankář.","Register my 6s team":"Přihlásit můj tým 6s","Your gamertag":"Vaše herní jméno","How it works":"Jak to funguje","Mixed":"Smíšená","Table and bracket":"Tabulka a pavouk","Every knockout game is a single game: win or go home":"Každý vyřazovací zápas je jen jeden: vyhraj, nebo končíš","5 skaters and a goalie per team, human players only":"5 hráčů v poli a brankář, pouze skuteční hráči","Same ability rules as 4v4: 1 per skater by team tier, goalies up to 3":"Stejná pravidla schopností jako 4v4: 1 na hráče podle úrovně týmu, brankáři až 3","Games count towards your CEHL player rating":"Zápasy se počítají do vašeho hodnocení CEHL","League and knockout games together. 6s games also count towards all-time totals and the player rating, with a scoring multiplier on goals, assists, plus/minus and goals against.":"Zápasy tabulky i vyřazovací části dohromady. Zápasy 6s se počítají i do celkových statistik a do hodnocení hráče, s koeficientem pro góly, asistence, plus/minus a obdržené góly.","Player 1 is you, the GM. Add your gamertag.":"Hráč 1 jste vy, GM. Vyplňte své herní jméno.","A 6s team needs at least 6 players.":"Tým 6s potřebuje alespoň 6 hráčů.","Your roster needs a goalie.":"Soupiska potřebuje brankáře.","Entry ready. Copy it and send it to a league admin on Discord to register.":"Přihláška je připravena. Zkopírujte ji a pošlete správci ligy na Discordu.","Your 6s team is registered.":"Váš tým 6s je přihlášen.","6s registration is closed.":"Přihlášky do 6s jsou uzavřeny.","Something went wrong. Copy your entry below and send it to a league admin on Discord.":"Něco se nepovedlo. Zkopírujte přihlášku níže a pošlete ji správci ligy na Discordu.","Could not reach the entry service. Copy your entry below and send it to a league admin on Discord.":"Služba přihlášek není dostupná. Zkopírujte přihlášku níže a pošlete ji správci ligy na Discordu.","Date to be confirmed":"Datum bude upřesněno"},"fi":{"6s games":"6s-ottelut","6s stats":"6s-tilastot","6s teams":"6s-joukkueet","Games":"Ottelut","Table & bracket":"Taulukko ja kaavio","Teams & sign-up":"Joukkueet ja ilmoittautuminen","League table":"Sarjataulukko","Knockout":"Pudotuspelit","Win 2 pts · OT/SO loss 1 pt · then wins, then goal difference":"Voitto 2 p · tappio JA/RL 1 p · sitten voitot, sitten maaliero","When":"Milloin","your time":"sinun aikaasi","League games each":"Sarjaotteluita per joukkue","Single game":"Yksi ottelu","Register your team":"Ilmoita joukkueesi","Complete":"Valmis","Seeded from the final league table":"Sijoitukset lopullisesta taulukosta","Seeded once every league game is played":"Sijoitetaan, kun kaikki sarjaottelut on pelattu","in the table":"taulukossa","Quarter-final":"Puolivälierä","Semi-final":"Välierä","Final":"Finaali","Team of the Tournament":"Turnauksen joukkue","Team of the Tournament so far":"Turnauksen joukkue (tähän mennessä)","The draw is posted here once the teams are confirmed.":"Otteluohjelma julkaistaan tässä, kun joukkueet on vahvistettu.","Stats appear here once games are played.":"Tilastot näkyvät, kun otteluita on pelattu.","Roster to be confirmed.":"Kokoonpano vahvistetaan myöhemmin.","No teams registered yet.":"Joukkueita ei ole vielä ilmoitettu.","Register your 6s team":"Ilmoita 6s-joukkueesi","Full teams only: 6 to 11 players, human players only. There is no draft and no free agent list for this tournament. Your roster is shown on this page.":"Vain täydet joukkueet: 6–11 pelaajaa, vain oikeita pelaajia. Tässä turnauksessa ei ole varausta eikä vapaiden pelaajien listaa. Kokoonpanosi näkyy tällä sivulla.","Your roster":"Kokoonpanosi","You are player 1. Every player needs a gamertag, a jersey number from 1 to 99 and a position. At least one goalie.":"Olet pelaaja 1. Jokainen pelaaja tarvitsee pelitunnuksen, pelinumeron 1–99 ja pelipaikan. Vähintään yksi maalivahti.","Register my 6s team":"Ilmoita 6s-joukkueeni","Your gamertag":"Pelitunnuksesi","How it works":"Näin se toimii","Mixed":"Sekä että","Table and bracket":"Taulukko ja kaavio","Every knockout game is a single game: win or go home":"Jokainen pudotuspeli on yksi ottelu: voita tai putoa","5 skaters and a goalie per team, human players only":"5 kenttäpelaajaa ja maalivahti, vain oikeita pelaajia","Same ability rules as 4v4: 1 per skater by team tier, goalies up to 3":"Samat kykysäännöt kuin 4v4:ssä: 1 per kenttäpelaaja joukkueen tason mukaan, maalivahdeilla enintään 3","Games count towards your CEHL player rating":"Ottelut vaikuttavat CEHL-arvosanaasi","League and knockout games together. 6s games also count towards all-time totals and the player rating, with a scoring multiplier on goals, assists, plus/minus and goals against.":"Sarja- ja pudotuspelit yhdessä. 6s-ottelut lasketaan myös kaikkien aikojen tilastoihin ja pelaajan arvosanaan, kertoimella maaleille, syötöille, plus/miinukselle ja päästetyille maaleille.","Player 1 is you, the GM. Add your gamertag.":"Pelaaja 1 olet sinä, GM. Lisää pelitunnuksesi.","A 6s team needs at least 6 players.":"6s-joukkue tarvitsee vähintään 6 pelaajaa.","Your roster needs a goalie.":"Kokoonpanosi tarvitsee maalivahdin.","Entry ready. Copy it and send it to a league admin on Discord to register.":"Ilmoittautuminen valmis. Kopioi se ja lähetä liigan ylläpitäjälle Discordissa.","Your 6s team is registered.":"6s-joukkueesi on ilmoitettu.","6s registration is closed.":"6s-ilmoittautuminen on suljettu.","Something went wrong. Copy your entry below and send it to a league admin on Discord.":"Jokin meni vikaan. Kopioi ilmoittautuminen alta ja lähetä se liigan ylläpitäjälle Discordissa.","Could not reach the entry service. Copy your entry below and send it to a league admin on Discord.":"Ilmoittautumispalveluun ei saatu yhteyttä. Kopioi ilmoittautuminen alta ja lähetä se liigan ylläpitäjälle Discordissa.","Date to be confirmed":"Päivämäärä vahvistetaan myöhemmin"}}).forEach(([l,m])=>Object.keys(m).forEach(k=>{if(I18N[l][k]==null)I18N[l][k]=m[k]}));
+Object.entries({"cs":{"4s standings":"Tabulka 4s","6s standings":"Tabulka 6s","6s knockout":"Vyřazovací část 6s","6s schedule":"Rozpis 6s","6s results":"Výsledky 6s","6s Team of the Tournament":"Tým turnaje 6s","6s points leaders":"Přední hráči 6s v bodech","Every 6s game has been played.":"Všechny zápasy 6s jsou odehrány.","6s stats":"Statistiky 6s","6s teams":"Týmy 6s","Games":"Zápasy","Table & bracket":"Tabulka a pavouk","Teams & sign-up":"Týmy a přihláška","League table":"Tabulka","Knockout":"Vyřazovací část","Win 2 pts · OT/SO loss 1 pt · then wins, then goal difference":"Výhra 2 b. · prohra v prodl./nájezdech 1 b. · pak výhry, pak rozdíl skóre","When":"Kdy","your time":"vašeho času","League games each":"Zápasů v tabulce na tým","Single game":"Jeden zápas","Register your team":"Přihlásit tým","Complete":"Dokončeno","Seeded from the final league table":"Nasazení podle konečné tabulky","Seeded once every league game is played":"Nasazení po odehrání všech zápasů v tabulce","in the table":"v tabulce","Quarter-final":"Čtvrtfinále","Semi-final":"Semifinále","Final":"Finále","Team of the Tournament":"Tým turnaje","Team of the Tournament so far":"Tým turnaje (zatím)","The draw is posted here once the teams are confirmed.":"Rozlosování zde bude, jakmile budou týmy potvrzeny.","Stats appear here once games are played.":"Statistiky se zobrazí po odehrání zápasů.","Roster to be confirmed.":"Soupiska bude upřesněna.","No teams registered yet.":"Zatím nejsou přihlášeny žádné týmy.","Register your 6s team":"Přihlaste svůj tým 6s","Full teams only: 6 to 11 players, human players only. There is no draft and no free agent list for this tournament. Your roster is shown on this page.":"Pouze celé týmy: 6 až 11 hráčů, jen skuteční hráči. Tento turnaj nemá draft ani seznam volných hráčů. Vaše soupiska se zobrazí na této stránce.","Your roster":"Vaše soupiska","You are player 1. Every player needs a gamertag, a jersey number from 1 to 99 and a position. At least one goalie.":"Vy jste hráč 1. Každý hráč potřebuje herní jméno, číslo dresu 1 až 99 a pozici. Alespoň jeden brankář.","Register my 6s team":"Přihlásit můj tým 6s","Your gamertag":"Vaše herní jméno","How it works":"Jak to funguje","Mixed":"Smíšená","Table and bracket":"Tabulka a pavouk","Every knockout game is a single game: win or go home":"Každý vyřazovací zápas je jen jeden: vyhraj, nebo končíš","5 skaters and a goalie per team, human players only":"5 hráčů v poli a brankář, pouze skuteční hráči","Same ability rules as 4v4: 1 per skater by team tier, goalies up to 3":"Stejná pravidla schopností jako 4v4: 1 na hráče podle úrovně týmu, brankáři až 3","Games count towards your CEHL player rating":"Zápasy se počítají do vašeho hodnocení CEHL","League and knockout games together. 6s games also count towards all-time totals and the player rating, with a scoring multiplier on goals, assists, plus/minus and goals against.":"Zápasy tabulky i vyřazovací části dohromady. Zápasy 6s se počítají i do celkových statistik a do hodnocení hráče, s koeficientem pro góly, asistence, plus/minus a obdržené góly.","Player 1 is you, the GM. Add your gamertag.":"Hráč 1 jste vy, GM. Vyplňte své herní jméno.","A 6s team needs at least 6 players.":"Tým 6s potřebuje alespoň 6 hráčů.","Your roster needs a goalie.":"Soupiska potřebuje brankáře.","Entry ready. Copy it and send it to a league admin on Discord to register.":"Přihláška je připravena. Zkopírujte ji a pošlete správci ligy na Discordu.","Your 6s team is registered.":"Váš tým 6s je přihlášen.","6s registration is closed.":"Přihlášky do 6s jsou uzavřeny.","Something went wrong. Copy your entry below and send it to a league admin on Discord.":"Něco se nepovedlo. Zkopírujte přihlášku níže a pošlete ji správci ligy na Discordu.","Could not reach the entry service. Copy your entry below and send it to a league admin on Discord.":"Služba přihlášek není dostupná. Zkopírujte přihlášku níže a pošlete ji správci ligy na Discordu.","Date to be confirmed":"Datum bude upřesněno"},"fi":{"4s standings":"4s-sarjataulukko","6s standings":"6s-sarjataulukko","6s knockout":"6s-pudotuspelit","6s schedule":"6s-aikataulu","6s results":"6s-tulokset","6s Team of the Tournament":"6s-turnauksen joukkue","6s points leaders":"6s-pistepörssi","Every 6s game has been played.":"Kaikki 6s-ottelut on pelattu.","6s stats":"6s-tilastot","6s teams":"6s-joukkueet","Games":"Ottelut","Table & bracket":"Taulukko ja kaavio","Teams & sign-up":"Joukkueet ja ilmoittautuminen","League table":"Sarjataulukko","Knockout":"Pudotuspelit","Win 2 pts · OT/SO loss 1 pt · then wins, then goal difference":"Voitto 2 p · tappio JA/RL 1 p · sitten voitot, sitten maaliero","When":"Milloin","your time":"sinun aikaasi","League games each":"Sarjaotteluita per joukkue","Single game":"Yksi ottelu","Register your team":"Ilmoita joukkueesi","Complete":"Valmis","Seeded from the final league table":"Sijoitukset lopullisesta taulukosta","Seeded once every league game is played":"Sijoitetaan, kun kaikki sarjaottelut on pelattu","in the table":"taulukossa","Quarter-final":"Puolivälierä","Semi-final":"Välierä","Final":"Finaali","Team of the Tournament":"Turnauksen joukkue","Team of the Tournament so far":"Turnauksen joukkue (tähän mennessä)","The draw is posted here once the teams are confirmed.":"Otteluohjelma julkaistaan tässä, kun joukkueet on vahvistettu.","Stats appear here once games are played.":"Tilastot näkyvät, kun otteluita on pelattu.","Roster to be confirmed.":"Kokoonpano vahvistetaan myöhemmin.","No teams registered yet.":"Joukkueita ei ole vielä ilmoitettu.","Register your 6s team":"Ilmoita 6s-joukkueesi","Full teams only: 6 to 11 players, human players only. There is no draft and no free agent list for this tournament. Your roster is shown on this page.":"Vain täydet joukkueet: 6–11 pelaajaa, vain oikeita pelaajia. Tässä turnauksessa ei ole varausta eikä vapaiden pelaajien listaa. Kokoonpanosi näkyy tällä sivulla.","Your roster":"Kokoonpanosi","You are player 1. Every player needs a gamertag, a jersey number from 1 to 99 and a position. At least one goalie.":"Olet pelaaja 1. Jokainen pelaaja tarvitsee pelitunnuksen, pelinumeron 1–99 ja pelipaikan. Vähintään yksi maalivahti.","Register my 6s team":"Ilmoita 6s-joukkueeni","Your gamertag":"Pelitunnuksesi","How it works":"Näin se toimii","Mixed":"Sekä että","Table and bracket":"Taulukko ja kaavio","Every knockout game is a single game: win or go home":"Jokainen pudotuspeli on yksi ottelu: voita tai putoa","5 skaters and a goalie per team, human players only":"5 kenttäpelaajaa ja maalivahti, vain oikeita pelaajia","Same ability rules as 4v4: 1 per skater by team tier, goalies up to 3":"Samat kykysäännöt kuin 4v4:ssä: 1 per kenttäpelaaja joukkueen tason mukaan, maalivahdeilla enintään 3","Games count towards your CEHL player rating":"Ottelut vaikuttavat CEHL-arvosanaasi","League and knockout games together. 6s games also count towards all-time totals and the player rating, with a scoring multiplier on goals, assists, plus/minus and goals against.":"Sarja- ja pudotuspelit yhdessä. 6s-ottelut lasketaan myös kaikkien aikojen tilastoihin ja pelaajan arvosanaan, kertoimella maaleille, syötöille, plus/miinukselle ja päästetyille maaleille.","Player 1 is you, the GM. Add your gamertag.":"Pelaaja 1 olet sinä, GM. Lisää pelitunnuksesi.","A 6s team needs at least 6 players.":"6s-joukkue tarvitsee vähintään 6 pelaajaa.","Your roster needs a goalie.":"Kokoonpanosi tarvitsee maalivahdin.","Entry ready. Copy it and send it to a league admin on Discord to register.":"Ilmoittautuminen valmis. Kopioi se ja lähetä liigan ylläpitäjälle Discordissa.","Your 6s team is registered.":"6s-joukkueesi on ilmoitettu.","6s registration is closed.":"6s-ilmoittautuminen on suljettu.","Something went wrong. Copy your entry below and send it to a league admin on Discord.":"Jokin meni vikaan. Kopioi ilmoittautuminen alta ja lähetä se liigan ylläpitäjälle Discordissa.","Could not reach the entry service. Copy your entry below and send it to a league admin on Discord.":"Ilmoittautumispalveluun ei saatu yhteyttä. Kopioi ilmoittautuminen alta ja lähetä se liigan ylläpitäjälle Discordissa.","Date to be confirmed":"Päivämäärä vahvistetaan myöhemmin"}}).forEach(([l,m])=>Object.keys(m).forEach(k=>{if(I18N[l][k]==null)I18N[l][k]=m[k]}));
 function trText(en){
   if(LANG==='en')return en;
   const d=I18N[LANG];
@@ -2734,9 +2741,12 @@ function renderCard(arg){
   const fit=()=>root.querySelectorAll('.cd-echo').forEach(h=>{h.style.fontSize='';const pe=h.parentElement,avail=(pe.classList.contains('cd-pr')||pe.classList.contains('cd-npl'))?pe.clientWidth:1088;let fs=parseFloat(getComputedStyle(h).fontSize);let w=h.scrollWidth;if(w>avail)h.style.fontSize=Math.floor(fs*avail/w*.96)+'px'});
   fit();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit();root.dataset.ready='1'});
 }
+const SIXTO={table:['standings/table','six-table'],cup:['standings/table','six-table'],bracket:['standings/playoffs','six-bracket'],fixtures:['schedule/schedule','six-fixtures'],games:['schedule/schedule','six-fixtures'],results:['schedule/results','six-results'],awards:['awards/totw','six-tott'],teams:['trades/draft','six-teams'],stats:['stats/leaders','']};
+let sixGo='';
 function route(){
   $('#modal').classList.remove('on');
   const [g,s]=parseHash();
+  if(g==='six'||g==='sixes'){const [to,id]=SIXTO[s]||SIXTO.table;sixGo=id;if(s==='stats')ldFmt('6s');location.replace('#'+to);return}
   if(g==='card'){renderCard(s);return}
   if(LEGACY[g]&&!s){location.replace('#'+LEGACY[g]);return}
   const grp=g==='team'?'team':(VIEWS.some(x=>x[0]===g)?g:'home');
@@ -2762,6 +2772,7 @@ function show(grp,sub){
   {const v=document.querySelector('.view.on'),vh=v&&v.querySelector(':scope>.vh');if(vh&&subs.length)vh.after(sn);else $('#main').prepend(sn)}
   if(D){applyMode();if(grp==='rules'){modesRender();abilRender()}}
   if(D&&grp!=='home')window.scrollTo({top:0});
+  if(D&&sixGo){const id=sixGo;sixGo='';setTimeout(()=>{const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})},120)}
   if(D)anim(document.querySelector('.view.on'));
 }
 function anim(root){if(RM||!root)return;root.querySelectorAll('.panel,.lrow,tbody tr,.mini,.prow,.slot,.lcard,.spot,.mv').forEach((el,i)=>{if(i>40)return;el.style.animation='none';void el.offsetWidth;el.style.animation=`rise .5s cubic-bezier(.2,.8,.2,1) ${i*28}ms both`});
@@ -3183,6 +3194,9 @@ body.cardmode>*:not(#cardroot):not(.kit-defs){display:none!important}
 </style>
 <style id="sixcss">
 /* ===== 6s tournament ===== */
+.x6-sec{margin-top:56px;padding-top:30px;border-top:3px solid var(--red);scroll-margin-top:90px}.x6-sec[hidden],body:not(.has6) .x6-only{display:none}.x6-h{align-items:end}.view .x6-h h2{font:800 italic clamp(26px,3.4vw,36px)/1 "Saira Condensed",sans-serif;text-transform:uppercase}.x6-only{margin-top:4px}
+.ld-top{display:flex;gap:10px;flex-wrap:wrap}
+.h-tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin-bottom:16px}.h-tables .panel{margin:0}.h-tables .panel[hidden],.h4-grid .panel[hidden]{display:none}
 .x6-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:6px}
 .seg[hidden]{display:none!important}.x6-hero>div:first-child{grid-column:span 2}.x6-hero b{overflow-wrap:anywhere}
 .x6-champ{display:flex;align-items:center;gap:18px;padding:20px;margin-bottom:14px;border-radius:4px;border-bottom:4px solid var(--red);background:linear-gradient(110deg,var(--black) 0 45%,color-mix(in srgb,var(--tc) 60%,#000))}
