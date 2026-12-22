@@ -10,6 +10,7 @@ and writes the site data file. Everything season-specific is read from the sheet
   Moves        trades / signings / releases
   Draft Picks  draft board for the season named in B2
   Draft Entries  public sign-up rows (the private Reserved tab is never read)
+  6s ...       the 6v6 tournaments (see scripts/sixes.py); separate competition, shared player rating
 
 Usage: python3 scripts/build_data.py <workbook.xlsx> [admin.json] [out.json]
 """
@@ -18,7 +19,7 @@ import statistics as st
 import numpy as np
 import openpyxl
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import tagmatch
+import tagmatch, sixes
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'CHL.xlsx'
 ADMIN = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', 'data', 'admin.json')
@@ -167,6 +168,29 @@ for r in wb['Goalies'].iter_rows(min_row=5, values_only=True):
     gid = clean(r[0])
     gk.append(dict(gid=gid, p=pname(r[1]), sv=num(r[2]), sa=num(r[3]), ga=num(r[4]) if r[4] is not None else num(r[3]) - num(r[2]),
                    team=tname(r[6]), wk=row_week(gid, r[8]), season=clean(r[9]) or gid.split('-')[0], stage=row_stage(gid, r[10]), pos='G'))
+# ---------- 6s tournaments: own tables and stats, same players ----------
+_known = list(dict.fromkeys(canon.values()))
+MATCH6 = []
+def pname6(t):
+    t = clean(t); m = tagmatch.match(t, _known, admin.get('aliases'), admin.get('not_same', []))
+    if m and tagmatch.norm(m) != tagmatch.norm(t) and (t, m) not in MATCH6: MATCH6.append((t, m))
+    return m or pname(t)
+SIX = sixes.load(wb, tname, pname6)
+_tb6 = (admin.get('sixes') or {}).get('tiebreak', {})
+for S6 in SIX.values():
+    S6['table'] = sixes.standings(S6, disp, _tb6.get(S6['s'], ()))
+    S6['bracket'] = sixes.bracket(S6, S6['table'], disp)
+    S6['mult'], S6['measured'] = sixes.multiplier(S6, sk)
+    strength[S6['s']] = {r['key']: (r['pct'] if r['gp'] else .5) for r in S6['table']}
+    for g in S6['games']:
+        if g['done']: gmeta[g['id']] = dict(g, season=S6['s'], week=1)
+sk4, gk4 = list(sk), list(gk)      # 4v4 rows only: every benchmark below is set on these, so 6s games can't shift 4v4 ratings
+for S6 in SIX.values(): sk += S6['sk']; gk += S6['gk']
+def sorder(s):
+    # place of a season in time: a 6s season sits just after the 4v4 season it is "Rated after"
+    return (snum(SIX[s]['after']) if s in SIX and SIX[s]['after'] else snum(clean(s).replace('6S', '')) - 1) + 0.5 if sixes.is_six(s) else snum(s)
+def mult6(r): return SIX[r['season']]['mult'] if r.get('x6') else 1.0
+
 for row in sk + gk:
     row['grp'] = posgrp(row['pos'])
     g = gmeta.get(row['gid'], {})
@@ -182,13 +206,14 @@ def _tp_op(row):
     return strength[row['season']].get(row['team'], .5), strength[row['season']].get(opp, .5)
 BENCH = {}
 for grp in 'CWD':
-    rows = [(r, c) for r in sk if posgrp(r['pos']) == grp for c in [_tp_op(r)] if c]
+    rows = [(r, c) for r in sk4 if posgrp(r['pos']) == grp for c in [_tp_op(r)] if c]
     if len(rows) < 10: continue
     X = np.array([[1, c[0], c[1]] for _, c in rows])
     BENCH[grp] = {m: np.linalg.lstsq(X, np.array([r[m] for r, _ in rows]), rcond=None)[0] for m in MET}
 for r in sk:
     grp = posgrp(r['pos']); c = _tp_op(r)
-    raw = 3*r['g'] + 2*r['a'] + 0.9*r['blk'] + 0.7*r['tk'] + 0.25*r['hit'] + 0.5*r['pm'] - 0.6*r['gv']
+    k6 = mult6(r)   # 6s scoring multiplier: goals, assists and +/- only
+    raw = k6 * (3*r['g'] + 2*r['a'] + 0.5*r['pm']) + 0.9*r['blk'] + 0.7*r['tk'] + 0.25*r['hit'] - 0.6*r['gv']
     if grp in BENCH and c:
         b = BENCH[grp]
         ex = {m: b[m][0] + b[m][1]*c[0] + b[m][2]*c[1] for m in MET}
@@ -204,23 +229,24 @@ for r in sk:
     w = sum(max(m['psec'], 1) for m in mates)
     _lm[id(r)] = LM * sum(m['raw'] * max(m['psec'], 1) for m in mates) / w if (mates and w) else 0.0
 for r in sk: r['raw'] -= _lm[id(r)]
-LG_GA_PER_SA = sum(r['ga'] for r in gk) / max(1, sum(r['sa'] for r in gk))
+LG_GA_PER_SA = sum(r['ga'] for r in gk4) / max(1, sum(r['sa'] for r in gk4))
 LG_SVP = 1 - LG_GA_PER_SA
 for r in gk:
     r['gsax'] = r['sa'] * LG_GA_PER_SA - r['ga']
-    svp = r['sv'] / r['sa'] if r['sa'] else LG_SVP
-    r['raw'] = (r['gsax'] + 0.06 * r['sv'] + 4 * (svp - LG_SVP)) * r['m']
+    ga = r['ga'] * mult6(r)   # in 6s a goal against costs the goalie less by the same multiplier
+    svp = (r['sa'] - ga) / r['sa'] if r.get('x6') and r['sa'] else r['sv'] / r['sa'] if r['sa'] else LG_SVP
+    r['raw'] = (r['sa'] * LG_GA_PER_SA - ga + 0.06 * r['sv'] + 4 * (svp - LG_SVP)) * r['m']
 
 allrows = sk + gk
 for grp in 'CWDG':
-    vals = [r['raw'] for r in allrows if r['grp'] == grp]
+    vals = [r['raw'] for r in sk4 + gk4 if r['grp'] == grp]
     if not vals: continue
     mu, sd = st.mean(vals), (st.pstdev(vals) or 1)
     for r in allrows:
         if r['grp'] == grp: r['gr'] = max(50, min(99, 80 + 7 * (r['raw'] - mu) / sd))
 
 # ---------- weekly ratings ----------
-WEEKS = sorted({(r['season'], r['wk']) for r in allrows} | {(g['season'], g['week']) for g in results}, key=lambda x: (snum(x[0]), x[1]))
+WEEKS = sorted({(r['season'], r['wk']) for r in allrows} | {(g['season'], g['week']) for g in results}, key=lambda x: (sorder(x[0]), x[1]))
 adj = collections.defaultdict(list)
 for a in admin.get('adjustments', []): adj[(a['season'], int(a['week']))].append(a)
 BASE_GP, UP, DOWN, DECAY = 6, 3, -5, -1
@@ -392,13 +418,18 @@ for p in players:
                               team=main_team(srs or prs))
             if prs:
                 seasons[s]['po'] = dict(sk=agg([r for r in prs if r['grp'] != 'G']), gk=agg([r for r in prs if r['grp'] == 'G']))
+    six_s = {}
+    for s in SIX:
+        srs = [r for r in rs if r['season'] == s and r['stage'] == 'Regular']; prs = [r for r in rs if r['season'] == s and r['stage'] != 'Regular']
+        if srs or prs:
+            six_s[s] = dict(team=main_team(srs + prs), sk=agg([r for r in srs + prs if r['grp'] != 'G']), gk=agg([r for r in srs + prs if r['grp'] == 'G']))
     team = roster_team.get(p) or 'Free Agent'
     ph = (hist_G if grp == 'G' else hist_S)[p]
     stt = (state_G if grp == 'G' else state_S)[p]
     best = max(rs, key=lambda r: r['gr'])
     plist.append(dict(name=p, team=disp(team), grp=grp, pos=POSNAME[grp], style=playstyle(p),
                       rating=stt['rating'], gp=len(stt['games']), type=roster_type.get(p, ''), status=roster_status.get(p, ''),
-                      hist=ph, seasons=seasons, posplayed=dict(collections.Counter(r['pos'] for r in rs)),
+                      hist=ph, seasons=seasons, **(dict(sixes=six_s) if six_s else {}), posplayed=dict(collections.Counter(r['pos'] for r in rs)),
                       best=dict(id=best['gid'], gr=round(best['gr'], 1), line=line(best)),
                       peak=max([h['r'] for h in ph if h['r'] is not None], default=None),
                       avg_gr=round(st.mean(r['gr'] for r in rs), 1),
@@ -408,7 +439,7 @@ for p in players:
                                           gk=agg([r for r in rs if r['grp'] == 'G' and r['stage'] != 'Regular']))),
                       games=[dict(id=r['gid'], s=r['season'], w=r['wk'], pos=r['pos'], gr=round(r['gr'], 1), line=line(r),
                                   po=r['stage'] != 'Regular')
-                             for r in sorted(rs, key=lambda r: (snum(r['season']), r['wk'], r['gid']))],
+                             for r in sorted(rs, key=lambda r: (sorder(r['season']), r['wk'], r['gid']))],
                       jersey=JERSEY.get(p.lower())))
 # rostered players with no games yet still get a profile (team and jersey show straight away)
 have = {x['name'].lower() for x in plist}
@@ -463,9 +494,9 @@ def leaders(scope):
                 SVP=top('svp', 'gk', cond=lambda d: d.get('gp', 0) >= mn), SV=top('sv', 'gk'), GSAX=top('gsax', 'gk'))
 
 # ---------- team of the week / season ----------
-def best_lineup(rows, key, exclude=()):
+def best_lineup(rows, key, exclude=(), slots='CWDG'):
     out = []; used = set(exclude)
-    for grp in 'CWDG':
+    for grp in slots:
         c = collections.defaultdict(list)
         for r in rows:
             if r['grp'] == grp and r['p'] not in used: c[r['p']].append(r)
@@ -480,6 +511,7 @@ def best_lineup(rows, key, exclude=()):
 IMPACT = lambda g: sum(r['gr'] - 60 for r in g)
 totw = []
 for (s, w) in WEEKS:
+    if s in SIX: continue      # 6s has its own team of the tournament
     rs = [r for r in allrows if r['season'] == s and r['wk'] == w and r['stage'] == 'Regular']
     if rs:
         t1 = best_lineup(rs, IMPACT)
@@ -500,8 +532,9 @@ def last_delta(x):
     return h['d'] if h and (h['s'], h['w']) == last else 0
 power = [dict(name=x['name'], team=x['team'], pos=x['pos'], rating=x['rating'], d=last_delta(x))
          for x in sorted([x for x in plist if x['rating'] is not None], key=lambda x: (-x['rating'], x['name'].lower()))][:15]
-last_is_po = bool(last[1]) and all(g['stage'] != 'Regular' for g in results if (g['season'], g['week']) == last)
-rating_week = dict(s=last[0], w=last[1], label=('Playoffs' if last_is_po else f'Week {last[1]}'))
+last4 = next((k for k in reversed(RWEEKS) if k[0] not in SIX), (CUR, 0))   # latest 4v4 week
+last_is_po = bool(last[1]) and last[0] not in SIX and all(g['stage'] != 'Regular' for g in results if (g['season'], g['week']) == last)
+rating_week = dict(s=last[0], w=last[1], label=('Tournament' if last[0] in SIX else 'Playoffs' if last_is_po else f'Week {last[1]}'))
 
 # ---------- fixtures (sheet Fixtures tab + admin.json) ----------
 fixtures, _fk = [], set()
@@ -664,19 +697,49 @@ for s in SEASONS:
             if x['seasons'].get(s, {}).get('team') == ch: _tro(x['name'], 'champion', s, 'Champion')
 for t in totw:
     for x in t['team'] + (t.get('team2') or []): _tro(x['name'], 'totw', t['s'], 'Team of the Week', t['w'])
+
+# ---------- 6s output ----------
+def six_leaders(s):
+    rows = [(x['name'], x['sixes'][s]['team'], x['sixes'][s]['sk'], x['sixes'][s]['gk']) for x in plist if s in x.get('sixes', {})]
+    def top(key, src='sk', n=10):
+        c = [(nm, tm, d[key]) for nm, tm, a, b in rows for d in [a if src == 'sk' else b] if d.get('gp') and d.get(key) is not None]
+        c.sort(key=lambda t: (-t[2], t[0].lower())); return [dict(name=a, team=b, v=round(v, 3)) for a, b, v in c[:n]]
+    return dict(G=top('g'), A=top('a'), P=top('p'), PM=top('pm'), HIT=top('hit'), BLK=top('blk'), TK=top('tk'), SVP=top('svp', 'gk'), SV=top('sv', 'gk'))
+def six_out(S):
+    s = S['s']; rows = [r for r in allrows if r['season'] == s]; ids = {r['gid'] for r in rows}
+    done = [g for g in S['games'] if g['done']]; champ = S['bracket']['champion']
+    tott = best_lineup(rows, IMPACT, slots=sixes.SLOTS) if rows else []
+    if champ:
+        for x in tott: _tro(x['name'], 'tott6', s, f"{S['name']} Team of the Tournament")
+        for x in plist:
+            if x.get('sixes', {}).get(s, {}).get('team') == champ: _tro(x['name'], 'champion6', s, f"{S['name']} champion")
+        gl = [r for r in six_leaders(s)['G'] if r['v'] > 0]
+        for r in gl:
+            if r['v'] == gl[0]['v']: _tro(r['name'], 'goals6', s, f"{S['name']} top goal scorer")
+    regs = {t['key'] for t in S['teams']}
+    teams = [dict(name=disp(t['key']), gm=t['gm'], tier=t['tier'], players=t['players']) for t in S['teams']]
+    teams += [dict(name=r['team'], gm='', tier='', players=[]) for r in S['table'] if r['key'] not in regs]
+    return dict(s=s, name=S['name'], date=S['date'], start=S['start'], open=S['open'], league_games=S['league_games'], playoff_teams=S['playoff_teams'],
+                phase='complete' if champ else 'live' if done else 'scheduled' if S['games'] else 'signup',
+                rating=dict(setting=S['mult_setting'], used=round(S['mult'], 3), measured=S['measured'], after=S['after']),
+                teams=teams, standings=[{k: v for k, v in r.items() if k != 'key'} for r in S['table']],
+                games=[dict(g, home=disp(g['home']), away=disp(g['away']), forfeit=bool(g['done'] and g['hs'] + g['as_'] == 1 and g['id'] not in ids)) for g in S['games']],
+                bracket=S['bracket'], leaders=six_leaders(s), tott=tott)
+_keys6 = sorted(SIX, key=lambda s: snum(s[1:]))
+six_data = dict(current=_keys6[-1], seasons={s: six_out(SIX[s]) for s in _keys6}, matched=[dict(typed=a, player=b) for a, b in MATCH6]) if SIX else None
 for x in plist: x['trophies'] = TROPHY.get(x['name'], [])
 
 out = dict(
     formats=admin.get('formats', {}), ability_rules=admin.get('ability_rules'), entry_url=admin.get('entry_url', ''),
     kits=admin.get('kits', {}), trophies=SEASON_WINNERS, league={s: league_numbers(s) for s in SEASONS},
     updated=datetime.date.today().isoformat(), built_at=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-    current=CUR, next=nxt, phase=phase, week=last[1] if last[0] == CUR else (reg_weeks[-1] if reg_weeks else 0),
+    current=CUR, next=nxt, phase=phase, week=last4[1] if last4[0] == CUR else (reg_weeks[-1] if reg_weeks else 0),
     reg_week=reg_weeks[-1] if reg_weeks else 0, rating_week=rating_week,
     teams=[disp(t) for t in CUR_TEAMS], standings={s: STAND[s] for s in SEASONS},
     results=[dict(id=g['id'], s=g['season'], w=g['week'], home=disp(g['home']), hs=g['hs'], away=disp(g['away']), as_=g['as_'],
                   dec=g['dec'], stage=g['stage'], forfeit=(g['hs'] + g['as_'] == 1 and g['id'] not in {r['gid'] for r in allrows}))
              for g in results],
-    fixtures=fixtures, playoffs=PLAYOFFS,
+    fixtures=fixtures, playoffs=PLAYOFFS, sixes=six_data,
     leaders={**{s: leaders(s) for s in SEASONS + ['ALL']}, **{s + '-PO': leaders(s + '-PO') for s in PLAYOFFS if PLAYOFFS[s]['started']}},
     players=plist, totw=totw, tots=tots, topo=topo, risers=risers, fallers=fallers, power=power,
     moves=moves, picks=dict(picks), history=history, draft=draft, pool=pool,

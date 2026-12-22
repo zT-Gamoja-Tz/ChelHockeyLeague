@@ -59,7 +59,8 @@
     "seasons": {
       "S1": "4v4",
       "S2": "4v4",
-      "S3": "4v4"
+      "S3": "4v4",
+      "6S3": "6v6"
     },
     "modes": {
       "4v4": {
@@ -89,12 +90,12 @@
         ]
       },
       "6v6": {
-        "status": "Coming soon",
+        "status": "6s Season 3",
         "onice": "5 skaters + 1 goalie",
         "positions": "C · W · W · D · D · G",
         "roster": "Up to 11 registered players per team",
-        "teams": "Team of the Week / Season: C · W · W · D · D · G",
-        "notes": "All other rules follow the CEHL rulebook.",
+        "teams": "Team of the Tournament: C · W · W · D · D · G",
+        "notes": "6s runs as a tournament: a league phase, then single-game knockout. All other rules follow the CEHL rulebook.",
         "extra": [
           [
             "Abilities",
@@ -114,11 +115,11 @@
           ],
           [
             "Ratings",
-            "Same model as 4v4, grouped C · W · D · G"
+            "Shared with 4v4, with a scoring multiplier on 6s games"
           ],
           [
             "Dual entry",
-            "Players may play a 4v4 and a 6v6 season at the same time"
+            "Players may play 4v4 and 6s at the same time"
           ]
         ]
       }
@@ -152,5 +153,8 @@
     "goalies": "Max 3 abilities, any colour, every tier"
   },
   "entry_url": "https://script.google.com/macros/s/AKfycbxp33PQayAkWZeqGkhmwKMWzjRGMyrTb_Hz7xLuL3UkhACdY5kPTzXCQJ-Q0hnyyntZ7g/exec",
-  "discord": "https://discord.gg/Ta8H2gxk9n"
+  "discord": "https://discord.gg/Ta8H2gxk9n",
+  "sixes": {
+    "tiebreak": {}
+  }
 }

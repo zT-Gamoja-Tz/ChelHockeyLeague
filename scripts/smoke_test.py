@@ -78,6 +78,32 @@ with sync_playwright() as p:
         if D.get('next') and not pg.query_selector(f'#st-seg button[data-k="{D["next"]["s"]}"]'): fail(f'{tag} standings has no {D["next"]["s"]} tab')
         for v in ('schedule/schedule', 'stats/skaters', 'stats/goalies', 'awards/totw', 'awards/tots', 'standings/history', 'trades/trades', 'rules/book'):
             go(v, 500)
+        # 6s: every season's table, bracket, games, stats and rosters
+        SX = D.get('sixes')
+        if not SX:
+            if pg.query_selector('#nav a[data-v="sixes"]'): fail(f'{tag} 6s menu shows but there is no 6s data')
+        else:
+            x = SX['seasons'][SX['current']]
+            go('sixes/cup'); up = lambda s: text(s).upper()
+            for r in x['standings']:
+                if r['team'].upper() not in up('#x6-table'): fail(f'{tag} 6s table missing {r["team"]}')
+            for r in x['bracket']['rounds']:
+                for t in r['ties']:
+                    for n in (t['a'], t['b']):
+                        if n and n.upper() not in up('#x6-br'): fail(f'{tag} 6s bracket missing {n}')
+            if x['bracket']['champion'] and x['bracket']['champion'].upper() not in up('#x6-info'): fail(f'{tag} 6s champion not shown')
+            if pg.evaluate('document.documentElement.scrollWidth>innerWidth'): fail(f'{tag} 6s page is wider than the screen')
+            go('sixes/games')
+            for g in x['games']:
+                if g['home'] and g['away'] and (g['done'] or g['stage'] == 'Regular') and g['id'].upper() not in up('#x6-games'): fail(f'{tag} 6s games missing {g["id"]}')
+            go('sixes/stats')
+            n6 = sum(1 for p in D['players'] if (p.get('sixes', {}).get(x['s'], {}).get('sk') or {}).get('gp'))
+            if n6 and len(pg.query_selector_all('#x6-stats tbody tr')) != n6: fail(f'{tag} 6s stats table should list {n6} skaters')
+            go('sixes/teams')
+            for t in x['teams']:
+                for pl in t['players']:
+                    if pl['tag'] not in text('#x6-teams'): fail(f'{tag} 6s roster missing {pl["tag"]} ({t["name"]})')
+            if bool(pg.query_selector('#sf') and pg.is_visible('#sf')) != (x['open'] and not any(g['stage'] == 'Regular' for g in x['games'])): fail(f'{tag} 6s sign-up form visibility is wrong')
         # every player card and team page renders, and shows the Players-tab team and jersey
         bad = pg.evaluate("""() => { const out = [];
             const {D, openCard, closeCard} = window.CEHL;
@@ -94,6 +120,8 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 1200, 'height': 675}); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     cards = ['t', 'n', 'f'] + (['r/' + latest['id']] if latest else [])
+    if D.get('sixes'):
+        x = D['sixes']['seasons'][D['sixes']['current']]; cards += ['x/f', 'x/s', 'x/b', 'x/t'] + ['x/r/' + g['id'] for g in x['games'] if g['done']][-1:]
     for c in cards:
         pg.goto(BASE + '#card/' + c)
         try: pg.wait_for_selector('#cardroot[data-ready]', timeout=15000)

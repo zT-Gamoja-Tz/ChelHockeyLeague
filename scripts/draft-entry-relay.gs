@@ -32,6 +32,10 @@
  * max 3 entries per Discord name per 6 hours, max 20 entries per 10 minutes overall,
  * and every field is length-limited and stripped of Discord formatting and mentions.
  *
+ * 6s tournaments: the 6s form sends kind '6S'. The whole roster (6 to 11 players) goes on the "6s Teams" tab, one row per
+ * player. It never touches Draft Entries or the draft pool. Registration is accepted only while the season's Sign-ups cell on
+ * "6s Setup" says Open and no 6s game has been drawn for it. Rosters are public (tag, number, position); Discord names are not.
+ *
  * Setup (once):
  *   - Open the season sheet > Extensions > Apps Script, paste this file, save.
  *   - Project settings > Script properties > add:
@@ -56,6 +60,7 @@ function doPost(e) {
     // ---- spam protection ----
     if (d.website) return json_({ ok: true });                       // honeypot: hidden field only bots fill in
     if (Number(d.ms) < 4000) return json_({ ok: true });              // form filled in under 4 seconds: a bot
+    if (d.kind === '6S') return six_(d);
     const clean = (v, n) => String(v || '').replace(/[`*_~|<>@#\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
     const POS = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
     const entry = {
@@ -140,6 +145,72 @@ function doPost(e) {
   }
 }
 
+/* ---------- 6s team registration ---------- */
+const SIX_TEAMS = '6s Teams', SIX_SETUP = '6s Setup', SIX_GAMES = '6s Games', SIX_MIN = 6, SIX_MAX = 11;   // headings on row 4
+function sixRows_(ss, name) {
+  const sh = ss.getSheetByName(name);
+  return sh && sh.getLastRow() > 4 ? sh.getRange(5, 1, sh.getLastRow() - 4, sh.getLastColumn()).getValues() : [];
+}
+function six_(d) {
+  const clean = (v, n) => String(v || '').replace(/[`*_~|<>@#\\]/g, '').replace(/^[=+]+/, '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const POS = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
+  const season = /^6S\d{1,2}$/.test(d.season) ? d.season : '', teamName = clean(d.team, 40), discord = clean(d.discord, 40), platform = clean(d.platform, 20);
+  if (!season || !teamName || !discord) return json_({ ok: false, error: 'missing' });
+  const known = names_(data_()), tags = {}, nums = {}, players = [];
+  for (const r of (Array.isArray(d.players) ? d.players : []).slice(0, SIX_MAX)) {
+    const typed = clean(r && r.tag, 32), n = Math.round(Number(r && r.number));
+    if (!typed) continue;
+    const tag = matchTag_(typed, known) || typed;
+    if (!(n >= 1 && n <= 99)) return json_({ ok: false, error: 'number' });
+    if (tags[norm_(tag)] || nums[n]) return json_({ ok: false, error: 'repeat' });
+    tags[norm_(tag)] = 1; nums[n] = 1;
+    players.push({ tag: tag, typed: typed, number: n, pos: POS.indexOf(r.pos) >= 0 ? r.pos : '' });
+  }
+  if (players.length < SIX_MIN || !players.some(p => p.pos === 'G')) return json_({ ok: false, error: 'missing' });
+  const cache = CacheService.getScriptCache(), burst = Number(cache.get('burst') || 0);
+  if (burst >= 20) return json_({ ok: false, error: 'busy' });
+  const dk = 'd:' + norm_(discord), dn = Number(cache.get(dk) || 0);
+  if (dn >= 3) return json_({ ok: false, error: 'limit' });
+  cache.put('burst', String(burst + 1), 600); cache.put(dk, String(dn + 1), 21600);
+
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SIX_TEAMS);
+    const set = sixRows_(ss, SIX_SETUP).find(r => String(r[0]).trim() === season);
+    const drawn = sixRows_(ss, SIX_GAMES).some(r => String(r[1]).trim() === season);
+    if (!sh || !set || String(set[8]).trim().toLowerCase() !== 'open' || drawn) return json_({ ok: false, error: 'closed' });
+    const mine = sixRows_(ss, SIX_TEAMS).filter(r => String(r[1]).trim() === season);
+    if (mine.some(r => norm_(r[2]) === norm_(teamName))) return json_({ ok: false, error: 'team' });
+    const clash = players.find(p => mine.some(r => norm_(r[4]) === norm_(p.tag)));
+    if (clash) return json_({ ok: false, error: 'taken', who: clash.typed });
+    const now = new Date();
+    const rows = players.map((p, i) => [now, season, teamName, i ? 'Player' : 'GM', p.tag, p.number, p.pos, platform, i ? '' : discord, '', '',
+      norm_(p.typed) !== norm_(p.tag) ? 'Matched existing player (entered as ' + p.typed + ')' : '']);
+    const at = Math.max(5, sh.getLastRow() + 1);
+    sh.getRange(at, 1, rows.length, rows[0].length).setValues(rows);
+    cache.remove('feed');
+    let posted;
+    try {
+      posted = send_({ title: ('🏒 ' + teamName + ' have entered ' + (String(set[1]).trim() || '6s')).slice(0, 256),
+        description: players.map((p, i) => '**' + (p.pos || '-') + '** ' + p.tag + ' #' + p.number + (i ? '' : ' · GM')).join('\n') + '\n\nchelhockeyleague.com/#sixes/teams',
+        color: 0xFF2D6F, footer: { text: '6s team registration' } });
+    } catch (err) { posted = { ok: false, why: String(err).slice(0, 120) }; }
+    sh.getRange(at, 11).setValue(posted.ok ? 'Yes' : 'Failed: ' + posted.why);
+  } finally { lock.releaseLock(); }
+  return json_({ ok: true });
+}
+/** Public 6s rosters for the website: no Discord names. */
+function sixFeed_() {
+  const t = {}, out = [];
+  sixRows_(SpreadsheetApp.getActiveSpreadsheet(), SIX_TEAMS).forEach(r => {
+    const s = String(r[1]).trim(), team = String(r[2]).trim(), tag = String(r[4]).trim(); if (!s || !team || !tag) return;
+    const k = s + '|' + norm_(team); if (!t[k]) { t[k] = { season: s, team: team, gm: '', players: [] }; out.push(t[k]); }
+    const gm = String(r[3]).trim().toUpperCase() === 'GM'; if (gm) t[k].gm = tag;
+    t[k].players.push({ tag: tag, number: Number(r[5]) || null, pos: String(r[6]).trim(), gm: gm });
+  });
+  return out;
+}
+
 /** Time-driven: posts the next queued draft entry (a GM's reserved player) as a normal "has entered the draft" post.
  *  One post per run, current season only, in sheet order. Rows go Queued / Not posted -> Yes (or Failed, not retried). */
 function postQueued() {
@@ -198,7 +269,7 @@ function doGet(e) {
                  team: r[1] === 'GM' ? String(r[7] || '').trim() : '', season: String(r[9] || '').trim() });
     });
   }
-  const body = JSON.stringify({ ok: true, entries: out, at: new Date().toISOString() });
+  const body = JSON.stringify({ ok: true, entries: out, six: sixFeed_(), at: new Date().toISOString() });
   cache.put('feed', body, 60);
   return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
 }
@@ -325,6 +396,12 @@ function postDiscord_(entry) {
       color: 0xFB3449, footer: { text: 'Draft pool' }
     };
   }
+  return send_(embed);
+}
+
+/** Sends one embed to #draft-entries. */
+function send_(embed) {
+  const url = PropertiesService.getScriptProperties().getProperty('DISCORD_WEBHOOK_ENTRIES');
   // Preferred route: hand the post to GitHub, which posts it to #draft-entries (Discord often blocks Google's shared servers).
   const gh = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
   if (gh) {
@@ -336,6 +413,7 @@ function postDiscord_(entry) {
     const c = r.getResponseCode();
     return { ok: c === 204, via: 'GitHub', why: 'GitHub HTTP ' + c + ' ' + String(r.getContentText() || '').slice(0, 100) };
   }
+  if (!url) return { ok: false, why: 'no webhook or GitHub token set' };
   const send = () => UrlFetchApp.fetch(url, {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     payload: JSON.stringify({ username: 'CEHL Entries', embeds: [embed], allowed_mentions: { parse: [] } })

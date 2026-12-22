@@ -148,7 +148,7 @@ lastrows = collections.defaultdict(set)
 for gid, g in sheet_res.items():
     if (g['s'], g['w']) == (rw['s'], rw['w']): lastrows[gid]
 latest_s = max((g for g in sheet_res.values() if g['s'] == cur), key=lambda g: g['w'], default=None)
-if latest_s and (rw['s'], rw['w']) != (cur, latest_s['w']) and any(gid for gid, g in sheet_res.items() if g['s'] == cur and g['w'] == latest_s['w'] and rows.get(gid)):
+if latest_s and not rw['s'].startswith('6S') and (rw['s'], rw['w']) != (cur, latest_s['w']) and any(gid for gid, g in sheet_res.items() if g['s'] == cur and g['w'] == latest_s['w'] and rows.get(gid)):
     err(f'Ratings stop at {rw["s"]} week {rw["w"]} but stats exist for week {latest_s["w"]}')
 for p in D['players']:
     if p['rating'] is None or not p['hist']: continue
@@ -202,6 +202,111 @@ if len(D['pool']) != len(entries - taken): err(f'Draft pool shows {len(D["pool"]
 if D.get('next'):
     gm = {c(r[7]) for r in wb['Draft Entries'].iter_rows(min_row=2, values_only=True) if r and c(r[1]) == 'GM' and c(r[9]) == D['next']['s'] and c(r[7])}
     if {disp(t) for t in gm} != set(D['next']['teams']): err(f'{D["next"]["s"]} registered teams {sorted(gm)} do not match the site {D["next"]["teams"]}')
+
+# ---- 9b. 6s tournaments: re-read the 6s tabs and compare ----
+SX = D.get('sixes')
+if '6s Setup' in wb.sheetnames:
+    def rows6(tab):
+        if tab not in wb.sheetnames: err(f'{tab} tab is missing'); return []
+        return [(i, r) for i, r in enumerate(wb[tab].iter_rows(min_row=5, values_only=True), start=5) if r and c(r[0])]
+    is_n = lambda v: isinstance(v, (int, float))
+    _tab = {low(r[0]) for r in wb['Players'].iter_rows(min_row=5, values_only=True) if r and c(r[0])}
+    _base = [n for n, p in P.items() if p['seasons'] or low(n) in _tab]      # 4v4 names only, as build_data.py matches against
+    _p6 = lambda t: tagmatch.match(t, _base, admin.get('aliases'), admin.get('not_same', [])) or c(t)
+    setup6 = {c(r[0]): r for _, r in rows6('6s Setup')}
+    if set(setup6) != set((SX or {}).get('seasons', {})): err(f'6s seasons on the site {sorted((SX or {}).get("seasons", {}))} do not match 6s Setup {sorted(setup6)}')
+    g6, reg6, seen_reg = {}, collections.defaultdict(lambda: collections.defaultdict(list)), {}
+    for i, r in rows6('6s Teams'):
+        s, team, tag = c(r[1]), disp(r[2]), c(r[4])
+        if s not in setup6: err(f'6s Teams row {i}: season "{s}" is not in 6s Setup'); continue
+        k = (s, low(_p6(tag)))
+        if k in seen_reg: err(f'6s Teams row {i}: {tag} is already registered for {seen_reg[k]}')
+        seen_reg[k] = team; reg6[s][team].append((tag, r[5], c(r[6])))
+        if not is_n(r[5]) or not 1 <= r[5] <= 99: err(f'6s Teams row {i}: {tag} has no jersey number from 1 to 99')
+    for i, r in rows6('6s Games'):
+        gid, s = c(r[0]), c(r[1])
+        if gid in g6: err(f'6s Games row {i}: duplicate game ID {gid}')
+        if not re.fullmatch(r'6S\d+-G\d+', gid) or gid.split('-')[0] != s: err(f'6s Games row {i}: ID "{gid}" should be {s or "6S#"}-G#')
+        if s not in setup6: err(f'{gid}: season "{s}" is not in 6s Setup'); continue
+        stg = c(r[8])
+        if stg not in ('', 'Quarterfinal', 'Semifinal', 'Final'): err(f'{gid}: Stage "{stg}" is not Quarterfinal, Semifinal or Final')
+        if is_n(r[4]) != is_n(r[6]): err(f'{gid}: only one score is filled in')
+        done = is_n(r[4]) and is_n(r[6])
+        if done and r[4] == r[6]: err(f'{gid}: tied score {int(r[4])}-{int(r[6])}')
+        g6[gid] = dict(s=s, home=disp(r[3]), away=disp(r[5]), hs=int(r[4]) if done else None, as_=int(r[6]) if done else None, dec=c(r[7]), stage=stg or 'Regular', done=done)
+    st6 = collections.defaultdict(lambda: collections.defaultdict(lambda: dict(sk=0, gk=0, goals=0)))
+    for tab, ti in (('6s Skaters', 14), ('6s Goalies', 5)):
+        for i, r in rows6(tab):
+            gid = c(r[0]); g = g6.get(gid)
+            if not g: err(f'{tab} row {i}: game {gid} is not in 6s Games'); continue
+            if not g['done']: err(f'{tab} row {i}: {gid} has stats but no score'); continue
+            tag = _p6(r[1]); team = disp(r[ti]) if len(r) > ti and c(r[ti]) else seen_reg.get((g['s'], low(tag)), '')
+            if not team: err(f'{tab} row {i}: {c(r[1])} is not registered in 6s Teams and has no Team typed'); continue
+            if team not in (g['home'], g['away']): err(f'{tab} row {i}: {c(r[1])} plays for {team}, who did not play in {gid}')
+            if reg6[g['s']].get(team) and seen_reg.get((g['s'], low(tag))) != team: warn(f'{gid}: {c(r[1])} played for {team} but is not on their registered 6s roster')
+            x = st6[gid][team]
+            if tab == '6s Skaters':
+                x['sk'] += 1; x['goals'] += int(float(r[3] or 0))
+                if c(r[2]) not in ('C', 'LW', 'RW', 'LD', 'RD'): err(f'{tab} row {i}: position "{c(r[2])}" should be C, LW, RW, LD or RD')
+            else:
+                x['gk'] += 1
+                if is_n(r[2]) and is_n(r[3]) and r[2] > r[3]: err(f'{tab} row {i}: {c(r[1])} has more saves than shots')
+    for s, row in setup6.items():
+        O = (SX or {}).get('seasons', {}).get(s)
+        if not O: continue
+        G = {k: g for k, g in g6.items() if g['s'] == s}
+        site = {g['id']: g for g in O['games']}
+        if set(site) != set(G): err(f'{s}: games on the site do not match 6s Games: {sorted(set(site) ^ set(G))}')
+        for gid, g in G.items():
+            for k in ('home', 'away', 'hs', 'as_', 'stage', 'done'):
+                if gid in site and site[gid][k] != g[k]: err(f'{gid}: {k} is {g[k]!r} in the sheet but {site[gid][k]!r} on the site')
+            for t in (g['home'], g['away']):
+                if g['done'] and reg6[s] and t not in reg6[s]: err(f'{gid}: {t} is not a registered 6s team')
+            if g['done'] and not (g['hs'] + g['as_'] == 1 and not st6.get(gid)):
+                for t, sc in ((g['home'], g['hs']), (g['away'], g['as_'])):
+                    x = st6[gid].get(t, dict(sk=0, gk=0, goals=0))
+                    if not x['sk']: err(f'{gid}: no skater rows for {t}')
+                    elif x['sk'] != 5: warn(f'{gid}: {x["sk"]} skater rows for {t}, expected 5')
+                    if x['gk'] != 1: warn(f'{gid}: {x["gk"]} goalie rows for {t}, expected 1')
+                    if x['sk'] and x['goals'] != sc: warn(f'{gid}: {t} skater goals add up to {x["goals"]} but the score says {sc}')
+        # league phase: N different opponents, once each; table recomputed
+        lg = [g for g in G.values() if g['stage'] == 'Regular']; need = int(row[4] or 3); opp = collections.defaultdict(list)
+        t = collections.defaultdict(lambda: [0, 0, 0, 0, 0, 0])
+        for g in lg:
+            opp[g['home']].append(g['away']); opp[g['away']].append(g['home'])
+            if not g['done']: continue
+            for a, f, ag in ((g['home'], g['hs'], g['as_']), (g['away'], g['as_'], g['hs'])):
+                x = t[a]; x[0] += 1; x[5] += f - ag
+                if f > ag: x[1] += 1; x[4] += 2
+                elif g['dec'] in ('OT', 'SO'): x[3] += 1; x[4] += 1
+                else: x[2] += 1
+        for a, o in opp.items():
+            if a in o: err(f'{s}: {a} is drawn against itself')
+            if len(set(o)) != len(o): err(f'{s}: {a} meets the same opponent twice in the league phase')
+            if len(o) != need: warn(f'{s}: {a} has {len(o)} league games, Setup says {need}')
+        for r in O['standings']:
+            if [r['gp'], r['w'], r['l'], r['otl'], r['pts'], r['gd']] != t.get(r['team'], [0] * 6): err(f'{s} table: {r["team"]} does not match the sheet')
+        if set(t) - {r['team'] for r in O['standings']}: err(f'{s} table is missing a team')
+        B = O['bracket']; T = O['standings']
+        if B['seeded']:
+            fixed = {low(x) for x in (admin.get('sixes') or {}).get('tiebreak', {}).get(s, [])}
+            for a, b in zip(T, T[1:]):
+                if a['rank'] <= B['size'] and (a['pts'], a['w'], a['gd']) == (b['pts'], b['w'], b['gd']) and not {low(a['team']), low(b['team'])} <= fixed:
+                    warn(f'{s}: {a["team"]} and {b["team"]} are level on points, wins and goal difference for seeds {a["rank"]}/{b["rank"]}. RULING NEEDED before the playoffs: add the order to admin.json sixes.tiebreak.{s}')
+        elif any(g['stage'] != 'Regular' and g['done'] for g in G.values()): err(f'{s}: a playoff game has a score but the league phase is not finished')
+        if B['unmatched'] and B['seeded']: err(f'{s} playoff games that do not fit the bracket: {B["unmatched"]} (check teams and Stage against the seeds)')
+        for team, pl in reg6[s].items():
+            if len(pl) > 11: err(f'{s}: {team} has {len(pl)} registered players, the 6s maximum is 11')
+            if len(pl) < 6: warn(f'{s}: {team} has {len(pl)} registered players, 6 are needed to play')
+            if not any(x[2] == 'G' for x in pl): warn(f'{s}: {team} has no goalie registered')
+            dup = [n for n, k in collections.Counter(x[1] for x in pl).items() if k > 1]
+            if dup: warn(f'{s}: {team} uses jersey number {dup} more than once')
+        q = O['rating']
+        if st6 and any(g['s'] == s for g in G.values() if g['done']):
+            if q['setting'].lower() == 'auto': warn(f'{s}: scoring multiplier is auto, now {q["used"]} (4v4 points per skater ÷ 6s points per skater = {q["measured"]}, capped at 1). Type the number into 6s Setup after the final to lock it')
+            elif q['measured'] and abs(q['measured'] - q['used']) > 0.25: warn(f'{s}: scoring multiplier is set to {q["used"]} but the games measure {q["measured"]}')
+    for m in (SX or {}).get('matched', []): warn(f'6s gamertag "{m["typed"]}" matched to existing player {m["player"]} (add to admin.json not_same if wrong)')
+elif SX: err('The site has 6s data but the sheet has no 6s Setup tab')
 
 # ---- 10. Leaders match the per-player totals ----
 for scope, L in D['leaders'].items():

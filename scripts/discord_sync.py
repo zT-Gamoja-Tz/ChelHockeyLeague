@@ -16,6 +16,7 @@
 
 Each post is a Discord embed with a graphic rendered from the website's hidden
 #card/... page (needs a local server on SITE, default http://localhost:8765/).
+6s graphics can be queued as cards: x/f fixtures, x/s table, x/b bracket, x/t Team of the Tournament.
 Webhooks come from env vars, never from the repo:
   DISCORD_WEBHOOK_RESULTS, DISCORD_WEBHOOK_DRAFT (falls back to results),
   DISCORD_WEBHOOK_AWARDS, DISCORD_WEBHOOK_NEWS, DISCORD_WEBHOOK_FIXTURES
@@ -26,7 +27,7 @@ SITE = os.environ.get("SITE", "http://localhost:8765/")
 STATE = ".github/discord-state.json"
 STAGE = {"Semifinal": "Winners semi-final", "Final": "Winners final",
          "Consolation SF": "Losers semi-final", "5th Place": "5th place final"}
-SEASON = lambda s: "Season " + s[1:] if s and s[0] == "S" else s
+SEASON = lambda s: "6s Season " + s[2:] if s and s.startswith("6S") else "Season " + s[1:] if s and s[0] == "S" else s
 
 # ---------- data helpers ----------
 def load(ref):
@@ -102,6 +103,25 @@ def series_post(games, d):
     return dict(card="r/" + ",".join(g["id"] for g in games), title=f"🚨 FINAL | {title}", description=desc,
                 color=colour(win, d.get("kits")),
                 footer=f"{SEASON(g0['s'])} · {STAGE.get(stage, 'Match week ' + str(g0['w']))} · " + ", ".join(g["id"] for g in games))
+
+def six_games(d):
+    return {g["id"]: (g, x) for x in (((d or {}).get("sixes") or {}).get("seasons") or {}).values() for g in x["games"] if g["done"]}
+
+def new_six(old, new):
+    """6s games whose score is new or changed. Each is a single game, so each gets its own post."""
+    seen = {k: (g["hs"], g["as_"], g["dec"]) for k, (g, _) in six_games(old).items()}
+    return [v for k, v in six_games(new).items() if seen.get(k) != (v[0]["hs"], v[0]["as_"], v[0]["dec"])]
+
+def six_post(g, x, d):
+    win, lose = (g["home"], g["away"]) if g["hs"] > g["as_"] else (g["away"], g["home"])
+    stage = {"Quarterfinal": "Quarter-final", "Semifinal": "Semi-final"}.get(g["stage"], g["stage"])
+    st = {r["team"]: r for r in x["standings"]}
+    title = {"Regular": f"{win} beat {lose}", "Final": f"{win} are the {x['name']} champions"}.get(g["stage"], f"{win} knock out {lose}")
+    desc = f"**{g['home']}** {g['hs']}–{g['as_']} **{g['away']}**" + (f" ({g['dec']})" if g["dec"] != "REG" else "") + (" · forfeit" if g["forfeit"] else "")
+    if g["stage"] == "Regular" and win in st and lose in st:
+        desc += f"\n\n{win} sit {ordinal(st[win]['rank'])} on {st[win]['pts']} pts · {lose} {ordinal(st[lose]['rank'])} on {st[lose]['pts']} pts"
+    return dict(card="x/r/" + g["id"], title=("🏆 " if g["stage"] == "Final" else "🚨 FINAL SCORE | ") + title, description=desc, color=colour(win, d.get("kits")),
+                footer=f"{x['name']} · {'League round ' + str(g['r']) if g['stage'] == 'Regular' else stage} · {g['id']}")
 
 def new_picks(old, new):
     op = ((old or {}).get("draft") or {}).get("picks", [])
@@ -292,7 +312,7 @@ def main():
         old, new = load(args[1]), load(args[2])
         if new is None: print("No data.json at new revision"); return
         if old is None: print("No previous data.json: not posting the whole history"); return
-        res = [series_post(g, new) for g in group(new_games(old, new))]
+        res = [series_post(g, new) for g in group(new_games(old, new))] + [six_post(g, x, new) for g, x in new_six(old, new)]
         picks = [pick_post(n, pk, new) for n, pk in new_picks(old, new)]
         if len(res) > 20 or len(picks) > 40:
             print(f"{len(res)} series / {len(picks)} picks changed at once: looks like a rebuild, not posting"); return

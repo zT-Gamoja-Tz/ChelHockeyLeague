@@ -19,3 +19,15 @@ Static site (GitHub Pages). `index.html` renders `data.json`; nothing else is ha
 - Draft pool and registered teams: Draft Entries tab, and live from the entry relay (`scripts/draft-entry-relay.gs`,
   `?feed=public`), so new sign-ups appear on the site within a minute without a rebuild.
 - Registered teams join the standings of their season automatically (pre-season table until games are played).
+
+## 6s tournaments
+Separate competition, same players. Key `6S3`, game IDs `6S3-G1`... Everything lives in the five `6s ...` tabs of the season sheet
+(6s Setup, 6s Teams, 6s Games, 6s Skaters, 6s Goalies) and goes through the same `scripts/update.sh`.
+- `scripts/sixes.py` reads the tabs and builds table, seeded single-game bracket, stats and Team of the Tournament (`sixes` in data.json).
+- Draw: `python3 scripts/sixes_fixtures.py 6S3 --games 3 "Team A" "Team B" ...` prints rows for 6s Games. A row with no score is a fixture.
+- Shared with 4v4: profiles, all-time totals and the player rating. 4v4 tables, results, leaders per season and Team of the Week are untouched.
+- Rating: goals, assists, +/- and goals against are multiplied by "Scoring multiplier" in 6s Setup. `auto` = 4v4 points per skater ÷ 6s points per
+  skater, capped at 1. Benchmarks are set on 4v4 games only. The tournament is one rating week (+3 / -5 cap), placed after the "Rated after" season.
+- Teams level on points, wins and goal difference: the validator asks for a ruling, recorded in admin.json `sixes.tiebreak` {"6S3": ["Higher seed", "Lower seed"]}.
+- Discord: each new 6s score posts to results on push. Queue cards `x/f`, `x/s`, `x/b`, `x/t` for fixtures, table, bracket, Team of the Tournament.
+- Sign-up: the 6s form posts to the entry relay (kind `6S`). Until the updated relay is deployed the form gives the GM a copyable entry instead.
