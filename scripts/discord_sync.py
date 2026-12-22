@@ -237,6 +237,11 @@ def run_queue(dry):
                     sp = series_post(gs, d); png, _ = cards.render(sp["card"])
                     embeds.append({"title": sp["title"][:256], "description": sp["description"][:3900], "color": sp["color"], "footer": {"text": sp["footer"]}}); pngs.append(png)
                 if it.get("intro"): content = (content + "\n" + it["intro"]).strip()
+            elif it["type"] == "image":
+                # one-off announcement with a ready-made graphic stored in the repo
+                content = ((content + "\n") if content else "") + it["text"]
+                if len(content) > 2000: raise SystemExit("Post is over 2,000 characters")
+                pngs.append(open(it["image"], "rb").read())
             else:
                 png, meta = cards.render(it["card"])
                 if not meta or meta.get("skip"): print("Nothing to post for", it); continue

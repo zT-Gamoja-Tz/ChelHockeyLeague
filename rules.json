@@ -72,7 +72,7 @@
     {
      "t": "kv",
      "label": "THE POTS",
-     "text": "To create a balanced schedule, every team is placed in one of four pots based on its current level."
+     "text": "To create a balanced schedule, every team is placed in one of three pots based on its current level."
     },
     {
      "t": "kv",
@@ -86,18 +86,13 @@
     },
     {
      "t": "kv",
-     "label": "🥉  CORE",
-     "text": "To be confirmed"
-    },
-    {
-     "t": "kv",
      "label": "🌱  DEVELOPMENT",
      "text": "To be confirmed"
     },
     {
      "t": "kv",
      "label": "OPPONENTS",
-     "text": "Teams don't play every team. Each team plays 6 of the other 7, spread across the pots to give everyone a balanced and competitive schedule."
+     "text": "Teams don't play every team. Each team plays 6 opponents: teams around its own level first, then higher seeds for the remaining games."
     },
     {
      "t": "kv",
