@@ -5,6 +5,8 @@ Exit code 1 if any ERROR. WARNINGs are things for the admin to rule on; they don
 """
 import json, sys, re, collections, difflib, os
 import openpyxl
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sheet
 
 xlsx, dj = sys.argv[1], sys.argv[2]
 adminp = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(__file__), '..', 'data', 'admin.json')
@@ -23,7 +25,7 @@ OK_STAGES = {'', 'Semifinal', 'Final', 'Consolation SF', '5th Place', '3rd Place
 
 # ---- 1. Results: every sheet row is in the data with the same score, stage and week ----
 sheet_res = {}
-for i, r in enumerate(wb['Results'].iter_rows(min_row=5, values_only=True), start=5):
+for i, r in enumerate(sheet.rows(wb, 'Results'), start=5):
     if not r[0]: continue
     gid = c(r[0])
     if gid in sheet_res: err(f'Results row {i}: duplicate game ID {gid}')
@@ -56,7 +58,7 @@ for v in VOID:
 # ---- 2. Stat rows: every played game has both teams' skaters and goalies; no orphan rows ----
 rows = collections.defaultdict(lambda: collections.defaultdict(lambda: dict(sk=0, gk=0, goals=0)))
 for name, ti, gcol in (('Skaters', 14, 3), ('Goalies', 6, None)):
-    for i, r in enumerate(wb[name].iter_rows(min_row=5, values_only=True), start=5):
+    for i, r in enumerate(sheet.rows(wb, name), start=5):
         if not r[0] or not c(r[1]): continue
         gid = c(r[0])
         if gid not in sheet_res: err(f'{name} row {i}: game {gid} ({c(r[1])}) is not in Results'); continue
@@ -86,7 +88,7 @@ for s, table in D['standings'].items():
     for gid, g in sheet_res.items():
         if gid in VOID or g['s'] != s or g['stage'] != 'Regular': continue
         hw = g['hs'] > g['as_']; win, lose = (g['home'], g['away']) if hw else (g['away'], g['home'])
-        dec = c(next(r[7] for r in wb['Results'].iter_rows(min_row=5, values_only=True) if c(r[0]) == gid))
+        dec = c(next(r[7] for r in sheet.rows(wb, 'Results') if c(r[0]) == gid))
         for tm in (win, lose): t[tm][0] += 1
         t[win][1] += 1; t[win][4] += 2
         if dec in ('OT', 'SO'): t[lose][3] += 1; t[lose][4] += 1
@@ -164,17 +166,15 @@ top = sorted([p for p in D['players'] if p['rating'] is not None], key=lambda p:
 if [p['name'] for p in top] != [x['name'] for x in D['power']]: err('Power ranking does not match the top ratings')
 
 # ---- 8. Profiles: team and jersey from the Players tab ----
-ws = wb['Players']; H = {low(x.value): i for i, x in enumerate(ws[4]) if x.value}
-jc = H.get('jersey #')
 by_team = collections.defaultdict(dict)
-for i, r in enumerate(ws.iter_rows(min_row=5, values_only=True), start=5):
-    if not r or not c(r[0]): continue
-    name = c(r[0]); team = disp(r[H.get('team', 1)]) or 'Free Agent'
+for i, r in enumerate(sheet.rows(wb, 'Players'), start=5):
+    if not c(r[0]): continue
+    name = c(r[0]); team = disp(r[1]) or 'Free Agent'
     p = next((x for k, x in P.items() if k.lower() == name.lower()), None)
     if not p: err(f'Players row {i}: {name} has no profile on the site'); continue
     if p['team'] != team: err(f'{name}: Players tab says {team}, profile says {p["team"]}')
-    if jc is not None and isinstance(r[jc], (int, float)):
-        n = int(r[jc])
+    if isinstance(r[14], (int, float)):
+        n = int(r[14])
         if not 1 <= n <= 99: err(f'Players row {i}: {name} jersey #{n} is outside 1-99')
         if p.get('jersey') != n: err(f'{name}: Players tab jersey #{n}, profile shows #{p.get("jersey")}')
         if team != 'Free Agent':
@@ -185,7 +185,7 @@ import tagmatch
 names_known = list(P)
 for m in D.get('matched', []): warn(f'Sign-up "{m["typed"]}" matched to existing player {m["player"]} (add to admin.json not_same if wrong)')
 if 'Draft Entries' in wb.sheetnames:
-    for r in wb['Draft Entries'].iter_rows(min_row=2, values_only=True):
+    for r in sheet.rows(wb, 'Draft Entries'):
         if not r or not c(r[2]): continue
         tag = c(r[2])
         if tagmatch.match(tag, names_known, admin.get('aliases'), admin.get('not_same', [])): continue
@@ -195,12 +195,12 @@ if 'Draft Entries' in wb.sheetnames:
 # ---- 9. Draft pool and next season ----
 ds = D['draft']['season']
 _m = lambda t: low(tagmatch.match(t, list(P), admin.get('aliases'), admin.get('not_same', [])) or t)
-entries = {_m(r[2]) for r in (wb['Draft Entries'].iter_rows(min_row=2, values_only=True) if 'Draft Entries' in wb.sheetnames else [])
+entries = {_m(r[2]) for r in (sheet.rows(wb, 'Draft Entries') if 'Draft Entries' in wb.sheetnames else [])
            if r and c(r[2]) and c(r[9]) == ds and c(r[1]) in ('Player', 'GM')}
 taken = {low(p['player']) for p in D['draft']['picks'] if p['player']}
 if len(D['pool']) != len(entries - taken): err(f'Draft pool shows {len(D["pool"])} players, sign-ups give {len(entries - taken)}')
 if D.get('next'):
-    gm = {c(r[7]) for r in wb['Draft Entries'].iter_rows(min_row=2, values_only=True) if r and c(r[1]) == 'GM' and c(r[9]) == D['next']['s'] and c(r[7])}
+    gm = {c(r[7]) for r in sheet.rows(wb, 'Draft Entries') if r and c(r[1]) == 'GM' and c(r[9]) == D['next']['s'] and c(r[7])}
     if {disp(t) for t in gm} != set(D['next']['teams']): err(f'{D["next"]["s"]} registered teams {sorted(gm)} do not match the site {D["next"]["teams"]}')
 
 # ---- 9b. 6s tournaments: re-read the 6s tabs and compare ----
@@ -210,7 +210,7 @@ if '6s Setup' in wb.sheetnames:
         if tab not in wb.sheetnames: err(f'{tab} tab is missing'); return []
         return [(i, r) for i, r in enumerate(wb[tab].iter_rows(min_row=5, values_only=True), start=5) if r and c(r[0])]
     is_n = lambda v: isinstance(v, (int, float))
-    _tab = {low(r[0]) for r in wb['Players'].iter_rows(min_row=5, values_only=True) if r and c(r[0])}
+    _tab = {low(r[0]) for r in sheet.rows(wb, 'Players') if c(r[0])}
     _base = [n for n, p in P.items() if p['seasons'] or low(n) in _tab]      # 4v4 names only, as build_data.py matches against
     _p6 = lambda t: tagmatch.match(t, _base, admin.get('aliases'), admin.get('not_same', [])) or c(t)
     setup6 = {c(r[0]): r for _, r in rows6('6s Setup')}

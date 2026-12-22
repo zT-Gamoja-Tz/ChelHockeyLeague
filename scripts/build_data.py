@@ -19,7 +19,7 @@ import statistics as st
 import numpy as np
 import openpyxl
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import tagmatch, sixes
+import tagmatch, sixes, sheet
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'CHL.xlsx'
 ADMIN = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', 'data', 'admin.json')
@@ -35,8 +35,6 @@ def num(v, d=0.0):
     except (TypeError, ValueError): return d
 def snum(s):
     m = re.search(r'\d+', clean(s)); return int(m.group()) if m else 0
-def header_map(ws, row):
-    return {clean(c.value).lower(): i for i, c in enumerate(ws[row]) if clean(c.value)}
 
 
 # ---------- setup ----------
@@ -45,15 +43,13 @@ def setup(label, default=None):
     for r in setup_rows:
         if r and clean(r[0]).lower().rstrip() == label.lower(): return r[1]
     return default
-SETUP_TEAMS = [clean(r[3]) for r in setup_rows[3:] if len(r) > 3 and clean(r[3])]
+SETUP_TEAMS = sheet.setup_teams(wb['Setup'])
 CUR = clean(setup('Current season')) or 'S1'
 NEXT = 'S%d' % (snum(CUR) + 1)
 PICKS_PER_TEAM = int(num(setup('Draft picks per team'), 7)) or 7
 
 # ---------- names ----------
-pl_ws = wb['Players']
-PH = header_map(pl_ws, 4)
-players_tab = [r for r in pl_ws.iter_rows(min_row=5, values_only=True) if r and clean(r[0])]
+players_tab = [r for r in sheet.rows(wb, 'Players') if clean(r[0])]
 canon = {}
 for r in players_tab: canon.setdefault(clean(r[0]).lower(), clean(r[0]))
 def pname(s):
@@ -68,16 +64,10 @@ DISPLAY = {'lv obliteration unit': 'LV Obliteration Unit', 'goodvibes hockey': '
 DISPLAY.update({k.lower(): v for k, v in (admin.get('display_names') or {}).items()})
 def disp(t): return DISPLAY.get(clean(t).lower(), clean(t))
 
-col = lambda name, d=None: PH.get(name.lower(), d)
-roster_team = {pname(r[0]): tname(r[col('team', 1)]) for r in players_tab}
-roster_type = {pname(r[0]): (clean(r[col('type', 2)]) or ('Walk-on' if clean(r[col('status', 8)]) == '🚷' else 'Drafted')) for r in players_tab}
-roster_status = {pname(r[0]): clean(r[col('status', 8)]) for r in players_tab}
-JCOL = col('jersey #')
-roster_jersey = {}
-if JCOL is not None:
-    for r in players_tab:
-        v = r[JCOL] if len(r) > JCOL else None
-        if isinstance(v, (int, float)) and 1 <= int(v) <= 99: roster_jersey[pname(r[0]).lower()] = int(v)
+roster_team = {pname(r[0]): tname(r[1]) for r in players_tab}
+roster_type = {pname(r[0]): (clean(r[2]) or ('Walk-on' if clean(r[8]) == '🚷' else 'Drafted')) for r in players_tab}
+roster_status = {pname(r[0]): clean(r[8]) for r in players_tab}
+roster_jersey = {pname(r[0]).lower(): int(r[14]) for r in players_tab if isinstance(r[14], (int, float)) and 1 <= int(r[14]) <= 99}
 
 # ---------- results ----------
 VOID = set(admin.get('void_games', []))
@@ -85,7 +75,7 @@ WO = admin.get('week_override', {})
 STAGES = {'': 'Regular', 'Regular': 'Regular', 'Semifinal': 'Semifinal', 'Final': 'Final',
           'Consolation SF': 'Consolation SF', '5th Place': '5th Place', '3rd Place': '3rd Place', '7th Place': '7th Place'}
 results = []
-for r in wb['Results'].iter_rows(min_row=5, values_only=True):
+for r in sheet.rows(wb, 'Results'):
     if not r[0] or clean(r[0]) in VOID: continue
     stg = clean(r[11]) if len(r) > 11 else ''
     results.append(dict(id=clean(r[0]), season=clean(r[1]), week=int(num(r[2])), home=tname(r[3]), hs=int(num(r[4])),
@@ -98,7 +88,7 @@ gmeta = {g['id']: g for g in results}
 # registered teams (GM sign-ups) join their season automatically
 de_rows = []
 if 'Draft Entries' in wb.sheetnames:
-    de_rows = [r for r in wb['Draft Entries'].iter_rows(min_row=2, values_only=True) if r and clean(r[2])]
+    de_rows = [r for r in sheet.rows(wb, 'Draft Entries') if clean(r[2])]
 def gm_teams(season):
     out = []
     for r in de_rows:
@@ -154,7 +144,7 @@ def row_week(gid, wk):
     return g['week'] if g else int(num(wk))
 
 sk = []
-for r in wb['Skaters'].iter_rows(min_row=5, values_only=True):
+for r in sheet.rows(wb, 'Skaters'):
     if not r[0] or not clean(r[1]) or clean(r[0]) in VOID: continue
     gid = clean(r[0])
     sk.append(dict(psec=secs(r[13]), gid=gid, p=pname(r[1]), pos=clean(r[2]), g=num(r[3]), a=num(r[4]), pm=num(r[5]), hit=num(r[6]),
@@ -163,7 +153,7 @@ for r in wb['Skaters'].iter_rows(min_row=5, values_only=True):
                    pas=r[11] if isinstance(r[11], (int, float)) else None, fo=r[12] if isinstance(r[12], (int, float)) else None,
                    team=tname(r[14]), wk=row_week(gid, r[18]), season=clean(r[19]) or gid.split('-')[0], stage=row_stage(gid, r[20])))
 gk = []
-for r in wb['Goalies'].iter_rows(min_row=5, values_only=True):
+for r in sheet.rows(wb, 'Goalies'):
     if not r[0] or not clean(r[1]) or clean(r[0]) in VOID: continue
     gid = clean(r[0])
     gk.append(dict(gid=gid, p=pname(r[1]), sv=num(r[2]), sa=num(r[3]), ga=num(r[4]) if r[4] is not None else num(r[3]) - num(r[2]),
@@ -276,7 +266,7 @@ ROW_IDS = {r['gid'] for r in allrows}
 GOALIE_MAIN = {p for p in {r['p'] for r in allrows} if collections.Counter(r['grp'] == 'G' for r in allrows if r['p'] == p).most_common(1)[0][0]}
 FIX_RAW = []
 if 'Fixtures' in wb.sheetnames:
-    for r in wb['Fixtures'].iter_rows(min_row=5, values_only=True):
+    for r in sheet.rows(wb, 'Fixtures'):
         if r and clean(r[0]).startswith('S') and r[1]: FIX_RAW.append((clean(r[0]), int(num(r[1])), tname(r[2]).lower(), tname(r[3]).lower()))
 for f in admin.get('fixtures', []): FIX_RAW.append((f['s'], int(f['w']), tname(f['home']).lower(), tname(f['away']).lower()))
 by_pw = collections.defaultdict(list)
@@ -447,7 +437,7 @@ have = {x['name'].lower() for x in plist}
 for r in players_tab:
     p = pname(r[0])
     if p.lower() in have: continue
-    mp = clean(r[col('main pos', 3)]); grp = posgrp(mp) if mp else 'W'
+    mp = clean(r[3]); grp = posgrp(mp) if mp else 'W'
     plist.append(dict(name=p, team=disp(roster_team.get(p) or 'Free Agent'), grp=grp, pos=POSNAME[grp], style='',
                       rating=None, gp=0, type=roster_type.get(p, ''), status=roster_status.get(p, ''), hist=[], seasons={},
                       posplayed={}, best=None, peak=None, avg_gr=None, career=dict(sk={}, gk={}, po=dict(sk={}, gk={})),
@@ -544,7 +534,7 @@ def add_fx(s, w, h, a, when='', games=2):
     if k in _fk or not clean(h) or not clean(a): return
     _fk.add(k); fixtures.append(dict(s=s, w=int(w), home=disp(tname(h)), away=disp(tname(a)), when=when or f'Match week {int(w)}', games=int(games)))
 if 'Fixtures' in wb.sheetnames:
-    for r in wb['Fixtures'].iter_rows(min_row=5, values_only=True):
+    for r in sheet.rows(wb, 'Fixtures'):
         if r and clean(r[0]).startswith('S') and r[1]: add_fx(clean(r[0]), num(r[1]), r[2], r[3])
 for f in admin.get('fixtures', []): add_fx(f['s'], f['w'], f['home'], f['away'], f.get('when', ''), f.get('games', 2))
 def fx_games(f):
@@ -601,7 +591,7 @@ reg_weeks = sorted({g['week'] for g in cur_res if g['stage'] == 'Regular'})
 
 # ---------- moves ----------
 moves = [dict(s=clean(r[0]), w=int(num(r[1])), type=clean(r[2]), text=clean(r[3]))
-         for r in wb['Moves'].iter_rows(min_row=5, values_only=True) if r and clean(r[0]).startswith('S') and clean(r[3])]
+         for r in sheet.rows(wb, 'Moves') if r and clean(r[0]).startswith('S') and clean(r[3])]
 moves += admin.get('transactions', [])
 moves.sort(key=lambda m: (snum(m['s']), m['w']), reverse=True)
 
@@ -611,7 +601,7 @@ DRAFT_S = 'S%d' % snum(dp_ws['A2'].value or dp_ws['B2'].value) if snum(dp_ws['A2
 entry_seasons = sorted({clean(r[9]) for r in de_rows if clean(r[9]).startswith('S')}, key=snum)
 SIGNUP_S = entry_seasons[-1] if entry_seasons else NEXT
 draft_picks = []
-for r in dp_ws.iter_rows(min_row=4, values_only=True):
+for r in sheet.rows(wb, 'Draft Picks'):
     if isinstance(r[0], (int, float)) and clean(r[1]):
         draft_picks.append(dict(rd=int(r[0]), orig=disp(tname(r[1])), owner=disp(tname(r[2])) if clean(r[2]) else '',
                                 player=ent(r[3]) if clean(r[3]) else '', held=disp(tname(r[4])) if clean(r[4]) else disp(tname(r[1])),

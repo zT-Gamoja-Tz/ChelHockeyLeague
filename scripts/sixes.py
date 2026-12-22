@@ -72,7 +72,7 @@ def load(wb, tname, pname):
     for r in table(wb, '6s Games'):
         s = out.get(clean(r.get('season'))); gid = clean(r.get('game id'))
         if not s or not gid: continue
-        hs, as_ = r.get('score'), r.get('score 2')
+        hs, as_ = r.get('home score'), r.get('away score')
         done = isinstance(hs, (int, float)) and isinstance(as_, (int, float))
         s['games'].append(dict(id=gid, r=int(num(r.get('round'))), home=tname(r.get('home')), away=tname(r.get('away')),
                                hs=int(hs) if done else None, as_=int(as_) if done else None, dec=clean(r.get('decision')) or 'REG',
