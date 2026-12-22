@@ -219,6 +219,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 @keyframes glow{50%{opacity:.25}}
 </style>
 <section class="h4-hero" id="hero">
+  <svg class="h4-pings" viewBox="0 0 427 362" aria-hidden="true"><g transform="translate(127 147)" style="--d:0.00s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Scotland --><g transform="translate(144 188)" style="--d:2.16s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- England --><g transform="translate(206 110)" style="--d:1.08s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Norway --><g transform="translate(248 102)" style="--d:3.51s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Sweden --><g transform="translate(312 84)" style="--d:0.54s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Finland --><g transform="translate(368 135)" style="--d:2.70s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Russia --><g transform="translate(300 123)" style="--d:4.32s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Estonia --><g transform="translate(296 139)" style="--d:1.62s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Latvia --><g transform="translate(290 153)" style="--d:4.86s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Lithuania --><g transform="translate(264 187)" style="--d:0.27s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Poland --><g transform="translate(213 200)" style="--d:2.97s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Germany --><g transform="translate(179 188)" style="--d:1.35s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Netherlands --><g transform="translate(171 205)" style="--d:5.40s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Belgium --><g transform="translate(158 245)" style="--d:0.81s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- France --><g transform="translate(197 240)" style="--d:3.78s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Switzerland --><g transform="translate(243 232)" style="--d:1.89s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Austria --><g transform="translate(241 213)" style="--d:4.05s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Czech Republic --><g transform="translate(272 220)" style="--d:2.43s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Slovakia --><g transform="translate(268 237)" style="--d:5.67s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Hungary --><g transform="translate(240 249)" style="--d:4.59s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Slovenia --><g transform="translate(207 153)" style="--d:3.24s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Denmark --><g transform="translate(312 170)" style="--d:5.13s"><circle class="ring" r="3"/><circle class="dot" r="2.2"/></g><!-- Belarus --></svg>
   <div class="wrap">
    <div class="h4-left">
     <img class="h4-crest" src="logos/cehl.webp" width="150" alt="Continental Elite Hockey League crest">
@@ -1050,9 +1051,10 @@ function liveSignups(){
     if(applyLive(f))[standings,draftBoard,signupCount,home].forEach(fn=>{try{fn()}catch(e){console.warn(fn.name,e)}})}).catch(()=>{})}
 
 function schedule(){
-  const cur=D.current, ws=[...new Set((D.fixtures||[]).filter(x=>x.s===cur).map(x=>x.w))].sort((a,b)=>a-b);
-  $('#sc-list').innerHTML=(ws.length?ws.map(w=>{const fx=D.fixtures.filter(x=>x.s===cur&&x.w==w).sort((a,b)=>fxDone(a)-fxDone(b));const nd=fx.filter(fxDone).length;
-    return `<div class="wk-h"><h3>Match week ${w}</h3><span class="cond mut">${nd?`${nd} of ${fx.length} complete`:`${fx.length} fixtures`}</span></div><div class="sc-grid">${fx.map(fxRow).join('')}</div>`}).join(''):'<p class="mut">No fixtures posted yet.</p>')+playoffSchedule();
+  const cur=D.current, up=(D.fixtures||[]).filter(x=>x.s===cur&&!fxDone(x)), ws=[...new Set(up.map(x=>x.w))].sort((a,b)=>a-b);
+  const po=playoffSchedule();
+  $('#sc-list').innerHTML=(ws.length?ws.map(w=>{const fx=up.filter(x=>x.w==w);
+    return `<div class="wk-h"><h3>Match week ${w}</h3><span class="cond mut">${fx.length} fixtures</span></div><div class="sc-grid">${fx.map(fxRow).join('')}</div>`}).join(''):po?'':'<p class="mut">No upcoming fixtures.</p>')+po;
 }
 /* ---------- broadcast scoreboard tiles ---------- */
 const tileColor=t=>{const k=kitFor(t);return k.bg||k.body};
@@ -1063,20 +1065,24 @@ function scoreRow(r){
   return `<article class="sc${r.hs>r.as_?' wl':''}${r.as_>r.hs?' wr':''}">${scTile(r.home,'l')}<div class="sc-mid"><span class="sc-s num">${r.hs}</span>${scDash(tag)}<span class="sc-s num">${r.as_}</span></div>${scTile(r.away,'r')}</article>`}
 const scoreWrap=r=>`<div class="scw">${scoreRow(r)}<div class="sc-cap">${isPO(r)?'<b>'+esc(STG[r.stage]||r.stage)+'</b> · ':''}${esc(r.id)}${r.dec&&r.dec!=='REG'?' · '+esc(r.dec):''}${r.forfeit&&(!r.stage||r.stage==='Regular')?' · Forfeit':''}</div></div>`;
 function fxRow(x){
-  const g=fxGames(x),done=g.length>=(x.games||2);
-  const lines=g.map(r=>{const a=r.home===x.home;return `<span class="sc-l num">${a?r.hs:r.as_}<em>–</em>${a?r.as_:r.hs}</span>`}).join('');
-  const mid=g.length?`<div class="sc-mid sc-multi">${lines}</div>`:`<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span></div>`;
-  const cap=g.length?`Match week ${x.w} · ${done?'Final':'In progress'}`:(x.when||('Match week '+x.w));
-  return `<div class="scw"><article class="sc">${scTile(x.home,'l')}${mid}${scTile(x.away,'r')}</article><div class="sc-cap">${esc(cap)}</div></div>`}
+  const left=(x.games||2)-fxGames(x).length;
+  const cap=left<(x.games||2)?`Match week ${x.w} · ${left} game left`:(x.when||('Match week '+x.w));
+  return `<div class="scw"><article class="sc">${scTile(x.home,'l')}<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span></div>${scTile(x.away,'r')}</article><div class="sc-cap">${esc(cap)}</div></div>`}
 const STG={'Semifinal':'Winners semi-final','Final':'Winners final','Consolation SF':'Losers semi-final','5th Place':'5th place final','3rd Place':'3rd place','7th Place':'7th place'};
 const isPO=r=>r.stage&&r.stage!=='Regular';
 const wkLabel=(s,w)=>D.results.some(r=>r.s===s&&r.w==w&&isPO(r))&&!D.results.some(r=>r.s===s&&r.w==w&&!isPO(r))?'Playoffs':'Match week '+w;
 function results(){
-  const ks=[...new Set(D.results.map(r=>r.s+'|'+r.w))].sort((a,b)=>{const [s1,w1]=a.split('|'),[s2,w2]=b.split('|');return (s2.slice(1)-s1.slice(1))||(w2-w1)});
-  const go=k=>{const [s,w]=k.split('|');const rs=D.results.filter(r=>r.s===s&&r.w==w);const ser={};rs.forEach(r=>{const key=[r.home,r.away].sort().join('|');(ser[key]=ser[key]||[]).push(r)});
-    $('#fx-list').innerHTML=`<div class="sc-grid">${Object.values(ser).flat().map(scoreWrap).join('')}</div>`;const sb=$('#fx-sub');if(sb)sb.innerHTML=`<span>${esc(SN[s]||s)}</span> · <span>${esc(wkLabel(s,w))}</span>`};
+  const po=(s,w)=>wkLabel(s,w)==='Playoffs', key=r=>r.s+'|'+(po(r.s,r.w)?'PO':r.w), ord=k=>k.endsWith('|PO')?999:+k.split('|')[1];
+  const ks=[...new Set(D.results.map(key))].sort((a,b)=>(b.split('|')[0].slice(1)-a.split('|')[0].slice(1))||(ord(b)-ord(a)));
+  const name=k=>{const [s,w]=k.split('|');return `${SN[s]||s} · ${w==='PO'?'Playoffs':'Wk '+w}`};
+  const of=k=>D.results.filter(r=>key(r)===k).sort((a,b)=>b.w-a.w);
+  const grid=k=>{const ser={};of(k).forEach(r=>{const t=r.w+'|'+[r.home,r.away].sort().join('|');(ser[t]=ser[t]||[]).push(r)});
+    return `<div class="sc-grid">${Object.values(ser).flat().map(scoreWrap).join('')}</div>`};
+  const go=k=>{const list=k==='ALL'?ks:[k];
+    $('#fx-list').innerHTML=list.map(k=>`<div class="wk-h"><h3>${esc(name(k))}</h3><span class="cond mut">${of(k).length} games</span></div>${grid(k)}`).join('');
+    const sb=$('#fx-sub');if(sb)sb.innerHTML=`<span>${list.reduce((n,k)=>n+of(k).length,0)} games</span>`};
   if(!ks.length){$('#fx-list').innerHTML='<p class="mut">No results yet.</p>';$('#fx-seg').innerHTML='';return}
-  seg($('#fx-seg'),ks.slice(0,12).map(k=>{const [s,w]=k.split('|');const l=wkLabel(s,w);return [k,`${SN[s]||s} · ${l==='Playoffs'?'Playoffs':'Wk '+w}`]}),ks[0],go);go(ks[0]);
+  seg($('#fx-seg'),[['ALL','All games'],...ks.map(k=>[k,name(k)])],'ALL',go);go('ALL');
 }
 
 const SKC=[['gp','GP',0],['g','G',0],['a','A',0],['p','P',0],['pm','+/-',3],['sh','SH',0],['shp','SH%',2],['hit','HIT',0],['blk','BLK',0],['tk','TK',0],['gv','GV',0],['tkgv','TK/GV',4],['pas','PAS%',2],['fo','FO%',2],['psec','POSS',5],['rating','RTG',6]];
@@ -1172,10 +1178,11 @@ function bracket(){
 function upcomingPlayoffs(){return playoffState().all.filter(([,x])=>x.a&&x.b&&!x.done)}
 function playoffSchedule(){
   const {all}=playoffState();
-  if(!all.some(([,s])=>s.g||(s.a&&s.b)))return '';
+  const open=all.filter(([,s])=>!s.done&&s.a&&s.b);
+  if(!open.length)return '';
   const done=all.filter(([,s])=>s.done).length;
   const card=(l,s)=>`<div class="scw"><article class="sc${s.winner===s.a?' wl':''}${s.winner===s.b?' wr':''}">${scTile(s.a,'l')}<div class="sc-mid"><span class="sc-s num">${s.a&&s.b?s.wa:'–'}</span>${scDash('')}<span class="sc-s num">${s.a&&s.b?s.wb:'–'}</span></div>${scTile(s.b,'r')}</article><div class="sc-cap"><b>${l}</b><br><span>${s.a&&s.b?seriesStatus(s):'TBD'}</span></div></div>`;
-  return `<div class="wk-h" style="margin-top:34px"><h3>Playoffs</h3><span class="cond mut">${done} of ${all.length} series complete</span></div><div class="sc-grid">${all.map(([l,s])=>card(l,s)).join('')}</div>`;
+  return `<div class="wk-h" style="margin-top:34px"><h3>Playoffs</h3><span class="cond mut">${done} of ${all.length} series complete</span></div><div class="sc-grid">${open.map(([l,s])=>s.g?card(l,s):`<div class="scw"><article class="sc">${scTile(s.a,'l')}<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span></div>${scTile(s.b,'r')}</article><div class="sc-cap"><b>${l}</b></div></div>`).join('')}</div>`;
 }
 
 function moves(){
@@ -2209,11 +2216,12 @@ function x6Render(){
   $('#six-tott').hidden=!x.tott.length;$('#x6-tott').innerHTML=xi(x.tott);
   // schedule: rounds first, then the playoffs, as on the 4s schedule
   const rs=[...new Set(lg.map(g=>g.r))].sort((a,b)=>a-b),koG=ko.flatMap(r=>r.ties.map(t=>x.games.find(g=>g.id===t.game)||(x.bracket.seeded&&t.a&&t.b?{id:'',home:t.a,away:t.b,dec:'REG',stage:r.stage}:null)).filter(Boolean)),tot=ko.reduce((a,r)=>a+r.ties.length,0),kd=koG.filter(g=>g.done).length;
-  $('#x6-fx').innerHTML=(rs.length?rs.map(r=>{const g=lg.filter(y=>y.r===r),n=g.filter(y=>y.done).length;return `<div class="wk-h"><h3>Round ${r}</h3><span class="cond mut">${n?`${n} of ${g.length} complete`:`${g.length} fixtures`}</span></div><div class="sc-grid">${g.map(x6Tile).join('')}</div>`}).join(''):'<p class="mut">No fixtures posted yet.</p>')+(koG.length?`<div class="wk-h" style="margin-top:34px"><h3>Playoffs</h3><span class="cond mut">${kd} of ${tot} complete</span></div><div class="sc-grid">${koG.map(x6Tile).join('')}</div>`:'');
-  // results: one round at a time, latest first, as on the 4s results
+  const urs=rs.filter(r=>lg.some(y=>y.r===r&&!y.done)),uko=koG.filter(g=>!g.done);
+  $('#x6-fx').innerHTML=(urs.map(r=>{const g=lg.filter(y=>y.r===r&&!y.done);return `<div class="wk-h"><h3>Round ${r}</h3><span class="cond mut">${g.length} fixtures</span></div><div class="sc-grid">${g.map(x6Tile).join('')}</div>`}).join('')+(uko.length?`<div class="wk-h" style="margin-top:34px"><h3>Playoffs</h3><span class="cond mut">${kd} of ${tot} complete</span></div><div class="sc-grid">${uko.map(x6Tile).join('')}</div>`:''))||`<p class="mut">${rs.length?'No upcoming fixtures.':'No fixtures posted yet.'}</p>`;
+  // results: every played game, latest round first, as on the 4s results
   const done=x.games.filter(g=>g.done),grp=g=>g.stage==='Regular'?'R'+g.r:'PO',rk=[...new Set(done.map(grp))].sort((a,b)=>(b==='PO')-(a==='PO')||+b.slice(1)-+a.slice(1)),rl=k=>k==='PO'?'Playoffs':'Round '+k.slice(1);
-  const show=k=>{x6Rk=k;$('#x6-res').innerHTML=`<div class="sc-grid">${done.filter(g=>grp(g)===k).map(x6Tile).join('')}</div>`};
-  if(rk.length){const k=rk.includes(x6Rk)?x6Rk:rk[0];seg($('#x6-rseg'),rk.map(k=>[k,`${x.name} · ${rl(k)}`]),k,show);show(k)}else{$('#x6-rseg').innerHTML='';$('#x6-res').innerHTML='<p class="mut">No results yet.</p>'}
+  const show=k=>{x6Rk=k;$('#x6-res').innerHTML=(k==='ALL'?rk:[k]).map(r=>`<div class="wk-h"><h3>${esc(x.name+' · '+rl(r))}</h3></div><div class="sc-grid">${done.filter(g=>grp(g)===r).map(x6Tile).join('')}</div>`).join('')};
+  if(rk.length){const k=rk.includes(x6Rk)?x6Rk:'ALL';seg($('#x6-rseg'),[['ALL','All games'],...rk.map(k=>[k,`${x.name} · ${rl(k)}`])],k,show);show(k)}else{$('#x6-rseg').innerHTML='';$('#x6-res').innerHTML='<p class="mut">No results yet.</p>'}
   // home panels
   $('#h-table6').innerHTML=x.standings.length?homeTable(x.standings.slice(0,6)):`<p class="mut">No teams registered yet.</p>${x.open?'<p><a class="su-go" style="color:#fff;text-decoration:none" href="#six/teams">Register your team</a></p>':''}`;
   $('#h-fx6').innerHTML=x6Miniw([...lg.filter(g=>!g.done),...koG.filter(g=>!g.done)].slice(0,3),'No fixtures posted yet.');
@@ -2329,7 +2337,7 @@ cs:{
 "Games":"Zápasy","Record":"Bilance","Points %":"Body %","GF / game":"VG / zápas","GA / game":"OG / zápas","Home":"Doma","Away":"Venku","Goal diff":"Skórový rozdíl",
 "Biggest win":"Největší výhra","Heaviest defeat":"Největší prohra","Highest-scoring game":"Nejvíce gólů v zápase","Longest win streak":"Nejdelší série výher",
 "Goals in a season":"Góly v sezóně","Assists in a season":"Asistence v sezóně","Points in a season":"Body v sezóně","Best +/- in a season":"Nejlepší +/- v sezóně","Saves in a season":"Zákroky v sezóně","Best save % (3+ GP)":"Nejlepší úspěšnost zákroků (3+ zápasy)","Best GSAx in a season":"Nejlepší GSAx v sezóně",
-"No season games yet.":"Sezóna zatím bez zápasů.","No players on this roster.":"Na soupisce nejsou hráči.","No upcoming fixtures.":"Žádné nadcházející zápasy.","No trades or releases logged.":"Žádné přestupy ani uvolnění.","No games for this club this season.":"Tým tuto sezónu zatím nehrál.","No club records yet.":"Zatím žádné klubové rekordy.","No record holders for this club yet.":"Pro tento klub zatím žádní držitelé rekordů.","No results yet.":"Výsledky zatím nejsou.",
+"No season games yet.":"Sezóna zatím bez zápasů.","No players on this roster.":"Na soupisce nejsou hráči.","No upcoming fixtures.":"Žádné nadcházející zápasy.","No trades or releases logged.":"Žádné přestupy ani uvolnění.","No games for this club this season.":"Tým tuto sezónu zatím nehrál.","No club records yet.":"Zatím žádné klubové rekordy.","No record holders for this club yet.":"Pro tento klub zatím žádní držitelé rekordů.","No results yet.":"Výsledky zatím nejsou.","All games":"Všechny zápasy",
 "New to the CEHL?":"Nový v CEHL?","How the league works":"Jak liga funguje","Get drafted":"Nechte se draftovat",
 "Join as an individual player or as a team. GMs draft players into the league. Walk-ons and free agents can join during a season.":"Přidejte se jako jednotlivec nebo jako tým. GM do ligy draftují hráče. Walk-ony a volní hráči se mohou připojit během sezóny.",
 "Regular season":"Základní část","Each team plays six opponents, each one home and away. That is 12 regular-season games, with no need to play the whole league.":"Každý tým hraje se šesti soupeři, každým doma i venku. To je 12 zápasů základní části, celá liga se hrát nemusí.",
@@ -2390,7 +2398,7 @@ fi:{
 "Games":"Ottelut","Record":"Tilanne","Points %":"Pistepros.","GF / game":"MM / ottelu","GA / game":"PM / ottelu","Home":"Kotona","Away":"Vieraissa","Goal diff":"Maaliero",
 "Biggest win":"Suurin voitto","Heaviest defeat":"Suurin tappio","Highest-scoring game":"Eniten maaleja ottelussa","Longest win streak":"Pisin voittoputki",
 "Goals in a season":"Maalit kaudessa","Assists in a season":"Syötöt kaudessa","Points in a season":"Pisteet kaudessa","Best +/- in a season":"Paras +/- kaudessa","Saves in a season":"Torjunnat kaudessa","Best save % (3+ GP)":"Paras torjuntaprosentti (3+ ottelua)","Best GSAx in a season":"Paras GSAx kaudessa",
-"No season games yet.":"Kautta ei ole vielä otteluita.","No players on this roster.":"Kokoonpanossa ei ole pelaajia.","No upcoming fixtures.":"Ei tulevia otteluita.","No trades or releases logged.":"Ei siirtoja tai vapautuksia.","No games for this club this season.":"Seura ei ole pelannut tällä kaudella.","No club records yet.":"Seuran ennätyksiä ei vielä ole.","No record holders for this club yet.":"Tälle seuralle ei vielä ole ennätyshaltijoita.","No results yet.":"Tuloksia ei vielä ole.",
+"No season games yet.":"Kautta ei ole vielä otteluita.","No players on this roster.":"Kokoonpanossa ei ole pelaajia.","No upcoming fixtures.":"Ei tulevia otteluita.","No trades or releases logged.":"Ei siirtoja tai vapautuksia.","No games for this club this season.":"Seura ei ole pelannut tällä kaudella.","No club records yet.":"Seuran ennätyksiä ei vielä ole.","No record holders for this club yet.":"Tälle seuralle ei vielä ole ennätyshaltijoita.","No results yet.":"Tuloksia ei vielä ole.","All games":"Kaikki ottelut",
 "New to the CEHL?":"Uusi CEHL:ssä?","How the league works":"Näin liiga toimii","Get drafted":"Tule varatuksi",
 "Join as an individual player or as a team. GMs draft players into the league. Walk-ons and free agents can join during a season.":"Liity yksittäisenä pelaajana tai joukkueena. GM:t varaavat pelaajat liigaan. Walk-onit ja vapaat pelaajat voivat liittyä kauden aikana.",
 "Regular season":"Runkosarja","Each team plays six opponents, each one home and away. That is 12 regular-season games, with no need to play the whole league.":"Jokainen joukkue pelaa kuutta vastustajaa vastaan, kerran kotona ja kerran vieraissa. Se on 12 runkosarjan ottelua, eikä koko liigaa tarvitse pelata.",
@@ -2456,6 +2464,7 @@ const I18N_PAT=[
 [/^On the clock: Round (\d+) · Pick (\d+) · (.+)$/,{cs:'Na tahu: kolo $1 · volba $2 · $3',fi:'Vuorossa: kierros $1 · valinta $2 · $3'}],
 [/^(\d+) fixtures$/,{cs:'$1 zápasů',fi:'$1 ottelua'}],
 [/^Upcoming · (\d+) fixtures$/,{cs:'Nadcházející · $1 zápasů',fi:'Tulevat · $1 ottelua'}],
+[/^(\d+) games$/,{cs:'$1 zápasů',fi:'$1 ottelua'}],
 [/^(\d+) game left$/,{cs:'$1 zápas zbývá',fi:'$1 ottelu jäljellä'}],
 [/^(\d+) games left$/,{cs:'$1 zápasy zbývají',fi:'$1 ottelua jäljellä'}],
 [/^Season (\d) · Team page$/,{cs:'Sezóna $1 · stránka týmu',fi:'Kausi $1 · joukkueen sivu'}],
@@ -3109,6 +3118,14 @@ body.cardmode>*:not(#cardroot):not(.kit-defs){display:none!important}
 .foot::before{content:"";position:absolute;right:-60px;bottom:-80px;width:360px;aspect-ratio:427/372;background:url(logos/europe.svg) center/contain no-repeat;opacity:.08;pointer-events:none}
 .h4-crest{display:block;width:clamp(96px,12vw,150px);height:auto;margin:0 0 14px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.6))}
 .foot-crest{width:56px;height:auto;vertical-align:middle;margin-right:10px}
+/* team pings on the banner map: same box as the map behind them */
+.h4-pings{position:absolute;right:-4%;top:50%;width:min(62vw,820px);aspect-ratio:427/372;transform:translateY(-50%);pointer-events:none;z-index:-1;overflow:visible}
+.h4-pings .dot{fill:#ffd5e0;animation:pingdot 6s ease-in-out var(--d) infinite}
+.h4-pings .ring{fill:none;stroke:#FB3449;stroke-width:1.2;vector-effect:non-scaling-stroke;transform-origin:0 0;opacity:0;animation:pingring 6s ease-out var(--d) infinite}
+@keyframes pingring{0%{transform:scale(.6);opacity:.95}35%{transform:scale(4.2);opacity:0}100%{transform:scale(4.2);opacity:0}}
+@keyframes pingdot{0%,12%{opacity:1}40%,100%{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.h4-pings .dot{animation:none;opacity:.8}.h4-pings .ring{animation:none}}
+@media(max-width:700px){.h4-pings{width:110vw;right:-30vw}}
 @media(max-width:700px){.h4-hero::after{width:110vw;right:-30vw;opacity:.14}.view>.vh:first-child::before{width:78vw;right:-14vw;opacity:.12}}
 /* Discord graphics */
 .cd::before{content:"";position:absolute;right:-40px;top:-30px;width:760px;aspect-ratio:427/372;background:url(logos/europe.svg) center/contain no-repeat;opacity:.13;mix-blend-mode:screen;z-index:1;pointer-events:none;-webkit-mask-image:radial-gradient(70% 70% at 55% 45%,#000 40%,transparent 100%);mask-image:radial-gradient(70% 70% at 55% 45%,#000 40%,transparent 100%)}

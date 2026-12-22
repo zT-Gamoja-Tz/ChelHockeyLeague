@@ -50,6 +50,14 @@ with sync_playwright() as p:
         if latest and latest['id'] not in text('#h-res'): fail(f'{tag} home latest results do not show {latest["id"]}')
         go('schedule/results')
         if latest and latest['id'] not in text('#fx-list'): fail(f'{tag} results tab does not open on the latest game {latest["id"]}')
+        shown = text('#fx-list').upper()
+        for r in D['results']:
+            if r['id'].upper() not in shown: fail(f'{tag} results tab is missing played game {r["id"]}')
+        go('schedule/schedule')
+        sched = text('#sc-list').upper()
+        if '· FINAL' in sched or 'SERIES WON' in sched: fail(f'{tag} schedule shows a completed series')
+        if pg.locator('#sc-list .sc-l').count(): fail(f'{tag} schedule shows a played game score')
+        if not pg.locator('#hero .h4-pings g').count(): fail(f'{tag} map pings are missing')
         go('standings/playoffs')
         br = text('#br') + text('#br-note')
         if po:
@@ -103,7 +111,9 @@ with sync_playwright() as p:
                         if n and n.upper() not in up('#x6-br'): fail(f'{tag} 6s bracket missing {n}')
             go('schedule/schedule')
             for g in x['games']:
-                if g['home'] and g['away'] and g['id'].upper() not in up('#x6-fx'): fail(f'{tag} 6s schedule missing {g["id"]}')
+                if not (g['home'] and g['away']): continue
+                if not g['done'] and g['id'].upper() not in up('#x6-fx'): fail(f'{tag} 6s schedule missing {g["id"]}')
+                if g['done'] and g['id'].upper() + ' ' in up('#x6-fx').replace('\n', ' ') + ' ': fail(f'{tag} 6s schedule shows played game {g["id"]}')
             go('schedule/results'); seen = ''
             for i in range(len(pg.query_selector_all('#x6-rseg button'))):
                 pg.click(f'#x6-rseg button:nth-child({i + 1})'); pg.wait_for_timeout(60); seen += up('#x6-res')
