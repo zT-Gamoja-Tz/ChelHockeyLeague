@@ -100,18 +100,18 @@ def load(wb, tname, pname):
 
 
 def standings(S, disp, tiebreak=()):
-    t = {x['key']: collections.Counter() for x in S['teams']}
+    t = {x['key']: collections.Counter() for x in S['teams']}; form = collections.defaultdict(str)
     for g in S['games']:
         for k in (g['home'], g['away']):
             if k and g['stage'] == 'Regular': t.setdefault(k, collections.Counter())
         if not g['done'] or g['stage'] != 'Regular': continue
         for me, gf, ga in ((g['home'], g['hs'], g['as_']), (g['away'], g['as_'], g['hs'])):
             c = t[me]; c['gp'] += 1; c['gf'] += gf; c['ga'] += ga
-            if gf > ga: c['w'] += 1; c['pts'] += 2
-            elif g['dec'] in ('OT', 'SO'): c['otl'] += 1; c['pts'] += 1
-            else: c['l'] += 1
+            if gf > ga: c['w'] += 1; c['pts'] += 2; form[me] += 'W'
+            elif g['dec'] in ('OT', 'SO'): c['otl'] += 1; c['pts'] += 1; form[me] += 'O'
+            else: c['l'] += 1; form[me] += 'L'
     order = [x.lower() for x in tiebreak]
-    rows = [dict(team=disp(k), key=k, **{x: c[x] for x in ('gp', 'w', 'l', 'otl', 'pts', 'gf', 'ga')}, gd=c['gf'] - c['ga'],
+    rows = [dict(team=disp(k), key=k, **{x: c[x] for x in ('gp', 'w', 'l', 'otl', 'pts', 'gf', 'ga')}, gd=c['gf'] - c['ga'], form=form[k][-5:],
                  pct=round(c['pts'] / (2 * c['gp']), 3) if c['gp'] else 0) for k, c in t.items()]
     rows.sort(key=lambda r: (-r['pts'], -r['w'], -r['gd'], order.index(r['team'].lower()) if r['team'].lower() in order else 99, r['team'].lower()))
     for i, r in enumerate(rows): r['rank'] = i + 1

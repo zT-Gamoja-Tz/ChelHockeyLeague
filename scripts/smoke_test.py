@@ -93,16 +93,22 @@ with sync_playwright() as p:
             for r in x['standings']:
                 if r['team'].upper() not in up('#x6-table'): fail(f'{tag} 6s table missing {r["team"]}')
             if pg.evaluate("document.querySelector('#x6-table').getBoundingClientRect().top<document.querySelector('#st-table').getBoundingClientRect().bottom"): fail(f'{tag} 6s table is not below the 4s table')
-            if x['bracket']['champion'] and x['bracket']['champion'].upper() not in up('#x6-info'): fail(f'{tag} 6s champion not shown')
+            heads = pg.evaluate("['#st-table','#x6-table'].map(q=>[...document.querySelectorAll(q+' th')].map(t=>t.innerText).join('|'))")
+            if x['standings'] and heads[0] != heads[1]: fail(f'{tag} 4s and 6s tables have different columns: {heads}')
             wide('standings'); go('standings/playoffs')
+            if x['bracket']['champion'] and x['bracket']['champion'].upper() not in up('#x6-bnote'): fail(f'{tag} 6s champion not shown')
             for r in x['bracket']['rounds']:
                 for t in r['ties']:
                     for n in (t['a'], t['b']):
                         if n and n.upper() not in up('#x6-br'): fail(f'{tag} 6s bracket missing {n}')
-            for where, sel, done in (('schedule/schedule', '#x6-fx', False), ('schedule/results', '#x6-res', True)):
-                go(where)
-                for g in x['games']:
-                    if g['home'] and g['away'] and g['done'] == done and (done or g['stage'] == 'Regular') and g['id'].upper() not in up(sel): fail(f'{tag} {sel} missing {g["id"]}')
+            go('schedule/schedule')
+            for g in x['games']:
+                if g['home'] and g['away'] and g['id'].upper() not in up('#x6-fx'): fail(f'{tag} 6s schedule missing {g["id"]}')
+            go('schedule/results'); seen = ''
+            for i in range(len(pg.query_selector_all('#x6-rseg button'))):
+                pg.click(f'#x6-rseg button:nth-child({i + 1})'); pg.wait_for_timeout(60); seen += up('#x6-res')
+            for g in x['games']:
+                if g['done'] and g['id'].upper() not in seen: fail(f'{tag} 6s results missing {g["id"]}')
             go('stats/leaders')
             n6 = sum(1 for p in D['players'] if (p.get('sixes', {}).get(x['s'], {}).get('sk') or {}).get('gp'))
             pg.click('#ld-fmt button[data-k="4s"]'); pg.wait_for_timeout(300); before = text('#ld-table')

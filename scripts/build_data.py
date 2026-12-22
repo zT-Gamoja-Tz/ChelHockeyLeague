@@ -702,21 +702,23 @@ for t in totw:
 # ---------- 6s output ----------
 def six_leaders(s):
     rows = [(x['name'], x['sixes'][s]['team'], x['sixes'][s]['sk'], x['sixes'][s]['gk']) for x in plist if s in x.get('sixes', {})]
-    def top(key, src='sk', n=10):
-        c = [(nm, tm, d[key]) for nm, tm, a, b in rows for d in [a if src == 'sk' else b] if d.get('gp') and d.get(key) is not None]
-        c.sort(key=lambda t: (-t[2], t[0].lower())); return [dict(name=a, team=b, v=round(v, 3)) for a, b, v in c[:n]]
-    return dict(G=top('g'), A=top('a'), P=top('p'), PM=top('pm'), HIT=top('hit'), BLK=top('blk'), TK=top('tk'), SVP=top('svp', 'gk'), SV=top('sv', 'gk'))
+    def top(key, src='sk', n=10, rev=True, cond=lambda d: True):
+        c = [(nm, tm, d[key]) for nm, tm, a, b in rows for d in [a if src == 'sk' else b] if d.get('gp') and d.get(key) is not None and cond(d)]
+        c.sort(key=lambda t: (-t[2] if rev else t[2], t[0].lower())); return [dict(name=a, team=b, v=round(v, 3)) for a, b, v in c[:n]]
+    return dict(G=top('g'), A=top('a'), P=top('p'), PM=top('pm'), HIT=top('hit'), BLK=top('blk'), TK=top('tk'), SVP=top('svp', 'gk'), SV=top('sv', 'gk'),
+                GSAX=top('gsax', 'gk'), GV=top('gv', rev=False), FO=top('fo', cond=lambda d: d.get('fog')))
 def six_out(S):
     s = S['s']; rows = [r for r in allrows if r['season'] == s]; ids = {r['gid'] for r in rows}
     done = [g for g in S['games'] if g['done']]; champ = S['bracket']['champion']
     tott = best_lineup(rows, IMPACT, slots=sixes.SLOTS) if rows else []
     if champ:
-        for x in tott: _tro(x['name'], 'tott6', s, f"{S['name']} Team of the Tournament")
+        for x in tott: _tro(x['name'], 'tott6', s, 'Team of the Tournament')
         for x in plist:
-            if x.get('sixes', {}).get(s, {}).get('team') == champ: _tro(x['name'], 'champion6', s, f"{S['name']} champion")
-        gl = [r for r in six_leaders(s)['G'] if r['v'] > 0]
-        for r in gl:
-            if r['v'] == gl[0]['v']: _tro(r['name'], 'goals6', s, f"{S['name']} top goal scorer")
+            if x.get('sixes', {}).get(s, {}).get('team') == champ: _tro(x['name'], 'champion6', s, 'Champion')
+        for k, lab, f in (('goals', 'Top goal scorer', lambda r: r['g']), ('assists', 'Top assists', lambda r: r['a']), ('points', 'Most points', lambda r: r['g'] + r['a'])):
+            c = collections.Counter()
+            for r in S['sk']: c[r['p']] += f(r)
+            _winners(s, k, lab, c)
     regs = {t['key'] for t in S['teams']}
     teams = [dict(name=disp(t['key']), gm=t['gm'], tier=t['tier'], players=t['players']) for t in S['teams']]
     teams += [dict(name=r['team'], gm='', tier='', players=[]) for r in S['table'] if r['key'] not in regs]
