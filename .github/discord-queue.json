@@ -1,3 +1,11 @@
 {
- "items": []
+ "mention": true,
+ "items": [
+  {
+   "type": "image",
+   "hook": "NEWS_CZECH",
+   "image": ".github/posts/s3-get-drafted-cs.png",
+   "text_cs": "🏒 **Z KANCELÁŘE KOMISAŘE LIGY · POJĎTE DO DRAFTU**\n\nDo draftu Sezóny 3 zbývá **9 dní** a přihlášených přibývá. Už je jich **24**. Teď je řada na vás.\n\n**❄️ PROČ HRÁT SEZÓNU 3?**\n> ⚖️ **Vyrovnanější zápasy.** Nejdřív hrajete s týmy na podobné úrovni, pak se poměříte s výše nasazenými.\n> 🧩 **Na buildu záleží.** Každý bruslař má jednu schopnost podle svého herního stylu. Konec univerzální mety.\n> 📊 **Vlastní profil hráče.** Statistiky, hodnocení, které se mění každý týden, a vaše číslo na dresu.\n\n**🙋 NEMÁTE TÝM? NEVADÍ.**\nPřihlaste se sami a některý tým vás získá v draftu. Potřebujeme všechny pozice a nejvíc chybí **brankáři**, zatím máme jen 4.\n\n**✍️ JAK SE PŘIHLÁSIT**\n**Hráči:** zadejte gamertag, pozice a číslo dresu (1–99).\n**GM:** zaregistrujte svůj tým, nejvýše 7 hráčů včetně vás.\n**Už jste u nás hráli?** Do Sezóny 3 se musíte přihlásit znovu.\n\n📅 **Draft:** 1. ledna\n🚨 **Začátek sezóny:** 4. ledna\n\n👉 **PŘIHLÁŠKY ZDE:** <https://chelhockeyleague.com/#trades/draft>\n\nVyberte si číslo. Pojďte do draftu. Vyjeďte na led."
+  }
+ ]
 }

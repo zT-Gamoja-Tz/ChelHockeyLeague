@@ -22,6 +22,7 @@ jobs:
           DISCORD_WEBHOOK_DRAFT: ${{ secrets.DISCORD_WEBHOOK_DRAFT }}
           DISCORD_WEBHOOK_AWARDS: ${{ secrets.DISCORD_WEBHOOK_AWARDS }}
           DISCORD_WEBHOOK_NEWS: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
+          DISCORD_WEBHOOK_NEWS_CZECH: ${{ secrets.DISCORD_WEBHOOK_NEWS_CZECH }}
           DISCORD_WEBHOOK_FIXTURES: ${{ secrets.DISCORD_WEBHOOK_FIXTURES }}
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
@@ -33,3 +34,5 @@ jobs:
             git config user.name "chl-bot"; git config user.email "chl-bot@users.noreply.github.com"
             git add .github/discord-queue.json && git commit -m "Discord: queue sent" && git pull --rebase -q && git push
           fi
+      - name: Flag a missed Czech post
+        run: if [ -f /tmp/czech_failed ]; then cat /tmp/czech_failed; exit 1; fi

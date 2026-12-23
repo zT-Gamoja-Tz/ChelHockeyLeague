@@ -39,6 +39,7 @@ jobs:
           DISCORD_WEBHOOK_AWARDS: ${{ secrets.DISCORD_WEBHOOK_AWARDS }}
           DISCORD_WEBHOOK_FIXTURES: ${{ secrets.DISCORD_WEBHOOK_FIXTURES }}
           DISCORD_WEBHOOK_NEWS: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
+          DISCORD_WEBHOOK_NEWS_CZECH: ${{ secrets.DISCORD_WEBHOOK_NEWS_CZECH }}
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 2
@@ -52,3 +53,5 @@ jobs:
             git config user.name "chl-bot"; git config user.email "chl-bot@users.noreply.github.com"
             git add .github/discord-state.json && git commit -m "Discord: record ${{ steps.k.outputs.kind }} post" && git push
           fi
+      - name: Flag a missed Czech post
+        run: if [ -f /tmp/czech_failed ]; then cat /tmp/czech_failed; exit 1; fi

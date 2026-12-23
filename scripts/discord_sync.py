@@ -19,7 +19,11 @@ Each post is a Discord embed with a graphic rendered from the website's hidden
 6s graphics can be queued as cards: x/f fixtures, x/s table, x/b bracket, x/t Team of the Tournament.
 Webhooks come from env vars, never from the repo:
   DISCORD_WEBHOOK_RESULTS, DISCORD_WEBHOOK_DRAFT (falls back to results),
-  DISCORD_WEBHOOK_AWARDS, DISCORD_WEBHOOK_NEWS, DISCORD_WEBHOOK_FIXTURES
+  DISCORD_WEBHOOK_AWARDS, DISCORD_WEBHOOK_NEWS, DISCORD_WEBHOOK_FIXTURES,
+  DISCORD_WEBHOOK_NEWS_CZECH
+
+Every NEWS post is repeated in Czech on DISCORD_WEBHOOK_NEWS_CZECH. Queued and scheduled NEWS items need the Czech
+text in "text_cs" (and "image_cs" if the graphic has a Czech version); the weekly spotlight is translated by czech.py.
 """
 import json, os, subprocess, sys, time, uuid, urllib.request, urllib.error, colorsys
 
@@ -216,6 +220,28 @@ def send(url, user, content, embeds, pngs, mention=False):
             raise RuntimeError(f"Discord HTTP {e.code}: {e.read()[:300]!r}")
     raise RuntimeError("Discord kept rate-limiting")
 
+CZ_FAILED = "/tmp/czech_failed"   # the workflows end with a red cross if this file exists
+def send_czech(text, pngs, mention, dry, what):
+    """Repeat a NEWS post in the Czech news channel. Never raises: the English post is already out and must be recorded."""
+    url = os.environ.get("DISCORD_WEBHOOK_NEWS_CZECH", "")
+    try:
+        if not text: raise ValueError("no Czech text")
+        content = ("@everyone\n" if mention else "") + text
+        if len(content) > 2000: raise ValueError(f"Czech text is {len(content)} characters, over 2,000")
+        if dry or not url:
+            print(f"--- [NEWS_CZECH] {what} {'(no webhook set)' if not url else ''}"); print(content); print(f"  ({len(content)} chars, {len(pngs)} image(s))")
+            if dry: return
+            raise ValueError("DISCORD_WEBHOOK_NEWS_CZECH is not set")
+        send(url, "CEHL News", content, [], pngs, mention); print(f"Posted {what} to NEWS_CZECH")
+    except Exception as e:
+        print(f"::error::Czech news post not sent ({what}): {type(e).__name__}: {e}")
+        if not dry: open(CZ_FAILED, "a").write(f"{what}: {e}\n")
+
+def czech_spotlight(text):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import czech
+    return czech.spotlight(text)
+
 QUEUE = ".github/discord-queue.json"
 HOOKS = {"RESULTS": ("DISCORD_WEBHOOK_RESULTS", "CEHL Results"), "DRAFT": ("DISCORD_WEBHOOK_DRAFT", "CEHL Draft"),
          "AWARDS": ("DISCORD_WEBHOOK_AWARDS", "CEHL Awards"), "NEWS": ("DISCORD_WEBHOOK_NEWS", "CEHL News"),
@@ -235,9 +261,12 @@ def run_scheduled(dry):
         env_name, user = HOOKS[it["hook"]]; url = os.environ.get(env_name, "")
         content = (("@everyone\n" if it.get("mention") else "") + it["text"])[:2000]
         if dry or not url:
-            print(f"--- [{it['hook']}] {it['id']} {'(no webhook set)' if not url else ''}"); print(content); continue
+            print(f"--- [{it['hook']}] {it['id']} {'(no webhook set)' if not url else ''}"); print(content)
+            if dry and it["hook"] == "NEWS": send_czech(it.get("text_cs"), [], bool(it.get("mention")), dry, it["id"])
+            continue
         send(url, user, content, [], [], bool(it.get("mention"))); print("Posted", it["id"])
         done.add(it["id"])
+        if it["hook"] == "NEWS": send_czech(it.get("text_cs"), [], bool(it.get("mention")), dry, it["id"])
     if not dry:
         st["scheduled"] = sorted(done); json.dump(st, open(STATE, "w"), indent=1)
 
@@ -245,9 +274,14 @@ def run_queue(dry):
     if not os.path.exists(QUEUE): print("No queue"); return
     q = json.load(open(QUEUE)); items = q.get("items", [])
     if not items: print("Queue empty"); return
+    for it in items:   # checked before anything is sent
+        if it["hook"] in ("NEWS", "NEWS_CZECH") and not it.get("text_cs"): raise SystemExit("A NEWS item has no Czech text (text_cs)")
     d = json.load(open("data.json")); mention = bool(q.get("mention")); gap = int(q.get("gap_seconds", 0))
     with Cards() as cards:
         for n, it in enumerate(items):
+            if it["hook"] == "NEWS_CZECH":   # Czech channel only
+                img = it.get("image_cs") or it.get("image")
+                send_czech(it["text_cs"], [open(img, "rb").read()] if img else [], mention, dry, f"item {n+1}/{len(items)}"); continue
             env_name, user = HOOKS[it["hook"]]
             url = os.environ.get(env_name, "")
             content, embeds, pngs = ("@everyone" if mention else ""), [], []
@@ -279,6 +313,8 @@ def run_queue(dry):
                     if p: fn = f"/tmp/queue_{n}_{i}.png"; open(fn, "wb").write(p); print("  image:", fn)
             else:
                 send(url, user, content, embeds, pngs, mention); print(f"Posted item {n+1}/{len(items)} to {it['hook']}")
+            if it["hook"] == "NEWS" and (dry or url):
+                send_czech(it["text_cs"], [open(it["image_cs"], "rb").read()] if it.get("image_cs") else [p for p in pngs if p], mention, dry, f"item {n+1}/{len(items)}")
             if n < len(items) - 1 and gap and not dry:
                 print(f"Waiting {gap}s"); time.sleep(gap)
     if not dry:
@@ -339,8 +375,14 @@ def main():
             print(f"{kind} {meta['key']} already posted"); return
         if meta.get("text"):
             if dry or not url:
-                print(meta["text"]); print(f"  ({len(meta['text'])} chars, text only)"); return
+                print(meta["text"]); print(f"  ({len(meta['text'])} chars, text only)")
+                if kind == "news" and dry: send_czech(czech_spotlight(meta["text"]), [], False, dry, "spotlight " + meta["key"])
+                return
             post_text(url, user, meta["text"])
+            if kind == "news":
+                try: cz = czech_spotlight(meta["text"])
+                except Exception as e: cz = None; print(f"::error::Spotlight line has no Czech pattern in scripts/czech.py: {e}")
+                send_czech(cz, [], False, dry, "spotlight " + meta["key"])
         else:
           embed = {"title": meta["title"][:256], "description": meta["description"][:3900], "color": meta["color"], "footer": {"text": meta["footer"]}}
           if dry or not url:

@@ -32,3 +32,9 @@ Separate competition, same players. Key `6S3`, game IDs `6S3-G1`... Everything l
 - Teams level on points, wins and goal difference: the validator asks for a ruling, recorded in admin.json `sixes.tiebreak` {"6S3": ["Higher seed", "Lower seed"]}.
 - Discord: each new 6s score posts to results on push. Queue cards `x/f`, `x/s`, `x/b`, `x/t` for fixtures, table, bracket, Team of the Tournament.
 - Sign-up: the 6s form posts to the entry relay (kind `6S`). Until the updated relay is deployed the form gives the GM a copyable entry instead.
+
+## Czech news channel
+- Every post to the news channel is repeated in Czech on `DISCORD_WEBHOOK_NEWS_CZECH`, with the same @everyone setting and graphic.
+- Queued and scheduled NEWS items need `text_cs` (max 1,990 characters), plus `image_cs` if the graphic has a Czech version. A queued NEWS item without `text_cs` stops the whole queue before anything is sent.
+- The weekly spotlight is translated line by line by `scripts/czech.py`. If its wording in `index.html` changes, update the patterns there. A line with no pattern holds back the Czech post only.
+- If a Czech post fails, the English one still counts as sent and the workflow run ends red. To send a Czech post alone, queue an item with hook `NEWS_CZECH`.
