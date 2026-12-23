@@ -1,11 +1,3 @@
 {
- "mention": true,
- "items": [
-  {
-   "type": "image",
-   "hook": "NEWS",
-   "image": ".github/posts/s3-get-drafted.png",
-   "text": "🏒 **FROM THE OFFICE OF THE COMMISSIONER · GET DRAFTED**\n\nThe Season 3 draft is **9 days away**, and the pool is filling up. **23 players** are already in. Now it's your turn.\n\n**❄️ WHY PLAY SEASON 3?**\n> ⚖️ **Fairer games.** You play teams around your own level first, then test yourself against the higher seeds.\n> 🧩 **Builds that matter.** One ability per skater, tied to your playstyle. No more default meta.\n> 📊 **Your own player profile.** Stats, a rating that moves every week, and your number on your jersey.\n\n**🙋 NO TEAM? NO PROBLEM.**\nSign up on your own and get drafted. Every position is needed, and **goalies** are the shortest right now with only 4.\n\n**✍️ HOW TO SIGN UP**\n**Players:** enter your gamertag, positions and a jersey number (1–99).\n**GMs:** register your team, up to 7 players including you.\n**Played before?** You still need to sign up again for Season 3.\n\n📅 **Draft:** 1 January\n🚨 **Puck drop:** 4 January\n\n👉 **SIGN UP HERE:** <https://chelhockeyleague.com/#trades/draft>\n\nPick your number. Get drafted. Take the ice."
-  }
- ]
+ "items": []
 }
