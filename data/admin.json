@@ -22,6 +22,10 @@
     "S2-W1-G7",
     "S2-W1-G8"
   ],
+  "missed_weeks": {
+    "S2": {"2": ["flirtti_bambu", "riksoni-"]}
+  },
+  "draft_order_confirmed": [],
   "aliases": {},
   "not_same": [],
   "display_names": {

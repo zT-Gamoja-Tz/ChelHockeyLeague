@@ -984,9 +984,13 @@ function nums(){return;const L=D.leaders[D.current],top=D.power[0],hot=D.risers[
   $('#h-nums').innerHTML=items.filter(Boolean).join('')}
 const crest=(t,cls='')=>{const n=String(t||'');const h=[...n].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%360;const ini=n.split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase()||'?';const slug=n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `<span class="crest ${cls}" style="--h:${h}" aria-hidden="true"><b>${esc(ini)}</b><img src="logos/${esc(slug)}.png" alt="" loading="lazy" onerror="this.remove()"></span>`};
 const homeTable=st=>`<table class="ht"><thead><tr><th>#</th><th>Team</th><th>GP</th><th>W</th><th>L</th><th>PTS</th></tr></thead><tbody>${st.map(r=>`<tr><td class="num">${r.rank}</td><td>${tlk(r.team)}</td><td class="num">${r.gp}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table>`;
+/* season to show where the current one has no games yet (pre-season): the last season played */
+const lastPlayed=()=>D.results.some(r=>r.s===D.current)?D.current:(Object.keys(D.standings).filter(s=>D.results.some(r=>r.s===s)).pop()||D.current);
+/* season a sign-up is for: the current one until its playoffs start, then the next one */
+const signupSeason=()=>D.phase==='preseason'||D.phase==='regular'?D.current:'S'+(+String(D.current).slice(1)+1);
 function home(){
   try{signupCount()}catch(e){}
-  const cur=D.current, sr=D.results.filter(r=>r.s===cur), L=D.leaders[cur]||{};
+  const cur=D.current, sr=D.results.filter(r=>r.s===cur), LS=lastPlayed(), L=D.leaders[LS]||{}, lab=LS===cur?'':`<p class="mut cond">${esc(SN[LS]||LS)} · final</p>`;
   document.querySelectorAll('[data-discord]').forEach(x=>x.href=D.discord);
   const st=(D.standings[cur]||[]).slice(0,6);
   $('#h-table').innerHTML=st.length?homeTable(st):'<p class="mut">No standings yet.</p>';
@@ -998,8 +1002,8 @@ function home(){
     ...po.map(([l,x])=>`<div class="scw"><article class="sc">${scTile(x.a,'l')}<div class="sc-mid${x.g?'':' sc-vs'}">${x.g?`<span class="sc-s num">${x.wa}</span>${scDash('')}<span class="sc-s num">${x.wb}</span>`:'<span class="sc-vsx">VS</span>'}</div>${scTile(x.b,'r')}</article><div class="sc-cap">${esc(l)}</div></div>`)].slice(0,3);
   $('#h-fx').innerHTML=fxT.length?`<div class="mini-sc">${fxT.join('')}</div>`:'<p class="mut">No fixtures posted yet.</p>';
   $('#h-res').innerHTML=sr.length?`<div class="mini-sc">${sr.slice(-3).reverse().map(scoreWrap).join('')}</div>`:'<p class="mut">No results yet.</p>';
-  $('#h-pts').innerHTML=lboard(L.P,v=>v,'Points',5);
-  $('#h-sv').innerHTML=lboard(L.SVP,v=>v.toFixed(3).replace(/^0/,''),'Save %',5);
+  $('#h-pts').innerHTML=lab+lboard(L.P,v=>v,'Points',5);
+  $('#h-sv').innerHTML=lab+lboard(L.SVP,v=>v.toFixed(3).replace(/^0/,''),'Save %',5);
 }
 
 function heroLine(d){
@@ -1110,7 +1114,7 @@ function leaders(){
   ['#ld-q','#ld-pos','#ld-team','#ld-min'].forEach(x=>$(x).addEventListener('input',draw));
   const poScopes=Object.keys(D.leaders).filter(k=>k.endsWith('-PO')).sort().reverse().map(k=>[k,(SN[k.slice(0,-3)]||k.slice(0,-3))+' playoffs']);
   const four=[[D.current,SN[D.current]],...poScopes.filter(x=>x[0]===D.current+'-PO'),...Object.keys(D.standings).filter(s=>s!==D.current).reverse().map(s=>[s,SN[s]]),...poScopes.filter(x=>x[0]!==D.current+'-PO'),['ALL','All-time']],sixS=Object.keys(x6All()).sort((a,b)=>+b.slice(2)-+a.slice(2)).map(k=>[k,x6All()[k].name]);
-  const setF=f=>{const it=f==='6s'?sixS:four;S.scope=it[0][0];strip.k='';seg($('#ld-seg'),it,S.scope,v=>{S.scope=v;strip.k='';draw()});draw()};
+  const setF=f=>{const it=f==='6s'?sixS:four;S.scope=f==='6s'?it[0][0]:lastPlayed();strip.k='';seg($('#ld-seg'),it,S.scope,v=>{S.scope=v;strip.k='';draw()});draw()};
   $('#ld-fmt').hidden=!sixS.length;if(sixS.length)seg($('#ld-fmt'),[['4s','4s'],['6s','6s']],ldWant,setF);setF(sixS.length?ldWant:'4s');
   seg($('#ld-kind'),[['sk','Skaters'],['gk','Goalies']],'sk',v=>{S.kind=v;S.key=v==='sk'?'p':'svp';S.dir=-1;draw()});
   seg($('#ld-mode'),[['tot','Totals'],['pg','Per game']],'tot',v=>{S.mode=v;draw()});
@@ -1145,13 +1149,13 @@ const xi=l=>l.map((x,i)=>{const k=kitFor(x.team),p=P[x.name]||{},ini=String(x.te
 function awards(){
   const ws=D.totw.slice().reverse();const go=k=>{const t=ws.find(x=>x.s+'|'+x.w===k);$('#aw-week').innerHTML=`<div class="tl"><span>Team 1</span></div><div class="xi">${xi(t.team)}</div>${t.team2&&t.team2.length?`<div class="tl t2"><span>Team 2</span></div><div class="xi">${xi(t.team2)}</div>`:''}`;if(window.ANIM)ANIM($('#aw-week'))};
   seg($('#aw-seg'),ws.map(t=>[t.s+'|'+t.w,`${t.s} · Wk ${t.w}`]),ws[0].s+'|'+ws[0].w,go);go(ws[0].s+'|'+ws[0].w);
-  const ss=Object.keys(D.tots).reverse();const g2=s=>$('#aw-season').innerHTML=xi(D.tots[s]);seg($('#ts-seg'),ss.map(s=>[s,SN[s]+(s===D.current?' (so far)':'')]),ss[0],g2);g2(ss[0]);
+  const ss=Object.keys(D.tots).filter(s=>D.tots[s].length).reverse();const g2=s=>$('#aw-season').innerHTML=xi(D.tots[s]);seg($('#ts-seg'),ss.map(s=>[s,SN[s]+(s===D.current?' (so far)':'')]),ss[0],g2);g2(ss[0]);
   const cab=D.trophies||{};
   $('#tr-cabinet').innerHTML=Object.keys(cab).sort().reverse().map(s=>`<div class="panel" style="margin-bottom:14px"><div class="ptitle"><h3>${esc(SN[s]||s)}</h3></div><div class="pbody">${Object.values(cab[s]).map(v=>`<div class="prow" style="grid-template-columns:minmax(0,1fr) auto"><span class="who">${esc(v.label)}<small style="display:block" class="mut">${v.names.map(esc).join(', ')}</small></span><span class="r num">${v.value}</span></div>`).join('')}</div></div>`).join('')||'<p class="mut">No trophies yet.</p>';
 }
 
 function playoffState(){
-  const cur=D.current, st=D.standings[cur]||[], po=(D.playoffs||{})[cur]||null;
+  const cur=lastPlayed(), st=D.standings[cur]||[], po=(D.playoffs||{})[cur]||null;
   const E={a:null,b:null,wa:0,wb:0,g:0,games:[],done:false,winner:null};
   if(!po)return {st,w1:E,w2:E,wf:E,c1:E,c2:E,cf:E,all:[],po:null};
   const f=(arr,id)=>arr.find(x=>x.id===id)||E;
@@ -1166,7 +1170,7 @@ const brkTree=(box,a,b,fin,la,lb,lf)=>`<div class="brk"><div class="col">${box(l
 function bracket(){
   const {st,w1,w2,wf,c1,c2,cf,all,po}=playoffState();
   const byName=n=>st.find(t=>t.team===n);
-  $('#br-note').innerHTML=po&&po.champion?`🏆 <b>${esc(po.champion)}</b> are ${esc(SN[D.current]||D.current)} champions`:(po&&po.projected?'Projected: seeds if the regular season ended today':'Seeds from the final regular-season table · results from the season sheet');
+  $('#br-note').innerHTML=po&&po.champion?`🏆 <b>${esc(po.champion)}</b> are ${esc(SN[lastPlayed()]||lastPlayed())} champions`:(po&&po.projected?'Projected: seeds if the regular season ended today':'Seeds from the final regular-season table · results from the season sheet');
   const row=brkRow(byName);
   const box=(lab,s,cls='')=>brkBox(row,lab,s,cls);
   const hdr=t=>`<div class="wk-h"><h3>${t}</h3></div>`;
@@ -1934,7 +1938,7 @@ async function rules(){
 function history(){
   const ss=Object.keys(D.standings).reverse();
   const go=s=>{const h=(D.history||{})[s]||{};const st=D.standings[s];const done=s!==D.current;
-    $('#hi-body').innerHTML=`<div class="grid3" style="margin-bottom:20px">${[['Champions',h.champion||(done?'To be confirmed':'In progress')],['Regular-season winner',done?(h.regularSeason||st[0].team):st[0].team+' (leading)'],['Teams',st.length]].map(([l,v])=>`<div class="panel" style="padding:16px"><div class="cond mut">${l}</div><div style="font:800 30px/1.1 'Big Shoulders Display'">${esc(v)}</div></div>`).join('')}</div><div class="grid2"><div class="panel scroll"><div class="ptitle"><h3>${done?'Final standings':'Standings'}</h3></div><div class="pbody">${standTable(st)}</div></div><div class="panel"><div class="ptitle"><h3>Team of the Season</h3></div><div class="pbody">${(D.tots[s]||[]).map(x=>`<div class="lrow"><span class="rk cond" style="font-size:14px">${esc(x.pos[0])}</span><span class="who">${pbtn(x.name)}<small>${esc(x.team)} · ${esc(x.line)}</small></span><span class="v num">${x.gp}</span></div>`).join('')}</div></div></div>`};
+    $('#hi-body').innerHTML=`<div class="grid3" style="margin-bottom:20px">${[['Champions',h.champion||(done?'To be confirmed':D.phase==='preseason'?'Pre-season':'In progress')],['Regular-season winner',done?(h.regularSeason||st[0].team):st[0]&&st[0].gp?st[0].team+' (leading)':'Not started'],['Teams',st.length]].map(([l,v])=>`<div class="panel" style="padding:16px"><div class="cond mut">${l}</div><div style="font:800 30px/1.1 'Big Shoulders Display'">${esc(v)}</div></div>`).join('')}</div><div class="grid2"><div class="panel scroll"><div class="ptitle"><h3>${done?'Final standings':'Standings'}</h3></div><div class="pbody">${standTable(st)}</div></div><div class="panel"><div class="ptitle"><h3>Team of the Season</h3></div><div class="pbody">${(D.tots[s]||[]).map(x=>`<div class="lrow"><span class="rk cond" style="font-size:14px">${esc(x.pos[0])}</span><span class="who">${pbtn(x.name)}<small>${esc(x.team)} · ${esc(x.line)}</small></span><span class="v num">${x.gp}</span></div>`).join('')}</div></div></div>`};
   seg($('#hi-seg'),ss.map(s=>[s,SN[s]]),ss[ss.length-1],go);go(ss[ss.length-1]);
   const A=D.leaders.ALL;$('#hi-all').innerHTML=[['P','Points'],['G','Goals'],['A','Assists'],['HIT','Hits'],['TK','Takeaways'],['SV','Saves']].map(([k,l])=>`<div class="panel"><div class="ptitle"><h3>${l}</h3></div><div class="pbody">${lrows(A[k],v=>v,5)}</div></div>`).join('');
 }
@@ -2065,7 +2069,7 @@ $('#df').addEventListener('submit',async e=>{e.preventDefault();const v=id=>$('#
   const txt=`🏒 CEHL ${kind==='GM'?'team registration':draftDone?'free agent':'draft'} entry\nType: ${kind==='GM'?'GM – '+entry.team:'Player'}\nGamertag: ${entry.tag}\nDiscord: ${entry.discord}\nPosition: ${entry.pos1}${entry.pos2!=='None'?' / '+entry.pos2:''}\nPlatform: ${entry.platform}\nJersey number: ${entry.number}\nAvailability: ${entry.avail||'—'}${res.length?'\nTeam: '+res.map(r=>r.tag+' #'+r.number+' '+r.pos).join(', '):''}`;
   const btn=$('#df button[type=submit]');
   if(D&&D.entry_url){btn.disabled=true;$('#d-msg').textContent='Sending your entry…';
-    try{const r=await fetch(D.entry_url,{method:'POST',body:JSON.stringify({...entry,ms:Date.now()-dfT0,season:'S'+(+String(D.current).slice(1)+1),website:$('#d-hp').value})});const j=await r.json();
+    try{const r=await fetch(D.entry_url,{method:'POST',body:JSON.stringify({...entry,ms:Date.now()-dfT0,season:signupSeason(),website:$('#d-hp').value})});const j=await r.json();
       if(j.ok){$('#d-out').hidden=true;$('#d-msg').textContent=kind==='GM'?'Your team is registered. Your reserved list went to the admins only.':draftDone?'You are on the free agent list. Your entry has been posted in the league Discord.':'You are in the draft. Your entry has been posted in the league Discord.';btn.disabled=false;$('#df').reset();kind='Player';$('#df .seg button').click();return}
       $('#d-msg').textContent=j.error==='number'?'Pick a jersey number from 1 to 99.':j.error==='team'?'A team with that name is already registered.':j.error==='repeat'?'A gamertag or jersey number is listed twice in your team.':j.error==='limit'?'Too many entries from this Discord name. Contact an admin.':j.error==='duplicate'?'This gamertag is already entered for this season.':j.error==='busy'?'Lots of entries right now. Try again in a few minutes.':'Something went wrong. Copy your entry below and post it in Discord.'}
     catch(err){$('#d-msg').textContent='Could not reach the entry service. Copy your entry below and post it in Discord.'}
@@ -2629,7 +2633,7 @@ function renderCard(arg){
       return `<div class="cb-r${won?' won':''}${lost?' out':''}" style="--tc:${tileColor(n)}"><span class="cb-sd">${seed(n)}</span>${crest(n)}<b${n.length>18?' class="sm"':''}>${esc(n)}</b><em>${s.g?w:'–'}</em></div>`};
     const m=(lab,s,fin)=>`<div class="cb-m${fin?' fin':''}"><div class="cb-l">${lab}</div>${row(s.a,s.wa,s)}${row(s.b,s.wb,s)}${fin?`<div class="cb-st">${s.done?esc(s.winner)+' win '+Math.max(s.wa,s.wb)+'–'+Math.min(s.wa,s.wb):s.g?'Series '+s.wa+'–'+s.wb:'Best of 3 · up next'}</div>`:''}</div>`;
     const side=(t,a,b,f,fl)=>`<div class="cb-side"><h2>${t}</h2><div class="cb-tree"><div class="cb-col">${m('Semi-final 1',a)}${m('Semi-final 2',b)}</div><svg class="cb-ln" viewBox="0 0 40 300" preserveAspectRatio="none"><path d="M0 75H20V225H0M20 150H40" fill="none" stroke="#FB3449" stroke-width="3"/></svg><div class="cb-fc">${m(fl,f,1)}</div></div></div>`;
-    const cur=D.current,ch=po.champion;
+    const cur=lastPlayed(),ch=po.champion;
     root.innerHTML=`<div class="cd cd-brk"><div class="cd-top"><span class="cd-tag">Playoffs</span><span class="cd-sub">${esc(SN[cur]||cur)} · ${ch?'Champions crowned':'Finals'}</span></div>
       <div class="cb-wrap">${side('Winners bracket',w1,w2,wf,'Final')}${side('Losers bracket',c1,c2,cf,'5th place final')}</div>
       <div class="cd-foot"><span>Every series is best of 3</span><span>chelhockeyleague.com</span></div></div>`;

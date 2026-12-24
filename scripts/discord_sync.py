@@ -77,9 +77,14 @@ def history_lines(name, d):
         out.append("🏆 " + ", ".join(f"{k} ×{v}" if v > 1 else k for k, v in cnt.items()))
     return out or ["Signed up before but no league games recorded yet."]
 
+MUTE = ".github/discord-mute.json"   # game ids that are never posted to the results channel (Lee's word)
+def muted():
+    return set(json.load(open(MUTE)).get("games", [])) if os.path.exists(MUTE) else set()
+
 def new_games(old, new):
+    quiet = muted()
     seen = {r["id"]: (r["hs"], r["as_"], r.get("dec")) for r in (old or {}).get("results", [])}
-    return [r for r in new.get("results", []) if seen.get(r["id"]) != (r["hs"], r["as_"], r.get("dec"))]
+    return [r for r in new.get("results", []) if r["id"] not in quiet and seen.get(r["id"]) != (r["hs"], r["as_"], r.get("dec"))]
 
 def group(games):
     out = {}

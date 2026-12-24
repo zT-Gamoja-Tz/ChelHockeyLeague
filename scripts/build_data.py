@@ -274,6 +274,9 @@ for r in allrows: by_pw[(r['p'], r['season'], r['wk'])].append(r)
 players = sorted({r['p'] for r in allrows}, key=str.lower)
 HAS_S = {r['p'] for r in sk}
 
+# finished seasons: who took the missed-week -1, frozen in admin.json because the Players tab only holds today's rosters
+MISSED = {(s, int(w)): {pname(n).lower() for n in names} for s, wk in admin.get('missed_weeks', {}).items() for w, names in wk.items()}
+
 def run_engine(role):
     state = {}; history = collections.defaultdict(list); weekly_moves = {}
     for (s, w) in WEEKS:
@@ -296,8 +299,9 @@ def run_engine(role):
                     new = stt['rating'] + d; stt['rating'] = new
                     history[p].append(dict(s=s, w=w, r=new, d=d, perf=round(perf, 1)))
                     moves.append((p, d))
-            elif (stt['rating'] is not None and s == CUR and week_complete(s, w) and not week_is_po(s, w)
-                  and team_played(roster_team.get(p, ''), s, w) and role == ('G' if p in GOALIE_MAIN else 'S')):
+            elif (stt['rating'] is not None and role == ('G' if p in GOALIE_MAIN else 'S')
+                  and (p.lower() in MISSED.get((s, w), ()) if s != CUR else
+                       week_complete(s, w) and not week_is_po(s, w) and team_played(roster_team.get(p, ''), s, w))):
                 # on an active roster, the team played this week and the player didn't: -1, once the week is complete
                 stt['rating'] = max(58, stt['rating'] + DECAY); stt['adj'] += DECAY
                 history[p].append(dict(s=s, w=w, r=stt['rating'], d=DECAY, note='Did not play'))
@@ -606,8 +610,8 @@ for r in sheet.rows(wb, 'Draft Picks'):
         draft_picks.append(dict(rd=int(r[0]), orig=disp(tname(r[1])), owner=disp(tname(r[2])) if clean(r[2]) else '',
                                 player=ent(r[3]) if clean(r[3]) else '', held=disp(tname(r[4])) if clean(r[4]) else disp(tname(r[1])),
                                 status=clean(r[5]) or 'Available'))
-if snum(DRAFT_S) < snum(SIGNUP_S):
-    # Draft Picks tab still holds an older draft: show the sign-up season's board from registered teams (order to be confirmed)
+if snum(DRAFT_S) < snum(SIGNUP_S) or (not any(d['player'] for d in draft_picks) and DRAFT_S not in admin.get('draft_order_confirmed', [])):
+    # Draft Picks tab still holds an older draft, or the order is not confirmed yet (admin.json draft_order_confirmed): show the sign-up season's board from registered teams (order to be confirmed)
     DRAFT_S = SIGNUP_S
     draft_picks = [dict(rd=rd, orig=disp(t), owner='', player='', held=disp(t), status='Available')
                    for rd in range(1, PICKS_PER_TEAM + 1) for t in gm_teams(SIGNUP_S)]
@@ -635,7 +639,7 @@ for d in draft_picks: picks[d['held']] += 0 if d['player'] else 1
 
 # next season: registered teams start at zero in a pre-season table
 nxt = None
-if NEXT not in SEASONS:
+if NEXT not in SEASONS and phase != 'preseason':
     nteams = gm_teams(NEXT)
     nxt = dict(s=NEXT, teams=[disp(t) for t in nteams], standings=standings('__none__', nteams))
 
