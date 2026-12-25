@@ -35,6 +35,7 @@
   "kits": {
     "HC Seawolves": {"body": "#141114", "sleeve": "#B3231F", "trim": "#9A9A9A", "num": "#F4F1EE", "stroke": "#B3231F", "name": "#F4F1EE"},
     "Mighty Bandits": {"body": "#12408C", "sleeve": "#0A1230", "trim": "#8FD0FF", "num": "#FFFFFF", "stroke": "#0A1230", "name": "#FFFFFF"},
+    "Wind City Legends": {"body": "#141114", "sleeve": "#1F7A12", "trim": "#F2B91D", "num": "#F2B91D", "stroke": "#0B0A0B", "name": "#F2B91D"},
     "Baaah!": {
       "body": "#5AB5A6",
       "sleeve": "#3A2354",
