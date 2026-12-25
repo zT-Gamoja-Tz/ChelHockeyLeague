@@ -1,3 +1,13 @@
 {
- "items": []
+ "mention": true,
+ "items": [
+  {
+   "type": "image",
+   "hook": "NEWS",
+   "image": ".github/posts/christmas-unwrapped.png",
+   "image_cs": ".github/posts/christmas-unwrapped-cs.png",
+   "text": "🎄 **MERRY CHRISTMAS, CEHL. YOUR CLUB HAS A PRESENT.**\n\nWe went back through two seasons of results and wrapped up one moment for every club. Find yours on the graphic.\n\nOur favourites:\n🏆 **Crawlers** finished third in Season 1, then won the whole thing.\n😱 **Good Vibes Hockey** won their first ever game **19–1**. They finished Season 2 by winning the title in **overtime of the deciding game**.\n🐐 **Baaah!** took down **Red Reaper** 7–6 in overtime.\n\n**🎁 NOW IT'S YOUR TURN**\nReply with two things:\n**1.** Your best CEHL moment so far\n**2.** Your Season 3 champion\n\nWe'll be looking back at these predictions when the trophy is lifted. No editing.\n\n📅 Draft **1 January** · Puck drop **4 January**\n👉 **Sign up:** <https://chelhockeyleague.com/#trades/draft>\n\nHave a great day, all of you. 🏒",
+   "text_cs": "🎄 **VESELÉ VÁNOCE, CEHL. VÁŠ KLUB MÁ DÁREK.**\n\nProšli jsme výsledky dvou sezón a zabalili jeden okamžik pro každý klub. Najděte ten svůj na obrázku.\n\nNaše oblíbené:\n🏆 **Crawlers** skončili v Sezóně 1 třetí a pak vyhráli celou ligu.\n😱 **Good Vibes Hockey** vyhráli svůj úplně první zápas **19–1**. Sezónu 2 zakončili titulem **v prodloužení rozhodujícího zápasu**.\n🐐 **Baaah!** porazili **Red Reaper** 7–6 v prodloužení.\n\n**🎁 TEĎ JSTE NA ŘADĚ VY**\nNapište nám dvě věci:\n**1.** Váš nejlepší okamžik v CEHL\n**2.** Kdo vyhraje Sezónu 3\n\nAž se bude zvedat trofej, k tipům se vrátíme. Bez dodatečných úprav.\n\n📅 Draft **1. ledna** · Začátek sezóny **4. ledna**\n👉 **Přihláška:** <https://chelhockeyleague.com/#trades/draft>\n\nUžijte si svátky. 🏒"
+  }
+ ]
 }
