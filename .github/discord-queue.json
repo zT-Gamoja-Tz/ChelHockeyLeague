@@ -1,13 +1,3 @@
 {
- "mention": true,
- "items": [
-  {
-   "type": "image",
-   "hook": "NEWS",
-   "image": ".github/posts/rising-stars.png",
-   "image_cs": ".github/posts/rising-stars-cs.png",
-   "text": "🌟 **RISING STARS: REMEMBER THESE NAMES**\n\nThe power ranking is full of players with whole seasons behind them. These seven have played **between 4 and 6 games** in their role. Look what they did with them.\n\n*Number = projected league rating at this pace*\n\n💥 `80` **Raivo-raivolopat** · 22 goals in 5 games as a skater. 11 points in the last one\n⚡ `80` **Archie-0805** · Four games in goal, then a move to the wing. 7 goals in the first game there\n🎯 `81` **I Braxsio I** · 13 goals on 28 shots. Nearly one in two goes in\n📈 `80` **Monday-Everyday** · 16 points in the last 2 games\n🎭 `80` **Goalie-win35** · Goalie by name, centre by trade. 6 goals in one playoff game\n🛡️ `78` **bigjamieson12** · 17 points in 4 games, split between defence and wing\n🧱 `75` **Kniede2013** · Stopped 22 of 24 on debut\n\n**Goalie-win35** and **Archie-0805** are already in the Season 3 draft pool. The door is open for the other five, and for anyone who thinks they should be on this list.\n\n📅 **Draft:** 1 January · **Puck drop:** 4 January\n👉 **Sign up:** <https://chelhockeyleague.com/#trades/draft>\n\nWho breaks into the top 10 in Season 3?",
-   "text_cs": "🌟 **VYCHÁZEJÍCÍ HVĚZDY: TAHLE JMÉNA SI ZAPAMATUJTE**\n\nV žebříčku jsou hráči, kteří mají za sebou celé sezóny. Těchto sedm odehrálo ve své roli **jen 4 až 6 zápasů**. Podívejte se, co v nich předvedli.\n\n*Číslo = odhad ligového ratingu při stejném tempu*\n\n💥 `80` **Raivo-raivolopat** · 22 gólů v 5 zápasech v poli. V posledním 11 bodů\n⚡ `80` **Archie-0805** · Čtyři zápasy v bráně, pak přesun na křídlo. Hned v prvním zápase 7 gólů\n🎯 `81` **I Braxsio I** · 13 gólů z 28 střel. Skoro každá druhá končí v síti\n📈 `80` **Monday-Everyday** · 16 bodů v posledních 2 zápasech\n🎭 `80` **Goalie-win35** · Jménem brankář, na ledě centr. 6 gólů v jednom zápase playoff\n🛡️ `78` **bigjamieson12** · 17 bodů ve 4 zápasech v obraně a na křídle\n🧱 `75` **Kniede2013** · Při debutu chytil 22 z 24 střel\n\n**Goalie-win35** a **Archie-0805** už jsou přihlášeni do draftu Sezóny 3. Pro ostatních pět i pro každého, kdo si myslí, že na tenhle seznam patří, jsou dveře otevřené.\n\n📅 **Draft:** 1. ledna · **Začátek sezóny:** 4. ledna\n👉 **Přihláška:** <https://chelhockeyleague.com/#trades/draft>\n\nKdo se v Sezóně 3 probojuje do top 10?"
-  }
- ]
+ "items": []
 }
