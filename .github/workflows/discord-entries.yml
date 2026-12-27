@@ -25,9 +25,7 @@ jobs:
           p = ev.get("client_payload") or {}
           embed = p.get("embed")
           if not isinstance(embed, dict) or not embed.get("title"): raise SystemExit("No embed in the payload")
-          msg = {"username": "CEHL Entries", "embeds": [embed], "allowed_mentions": {"parse": []}}
-          if p.get("everyone") is True: msg.update(content="@everyone", allowed_mentions={"parse": ["everyone"]})   # team registrations only
-          body = json.dumps(msg).encode()
+          body = json.dumps({"username": "CEHL Entries", "embeds": [embed], "allowed_mentions": {"parse": []}}).encode()
           for attempt in range(6):
               req = urllib.request.Request(hook, data=body, headers={"Content-Type": "application/json", "User-Agent": "CEHL-entries (github actions)"})
               try:
