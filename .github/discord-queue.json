@@ -1,13 +1,3 @@
 {
- "mention": true,
- "items": [
-  {
-   "type": "image",
-   "hook": "NEWS",
-   "image": ".github/posts/budget-four.png",
-   "image_cs": ".github/posts/budget-four-cs.png",
-   "text": "💰 **YOU'VE GOT €12. BUILD YOUR CEHL FOUR.**\n\nOne centre, one wing, one defence, one goalie. Season 2 players only. Go over budget and your team folds.\n\n🏒 **CENTRE**\n`€5` SeaRaider21 · `€4` T-StringBikini · `€3` NIKKEZZ\\_69 · `€2` sebaxs · `€1` riksoni-\n\n⚡ **WING**\n`€5` Aqutz1 · `€4` Poxwelll · `€3` flirtti\\_bambu · `€2` kivatsulle66 · `€1` tommihc69\n\n🛡️ **DEFENCE**\n`€5` LaRrY26691 · `€4` NaplamJayHee · `€3` CaptainZymp · `€2` zT Gamoja Tz · `€1` Rich\\_P\\_8\n\n🥅 **GOALIE**\n`€5` Bagera1984 · `€4` TheFeechanator · `€3` Sebbetrorja · `€2` Bejutiful · `€1` M1KK01988\n\nThink you belong on this board? The Season 3 draft is in **5 days**.\n👉 <https://chelhockeyleague.com/#trades/draft>",
-   "text_cs": "💰 **MÁTE 12 €. POSTAVTE SI SVOU ČTYŘKU.**\n\nJeden centr, jedno křídlo, jeden obránce, jeden brankář. Jen hráči ze Sezóny 2. Kdo překročí rozpočet, tomu tým krachuje.\n\n🏒 **CENTR**\n`5 €` SeaRaider21 · `4 €` T-StringBikini · `3 €` NIKKEZZ\\_69 · `2 €` sebaxs · `1 €` riksoni-\n\n⚡ **KŘÍDLO**\n`5 €` Aqutz1 · `4 €` Poxwelll · `3 €` flirtti\\_bambu · `2 €` kivatsulle66 · `1 €` tommihc69\n\n🛡️ **OBRÁNCE**\n`5 €` LaRrY26691 · `4 €` NaplamJayHee · `3 €` CaptainZymp · `2 €` zT Gamoja Tz · `1 €` Rich\\_P\\_8\n\n🥅 **BRANKÁŘ**\n`5 €` Bagera1984 · `4 €` TheFeechanator · `3 €` Sebbetrorja · `2 €` Bejutiful · `1 €` M1KK01988\n\nPatříte na tuhle tabuli? Draft Sezóny 3 je za **5 dní**.\n👉 <https://chelhockeyleague.com/#trades/draft>"
-  }
- ]
+ "items": []
 }
