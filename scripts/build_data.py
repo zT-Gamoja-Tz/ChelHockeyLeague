@@ -96,7 +96,12 @@ def gm_teams(season):
             t = tname(r[7])
             if t not in out: out.append(t)
     return out
-CUR_TEAMS = list(dict.fromkeys(SETUP_TEAMS + gm_teams(CUR)))
+CUR_TEAMS = []
+for _t in SETUP_TEAMS + gm_teams(CUR):   # one entry per team even if the GM typed the name differently from Setup
+    if disp(_t) not in {disp(x) for x in CUR_TEAMS}: CUR_TEAMS.append(_t)
+# teams confirmed in Setup whose GM has not signed up yet: the site marks their roster "to be confirmed"
+_gm_cur = {disp(t) for t in gm_teams(CUR)}
+ROSTER_TBC = [disp(t) for t in CUR_TEAMS if disp(t) not in _gm_cur]
 
 
 def standings(season, teams=()):
@@ -614,7 +619,7 @@ if snum(DRAFT_S) < snum(SIGNUP_S) or (not any(d['player'] for d in draft_picks) 
     # Draft Picks tab still holds an older draft, or the order is not confirmed yet (admin.json draft_order_confirmed): show the sign-up season's board from registered teams (order to be confirmed)
     DRAFT_S = SIGNUP_S
     draft_picks = [dict(rd=rd, orig=disp(t), owner='', player='', held=disp(t), status='Available')
-                   for rd in range(1, PICKS_PER_TEAM + 1) for t in gm_teams(SIGNUP_S)]
+                   for rd in range(1, PICKS_PER_TEAM + 1) for t in (CUR_TEAMS if SIGNUP_S == CUR else gm_teams(SIGNUP_S))]
     draft_note = 'Draft order to be confirmed'
 else:
     draft_note = ''
@@ -732,7 +737,7 @@ out = dict(
     updated=datetime.date.today().isoformat(), built_at=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
     current=CUR, next=nxt, phase=phase, week=last4[1] if last4[0] == CUR else (reg_weeks[-1] if reg_weeks else 0),
     reg_week=reg_weeks[-1] if reg_weeks else 0, rating_week=rating_week,
-    teams=[disp(t) for t in CUR_TEAMS], standings={s: STAND[s] for s in SEASONS},
+    teams=[disp(t) for t in CUR_TEAMS], roster_tbc=ROSTER_TBC if phase == 'preseason' else [], standings={s: STAND[s] for s in SEASONS},
     results=[dict(id=g['id'], s=g['season'], w=g['week'], home=disp(g['home']), hs=g['hs'], away=disp(g['away']), as_=g['as_'],
                   dec=g['dec'], stage=g['stage'], forfeit=(g['hs'] + g['as_'] == 1 and g['id'] not in {r['gid'] for r in allrows}))
              for g in results],

@@ -193,6 +193,11 @@ if 'Draft Entries' in wb.sheetnames:
         if close: warn(f'Draft entry "{tag}" is near "{next(n for n in names_known if n.lower() == close[0])}" but not close enough to auto-match: add an alias if it is the same player')
 
 # ---- 9. Draft pool and next season ----
+if D['phase'] == 'preseason':
+    want = {disp(t) for t in sheet.setup_teams(wb['Setup'])} | {disp(c(r[7])) for r in sheet.rows(wb, 'Draft Entries') if r and c(r[1]) == 'GM' and c(r[9]) == D['current'] and c(r[7])}
+    for label, have in (('teams', D['teams']), ('table', [r['team'] for r in D['standings'][D['current']]])) + ((('draft board', D['draft']['teams']),) if D['draft']['note'] and D['draft']['season'] == D['current'] else ()):
+        if set(have) != want or len(have) != len(want): err(f"{D['current']} {label} shows {sorted(have)}, Setup and GM sign-ups give {sorted(want)}")
+    for t in D.get('roster_tbc', []): warn(f"{D['current']}: {t} is in with no GM sign-up yet, roster to be confirmed")
 ds = D['draft']['season']
 _m = lambda t: low(tagmatch.match(t, list(P), admin.get('aliases'), admin.get('not_same', [])) or t)
 entries = {_m(r[2]) for r in (sheet.rows(wb, 'Draft Entries') if 'Draft Entries' in wb.sheetnames else [])
