@@ -1,13 +1,3 @@
 {
- "mention": true,
- "items": [
-  {
-   "type": "image",
-   "hook": "NEWS",
-   "image": ".github/posts/draft-class.png",
-   "image_cs": ".github/posts/draft-class-cs.png",
-   "text": "🏒 **THE SEASON 3 DRAFT CLASS**\n\n**46 names are in.** New faces, returning stars and goalies ready to steal games.\n\nOn **1 January**, they find out where they're playing.\n\nThere's one jersey left on the wall. **It's yours if you want it.**\n\n⏳ **4 days to go**\n👉 <https://chelhockeyleague.com/#trades/draft>",
-   "text_cs": "🏒 **DRAFTOVÁ TŘÍDA SEZÓNY 3**\n\n**Přihlášených jmen: 46.** Nové tváře, vracející se hvězdy a brankáři, kteří umí ukrást zápas.\n\n**1. ledna** se dozvědí, kde budou hrát.\n\nNa zdi zbývá poslední dres. **Je váš, pokud ho chcete.**\n\n⏳ **Zbývají 4 dny**\n👉 <https://chelhockeyleague.com/#trades/draft>"
-  }
- ]
+ "items": []
 }
