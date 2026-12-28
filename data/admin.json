@@ -25,7 +25,9 @@
   "missed_weeks": {
     "S2": {"2": ["flirtti_bambu", "riksoni-"]}
   },
-  "draft_order_confirmed": [],
+  "draft_order_confirmed": [
+    "S3"
+  ],
   "aliases": {},
   "not_same": [],
   "display_names": {
