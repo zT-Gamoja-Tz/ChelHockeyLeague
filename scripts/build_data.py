@@ -101,7 +101,11 @@ for _t in SETUP_TEAMS + gm_teams(CUR):   # one entry per team even if the GM typ
     if disp(_t) not in {disp(x) for x in CUR_TEAMS}: CUR_TEAMS.append(_t)
 # teams confirmed in Setup whose GM has not signed up yet: the site marks their roster "to be confirmed"
 _gm_cur = {disp(t) for t in gm_teams(CUR)}
-ROSTER_TBC = [disp(t) for t in CUR_TEAMS if disp(t) not in _gm_cur]
+_signed = {clean(r[2]).lower() for r in sheet.rows(wb, 'Draft Entries') if r and clean(r[9]) == CUR}
+def _roster_in(t):   # every player listed on the team has signed up for the current season
+    tags = [clean(p).lower() for p, x in roster_team.items() if disp(x) == disp(t)]
+    return bool(tags) and all(x in _signed for x in tags)
+ROSTER_TBC = [disp(t) for t in CUR_TEAMS if disp(t) not in _gm_cur and not _roster_in(t)]
 
 
 def standings(season, teams=()):
@@ -135,7 +139,7 @@ def opp_mult(season, team, gid):
     return 0.85 + 0.30 * strength[season].get(opp, .5)
 
 # ---------- per-game player rows ----------
-def posgrp(p): return {'C': 'C', 'LW': 'W', 'RW': 'W', 'LD': 'D', 'RD': 'D', 'G': 'G'}.get(p, 'W')
+def posgrp(p): return {'C': 'C', 'LW': 'W', 'RW': 'W', 'LD': 'D', 'RD': 'D', 'D': 'D', 'G': 'G'}.get(p, 'W')
 def secs(pt):
     if isinstance(pt, datetime.time): return pt.hour * 60 + pt.minute
     x = clean(pt).split(':')
@@ -634,7 +638,7 @@ for r in reversed(de_rows):
     seen.add(k)
     if k in taken: continue
     pool.append(dict(tag=tag, pos1=clean(r[4]) or _pos.get(k, ''), pos2=clean(r[5]), platform=clean(r[6]),
-                     rating=_rate.get(k), new=k not in _rate))
+                     rating=_rate.get(k), new=k not in _rate or k in {x['name'].lower() for x in plist if not x['games'] and x['team'] != 'Free Agent'}))
 pool.sort(key=lambda x: (x['rating'] is None, -(x['rating'] or 0), x['tag'].lower()))
 draft = dict(season=DRAFT_S, label=f'Season {snum(DRAFT_S)} draft', header=clean(dp_ws['A2'].value), note=draft_note,
              teams=list(dict.fromkeys(d['orig'] for d in draft_picks)), picks=draft_picks,
