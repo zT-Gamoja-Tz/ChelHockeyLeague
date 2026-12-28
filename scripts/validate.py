@@ -119,6 +119,21 @@ last_reg = max((w for (_, w) in games_wk), default=0)
 for (t, w), n in sorted(games_wk.items()):
     if w == last_reg and n % 2: warn(f'{cur} week {w}: {t} has {n} games logged, an odd number (a two-game series is incomplete)')
 
+# ---- 4b. Every stat row carries the team the player played that game for ----
+# A looked-up team follows the player's current club and rewrites old games (and ratings) after a trade, so it must be typed.
+_raw = openpyxl.load_workbook(sys.argv[1])
+for tab, pos in (('Skaters', 14), ('Goalies', 6)):
+    if tab not in wb.sheetnames: continue
+    col = sheet.columns(wb[tab], tab)[pos]; loose = []
+    for n, r in enumerate(sheet.rows(wb, tab), sheet.SCHEMA[tab][0] + 1):
+        gid = c(r[0]); g = sheet_res.get(gid)
+        if not gid or not c(r[1]) or gid in VOID or not g: continue
+        if disp(c(r[pos])).lower() not in (disp(g['home']).lower(), disp(g['away']).lower()):
+            err(f'{tab} row {n}: {c(r[1])} is on "{c(r[pos])}" in {gid}, but that game was {g["home"]} v {g["away"]}')
+        v = _raw[tab].cell(n, col + 1).value
+        if v is not None and (not isinstance(v, str) or v.startswith('=')): loose.append(n)
+    if loose: err(f'{tab}: Team is still a lookup on {len(loose)} logged row(s), e.g. row {loose[0]}. Type the team played for')
+
 # ---- 5. Fixtures vs results ----
 for f in D['fixtures']:
     if f['s'] != cur: continue
