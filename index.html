@@ -778,7 +778,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
           <li>Each squad has 11 spots: 7 drafted and 4 walk-ons.</li>
           <li>Drafted players can move freely until they've played 4 games for their club. After that they're locked and can only be traded.</li>
           <li>Walk-ons are part-time, can't be traded, and become draft-eligible after the season.</li>
-          <li>Each team holds 7 draft picks for its open drafted spots.</li>
+          <li>Each team has 8 draft picks. The first 7 fill its permanent spots and the 8th joins as a walk-on.</li>
           <li>GMs sign up their team in advance. Open roster spots are filled automatically from the draft pool, based on the positions each team is short of. GMs don't make picks for open spots.</li>
           <li>Players who sign up after the draft are free agents and are placed the same way.</li>
         </ul>
@@ -1393,7 +1393,8 @@ const RULES_TR={
   "4. Players released during the previous season.": "4. Hráčů uvolněných během předchozí sezóny.",
   "Draft regulations:": "Pravidla draftu:",
   "Players can only join teams through the official Entry Draft process.": "Hráči se mohou k týmům připojit pouze prostřednictvím oficiálního vstupního draftu.",
-  "Once drafted, a player becomes permanently registered to that team for the season.": "Po draftování se hráč stává pro danou sezónu trvale registrovaným hráčem daného týmu.",
+  "Once drafted with one of the first seven picks, a player becomes permanently registered to that team for the season.": "Po draftování jednou z prvních sedmi voleb se hráč stává pro danou sezónu trvale registrovaným hráčem daného týmu.",
+  "Every team has EIGHT draft picks. The first seven fill permanent roster spots. The eighth player joins as a Walk-On and follows the Walk-On rules.": "Každý tým má OSM draftových voleb. Prvních sedm zaplní trvalá místa v soupisce. Osmý hráč přichází jako Walk-On hráč a platí pro něj pravidla pro Walk-On hráče.",
   "Drafted players cannot independently select another team.": "Draftovaní hráči si nemohou sami vybrat jiný tým.",
   "Drafted players are subject to the four-game roster lock.": "Na draftované hráče se vztahuje čtyřzápasový zámek soupisky.",
   "Drafted players cannot be transferred outside the official trade system.": "Draftované hráče nelze přestoupit mimo oficiální systém přestupů.",
@@ -1709,7 +1710,8 @@ const RULES_TR={
   "4. Players released during the previous season.": "4. Edellisen kauden aikana vapautetut pelaajat.",
   "Draft regulations:": "Draft-säännöt:",
   "Players can only join teams through the official Entry Draft process.": "Pelaajat voivat liittyä joukkueisiin vain virallisen tulokkaiden draftin kautta.",
-  "Once drafted, a player becomes permanently registered to that team for the season.": "Draftauksen jälkeen pelaaja rekisteröidään pysyvästi kyseiseen joukkueeseen kaudeksi.",
+  "Once drafted with one of the first seven picks, a player becomes permanently registered to that team for the season.": "Seitsemällä ensimmäisellä varauksella valittu pelaaja rekisteröidään pysyvästi kyseiseen joukkueeseen kaudeksi.",
+  "Every team has EIGHT draft picks. The first seven fill permanent roster spots. The eighth player joins as a Walk-On and follows the Walk-On rules.": "Jokaisella joukkueella on KAHDEKSAN draft-varausta. Ensimmäiset seitsemän täyttävät pysyvät kokoonpanopaikat. Kahdeksas pelaaja tulee walk-on-pelaajana, ja häneen sovelletaan walk-on-sääntöjä.",
   "Drafted players cannot independently select another team.": "Draftatut pelaajat eivät voi itse valita toista joukkuetta.",
   "Drafted players are subject to the four-game roster lock.": "Draftattuihin pelaajiin sovelletaan neljän pelin kokoonpanolukitusta.",
   "Drafted players cannot be transferred outside the official trade system.": "Draftattuja pelaajia ei voi siirtää virallisen siirtojärjestelmän ulkopuolella.",
@@ -2377,7 +2379,7 @@ cs:{
 "Each squad has 11 spots: 7 drafted and 4 walk-ons.":"Každý soupis má 11 míst: 7 draftovaných a 4 walk-ony.",
 "Drafted players can move freely until they've played 4 games for their club. After that they're locked and can only be traded.":"Draftovaní hráči se mohou volně přesouvat, dokud neodehrají 4 zápasy za svůj klub. Poté jsou uzamčeni a lze je přestoupit jen výměnou.",
 "Walk-ons are part-time, can't be traded, and become draft-eligible after the season.":"Walk-ony hrají jen částečně, nelze je přestoupit a po sezóně se stávají způsobilými k draftu.",
-"Each team holds 7 draft picks for its open drafted spots.":"Každý tým má 7 draftových voleb pro volná místa.",
+"Each team has 8 draft picks. The first 7 fill its permanent spots and the 8th joins as a walk-on.":"Každý tým má 8 draftových voleb. Prvních 7 zaplní stálá místa a 8. hráč přichází jako walk-on.",
 "Player card":"Karta hráče","Drag to turn · double-tap to flip":"Táhněte pro otočení · dvojklikem otočte","Flip card":"Otočit kartu","Close":"Zavřít",
 "Add your gamertag and Discord name.":"Vyplňte herní jméno a jméno na Discordu.","Add your team name.":"Vyplňte název týmu.","Entry ready. Copy it and post it in the draft channel on Discord.":"Přihláška je připravena. Zkopírujte ji a pošlete do draft kanálu na Discordu.","Copied":"Zkopírováno","Select and copy the text above":"Označte a zkopírujte text výše","Saved to the league list. Post it in Discord too so the admins see it.":"Uloženo do seznamu ligy. Pošlete ji také na Discord, aby ji správci viděli.",
 "No qualifying players yet.":"Zatím žádní kvalifikovaní hráči.","Fixtures will be posted here as soon as they're announced on Discord.":"Zápasy se zde zveřejní, jakmile budou oznámeny na Discordu.","No standings yet.":"Tabulka zatím není.","No trades or releases logged yet.":"Zatím žádné přestupy ani uvolnění.","No fixtures posted yet.":"Zápasy zatím nejsou zveřejněny.","No data yet.":"Zatím žádná data.","No moves yet this season.":"Tuto sezónu zatím žádné přestupy.","No rules match that search.":"Hledání neodpovídá žádnému pravidlu.","Could not load the rules. Refresh to try again.":"Pravidla se nepodařilo načíst. Obnovte stránku.","Could not load league data. Refresh to try again.":"Data ligy se nepodařilo načíst. Obnovte stránku.",
@@ -2438,7 +2440,7 @@ fi:{
 "Each squad has 11 spots: 7 drafted and 4 walk-ons.":"Joukkueessa on 11 paikkaa: 7 varattua ja 4 walk-onia.",
 "Drafted players can move freely until they've played 4 games for their club. After that they're locked and can only be traded.":"Varatut pelaajat voivat siirtyä vapaasti, kunnes ovat pelanneet 4 ottelua seurassaan. Sen jälkeen he ovat lukittuja ja heidät voi siirtää vain vaihdolla.",
 "Walk-ons are part-time, can't be traded, and become draft-eligible after the season.":"Walk-onit pelaavat osa-aikaisesti, heitä ei voi vaihtaa, ja he ovat kauden jälkeen varattavissa.",
-"Each team holds 7 draft picks for its open drafted spots.":"Jokaisella joukkueella on 7 varausvuoroa avoimille paikoille.",
+"Each team has 8 draft picks. The first 7 fill its permanent spots and the 8th joins as a walk-on.":"Jokaisella joukkueella on 8 varausvuoroa. Ensimmäiset 7 täyttävät pysyvät paikat, ja 8. pelaaja tulee walk-onina.",
 "Player card":"Pelaajakortti","Drag to turn · double-tap to flip":"Vedä kääntääksesi · tuplanapauta kääntääksesi","Flip card":"Käännä kortti","Close":"Sulje",
 "Add your gamertag and Discord name.":"Lisää pelitunnus ja Discord-nimi.","Add your team name.":"Lisää joukkueen nimi.","Entry ready. Copy it and post it in the draft channel on Discord.":"Ilmoittautuminen valmis. Kopioi se ja lähetä Discordin varauskanavalle.","Copied":"Kopioitu","Select and copy the text above":"Valitse ja kopioi yllä oleva teksti","Saved to the league list. Post it in Discord too so the admins see it.":"Tallennettu liigan listalle. Lähetä se myös Discordiin, jotta ylläpitäjät näkevät sen.",
 "No qualifying players yet.":"Ei vielä pätevää pelaajaa.","Fixtures will be posted here as soon as they're announced on Discord.":"Ottelut julkaistaan tänne heti, kun ne ilmoitetaan Discordissa.","No standings yet.":"Sarjataulukkoa ei vielä ole.","No trades or releases logged yet.":"Siirtoja tai vapautuksia ei ole vielä kirjattu.","No fixtures posted yet.":"Otteluita ei ole vielä julkaistu.","No data yet.":"Ei vielä tietoja.","No moves yet this season.":"Tällä kaudella ei vielä siirtoja.","No rules match that search.":"Hakua vastaavia sääntöjä ei löytynyt.","Could not load the rules. Refresh to try again.":"Sääntöjen lataaminen epäonnistui. Lataa sivu uudelleen.","Could not load league data. Refresh to try again.":"Liigan tietojen lataaminen epäonnistui. Lataa sivu uudelleen.",

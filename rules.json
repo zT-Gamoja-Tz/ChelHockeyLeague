@@ -664,7 +664,11 @@
     },
     {
      "t": "b",
-     "text": "Once drafted, a player becomes permanently registered to that team for the season."
+     "text": "Every team has EIGHT draft picks. The first seven fill permanent roster spots. The eighth player joins as a Walk-On and follows the Walk-On rules."
+    },
+    {
+     "t": "b",
+     "text": "Once drafted with one of the first seven picks, a player becomes permanently registered to that team for the season."
     },
     {
      "t": "b",
