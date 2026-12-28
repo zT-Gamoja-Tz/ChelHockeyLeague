@@ -1205,7 +1205,7 @@ function draftBoard(){
   const dr=D.draft; if(!dr) return;
   const teams=dr.teams, rounds=[...new Set(dr.picks.map(p=>p.rd))].sort((a,b)=>a-b);
   const at=(rd,t)=>dr.picks.find(p=>p.rd===rd&&p.orig===t);
-  const pickNo=(rd,t)=>(rd-1)*teams.length+teams.indexOf(t)+1;
+  const pickNo=(rd,t)=>dr.picks.findIndex(p=>p.rd===rd&&p.orig===t)+1;   // position in the Draft Picks list, so snake rounds number correctly
   const next=dr.picks.find(p=>!p.player&&p.status!=='Used');
   $('#db-sum').textContent=`${dr.label||'Draft'} · ${dr.made} of ${dr.total} picks made · ${(D.pool||[]).length} in the pool · ${dr.note||'draft order follows the league Draft Picks list'}`;
   $('#db-clock').innerHTML=dr.note?esc(dr.note)+(teams.length?` · ${teams.length} team${teams.length>1?'s':''} registered`:''):next?`On the clock: Round ${next.rd} · Pick ${pickNo(next.rd,next.orig)} · ${esc(next.held)}`:'Draft complete';
@@ -1213,7 +1213,7 @@ function draftBoard(){
   rounds.forEach(rd=>{h+=`<tr><th class="rd">${rd}</th>`;teams.forEach(t=>{
     const p=at(rd,t); if(!p){h+='<td class="open">—</td>';return}
     const cls=[!p.player?'open':'', next&&next.rd===rd&&next.orig===t?'clock':'', p.held!==p.orig?'trd':''].join(' ');
-    const body=p.player?esc(p.player):'OPEN';
+    const body=p.player?esc(p.player):dr.note?'OPEN':'OPEN<small>#'+pickNo(rd,t)+'</small>';
     const note=p.held!==p.orig?`<small>via ${esc(p.held)}</small>`:'';
     h+=`<td class="${cls.trim()}">${body}${note}</td>`});h+='</tr>'});
   $('#db-grid').innerHTML=h+'</tbody>';

@@ -215,6 +215,11 @@ if D['phase'] == 'preseason':
     gms = {disp(c(r[7])) for r in sheet.rows(wb, 'Draft Entries') if r and c(r[1]) == 'GM' and c(r[9]) == D['current'] and c(r[7])}
     for t in sorted(want - gms): warn(f"{D['current']}: {t} is in with no GM sign-up yet" + (', roster to be confirmed' if t in D.get('roster_tbc', []) else ''))
 ds = D['draft']['season']
+if ds != 'S1' and ds != 'S2' and not D['draft']['note']:      # snake draft from S3 (Lee, 28 Dec 2026)
+    _rd = {}
+    for p in D['draft']['picks']: _rd.setdefault(p['rd'], []).append(p['orig'])
+    for n, order in _rd.items():
+        if order != (_rd[1] if n % 2 else _rd[1][::-1]): err(f'Draft round {n} is not in snake order: {order}')
 _m = lambda t: low(tagmatch.match(t, list(P), admin.get('aliases'), admin.get('not_same', [])) or t)
 entries = {_m(r[2]) for r in (sheet.rows(wb, 'Draft Entries') if 'Draft Entries' in wb.sheetnames else [])
            if r and c(r[2]) and c(r[9]) == ds and c(r[1]) in ('Player', 'GM')}
