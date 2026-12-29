@@ -557,6 +557,18 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .wk-h h3::before{content:"";position:absolute;left:0;top:.08em;bottom:.08em;width:6px;background:var(--red);transform:skewX(-16deg);box-shadow:8px 0 0 -1px var(--deep)}
 .wk-h .mut{font-style:italic;text-transform:uppercase;letter-spacing:.06em}
 /* team-box scoreboards */
+.sc-night{display:flex;align-items:center;gap:14px;margin:26px 0 16px}
+.wk-h+.sc-night{margin-top:6px}
+.sc-night b{flex:none;padding:8px 18px 9px;background:var(--red);color:#fff;font:800 italic clamp(19px,2.2vw,25px)/1 "Saira Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.sc-night.alt b{background:#5b1d72}
+.sc-night span{flex:none;font:700 17px/1 "Saira Condensed",sans-serif;color:#ffd5e0;letter-spacing:.04em}
+.sc-night::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--red),transparent)}
+.sc-night.alt::after{background:linear-gradient(90deg,#5b1d72,transparent)}
+.sc-grid.nt{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.fx-code{display:inline-flex;align-items:center;gap:7px;font-style:normal}.fx-code b{padding:3px 9px 4px;border:1px solid var(--red);background:rgba(251,52,73,.16);color:#fff;font:800 16px/1 "Saira Condensed",sans-serif;letter-spacing:.1em}
+.fx-note{margin:0 0 6px}
+.sc-grid.nt .sc{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){.sc-night{gap:9px}.sc-night b{padding-inline:14px}.sc-night span{font-size:15px}}
 .sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:26px 22px;margin-bottom:10px}
 .scw{min-width:0}
 .sc{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.1fr) minmax(0,.9fr);height:clamp(92px,9vw,124px);border:1px solid rgba(255,255,255,.08);box-shadow:0 16px 26px -14px #000}
@@ -914,7 +926,7 @@ tbody tr:nth-child(-n+4) td:first-child{color:var(--pink);font-weight:700}
 .ht tbody tr:nth-child(-n+4) td:first-child{color:var(--pink)}
 .hfx{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .hfx:last-child{border-bottom:0}
-.hfx .wk{font:700 13px/1 "Saira Condensed",sans-serif;letter-spacing:.08em;color:#ffb3c6;min-width:44px}
+.hfx .wk{font:700 13px/1.35 "Saira Condensed",sans-serif;letter-spacing:.08em;color:#ffb3c6;min-width:44px}
 .hfx .vs{font:800 16px/1 "Big Shoulders Display",sans-serif;color:var(--mut)}
 .hfx .rteam.r{flex-direction:row-reverse;text-align:right}
 .hl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -998,7 +1010,7 @@ function home(){
   $('#h-moves').innerHTML=mv.length?mv.map(m=>`<div class="mv"><span class="chip ${esc(m.type)}">${esc(m.type)}</span><span>${esc(m.text)}</span></div>`).join(''):'<p class="mut">No trades or releases logged yet.</p>';
   const up=(D.fixtures||[]).filter(x=>x.s===cur&&!fxDone(x)).slice(0,4);
   const po=upcomingPlayoffs();
-  const fxT=[...up.map(x=>`<div class="scw"><article class="sc">${scTile(x.home,'l')}<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span></div>${scTile(x.away,'r')}</article><div class="sc-cap">${esc(fxWhen(x))}</div></div>`),
+  const fxT=[...up.map(x=>`<div class="scw"><article class="sc">${scTile(x.home,'l')}<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span></div>${scTile(x.away,'r')}</article><div class="sc-cap">${esc(fxWhen(x))}${x.code?`<br>${fxCode(x)}`:''}</div></div>`),
     ...po.map(([l,x])=>`<div class="scw"><article class="sc">${scTile(x.a,'l')}<div class="sc-mid${x.g?'':' sc-vs'}">${x.g?`<span class="sc-s num">${x.wa}</span>${scDash('')}<span class="sc-s num">${x.wb}</span>`:'<span class="sc-vsx">VS</span>'}</div>${scTile(x.b,'r')}</article><div class="sc-cap">${esc(l)}</div></div>`)].slice(0,3);
   $('#h-fx').innerHTML=fxT.length?`<div class="mini-sc">${fxT.join('')}</div>`:'<p class="mut">No fixtures posted yet.</p>';
   $('#h-res').innerHTML=sr.length?`<div class="mini-sc">${sr.slice(-3).reverse().map(scoreWrap).join('')}</div>`:'<p class="mut">No results yet.</p>';
@@ -1058,8 +1070,8 @@ function liveSignups(){
 function schedule(){
   const cur=D.current, up=(D.fixtures||[]).filter(x=>x.s===cur&&!fxDone(x)), ws=[...new Set(up.map(x=>x.w))].sort((a,b)=>a-b);
   const po=playoffSchedule();
-  $('#sc-list').innerHTML=(ws.length?ws.map(w=>{const fx=up.filter(x=>x.w==w);
-    return `<div class="wk-h"><h3>Match week ${w}</h3><span class="cond mut">${fx.length} fixtures</span></div><div class="sc-grid">${fx.map(fxRow).join('')}</div>`}).join(''):po?'':'<p class="mut">No upcoming fixtures.</p>')+po;
+  $('#sc-list').innerHTML=(up.some(x=>x.code)?'<p class="mut fx-note">The match code is the password both teams enter, for both games. The team on the left hosts game 1, the other team hosts game 2.</p>':'')+(ws.length?ws.map(w=>{const fx=up.filter(x=>x.w==w);
+    return `<div class="wk-h"><h3>Match week ${w}</h3><span class="cond mut">${fx.length} fixtures</span></div>${fxNights(fx)}`}).join(''):po?'':'<p class="mut">No upcoming fixtures.</p>')+po;
 }
 /* ---------- broadcast scoreboard tiles ---------- */
 const tileColor=t=>{const k=kitFor(t);return k.bg||k.body};
@@ -1071,11 +1083,16 @@ function scoreRow(r){
 const scoreWrap=r=>`<div class="scw">${scoreRow(r)}<div class="sc-cap">${isPO(r)?'<b>'+esc(STG[r.stage]||r.stage)+'</b> · ':''}${esc(r.id)}${r.dec&&r.dec!=='REG'?' · '+esc(r.dec):''}${r.forfeit&&(!r.stage||r.stage==='Regular')?' · Forfeit':''}</div></div>`;
 // "Tue 5 Jan · 21:00 CET" when the fixture has a date, otherwise the match week
 const fxDay=x=>{if(!x.date)return '';const loc=LANG==='cs'?'cs-CZ':LANG==='fi'?'fi-FI':'en-GB';return new Date(x.date+'T12:00:00Z').toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).replace(',','')};
+const fxDayLong=x=>{const loc=LANG==='cs'?'cs-CZ':LANG==='fi'?'fi-FI':'en-GB';return new Date(x.date+'T12:00:00Z').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).replace(',','')};
+const fxCode=x=>x.code?`<span class="fx-code"><span>Match code</span><b>${esc(x.code)}</b></span>`:'';
 const fxWhen=x=>x.date?fxDay(x)+(x.time?' · '+x.time+' CET':''):(x.when||('Match week '+x.w));
-function fxRow(x){
+const fxNights=fx=>{if(!fx.every(x=>x.date))return `<div class="sc-grid">${fx.map(x=>fxRow(x)).join('')}</div>`;
+  return [...new Set(fx.map(x=>x.date))].sort().map((d,i)=>{const n=fx.filter(x=>x.date===d);
+    return `<div class="sc-night${i%2?' alt':''}"><b>${esc(fxDayLong(n[0]))}</b>${n[0].time?`<span>${esc(n[0].time)} CET</span>`:''}</div><div class="sc-grid nt">${n.map(x=>fxRow(x,1)).join('')}</div>`}).join('')};
+function fxRow(x,night){
   const left=(x.games||2)-fxGames(x).length;
-  const cap=left<(x.games||2)?`Match week ${x.w} · ${left} game left`:fxWhen(x);
-  return `<div class="scw"><article class="sc">${scTile(x.home,'l')}<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span></div>${scTile(x.away,'r')}</article><div class="sc-cap">${esc(cap)}</div></div>`}
+  const cap=left<(x.games||2)?`Match week ${x.w} · ${left} game left`:night&&x.code?'':fxWhen(x);
+  return `<div class="scw"><article class="sc">${scTile(x.home,'l')}<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span></div>${scTile(x.away,'r')}</article><div class="sc-cap">${esc(cap)}${x.code?(cap?' · ':'')+fxCode(x):''}</div></div>`}
 const STG={'Semifinal':'Winners semi-final','Final':'Winners final','Consolation SF':'Losers semi-final','5th Place':'5th place final','3rd Place':'3rd place','7th Place':'7th place'};
 const isPO=r=>r.stage&&r.stage!=='Regular';
 const wkLabel=(s,w)=>D.results.some(r=>r.s===s&&r.w==w&&isPO(r))&&!D.results.some(r=>r.s===s&&r.w==w&&!isPO(r))?'Playoffs':'Match week '+w;
@@ -2112,7 +2129,7 @@ function teamPage(name){
   $('#tm-snap').innerHTML=tiles.length?tiles.map(([l,v])=>`<div><span class="cond mut">${l}</span><b class="num">${esc(v)}</b></div>`).join(''):'<p class="mut">No season games yet.</p>';
   $('#tm-roster').innerHTML=(roster.length&&(D.roster_tbc||[]).includes(name)?'<p class="mut">Roster to be confirmed. Players below are from last season.</p>':'')+(roster.length?roster.map((p,i)=>`<div class="lrow"><span class="rk">${i+1}</span><span class="who">${pbtn(p.name)}<small>${esc(p.pos)}${p.style?' · '+esc(p.style):''}</small></span><span class="v num">${p.rating??'PROV'}</span></div>`).join(''):'<p class="mut">No players on this roster.</p>');
   $('#tm-res').innerHTML=res.length?res.map(r=>`<div class="rrow">${tlk(r.home)}<span class="rscore">${r.hs}–${r.as_}${r.dec!=='REG'?`<small>${esc(r.dec)}</small>`:''}</span>${tlk(r.away,1)}</div>`).join(''):'<p class="mut">No results yet.</p>';
-  $('#tm-fx').innerHTML=fx.length?fx.map(x=>`<div class="hfx"><span class="wk">${x.date?esc(fxDay(x)):'WK '+x.w}</span>${tlk(x.home)}<b class="vs">vs</b>${tlk(x.away,1)}</div>`).join(''):'<p class="mut">No upcoming fixtures.</p>';
+  $('#tm-fx').innerHTML=fx.length?fx.map(x=>`<div class="hfx"><span class="wk">${x.date?esc(fxDay(x)):'WK '+x.w}${x.code?`<br><span style="color:#fff">${esc(x.code)}</span>`:''}</span>${tlk(x.home)}<b class="vs">vs</b>${tlk(x.away,1)}</div>`).join(''):'<p class="mut">No upcoming fixtures.</p>';
   $('#tm-mv').innerHTML=mv.length?mv.map(m=>`<div class="mv"><span class="chip ${esc(m.type)}">${esc(m.type)}</span><span>${esc(m.text)}</span><span class="cond mut num">${esc(m.s)} Wk ${esc(m.w)}</span></div>`).join(''):'<p class="mut">No trades or releases logged.</p>';
   // season leaders for players who were with this club this season
   const sp=D.players.map(p=>({n:p.name,s:(p.seasons[cur]||{})})).filter(x=>x.s.team===name);
@@ -2355,7 +2372,7 @@ cs:{
 "Regular season":"Základní část","Each team plays six opponents, each one home and away. That is 12 regular-season games, with no need to play the whole league.":"Každý tým hraje se šesti soupeři, každým doma i venku. To je 12 zápasů základní části, celá liga se hrát nemusí.",
 "The top half of the table play the Winners bracket and the bottom half the Losers bracket. Every series is best of three.":"Horní polovina tabulky hraje vítězný pavouk, spodní polovina poražený pavouk. Každá série se hraje na tři vítězství.",
 "Points that count":"Body, které se počítají","Win two points, overtime or shootout loss one, regulation loss none. Ranked on points, then wins, then goal difference.":"Výhra dva body, prohra v prodloužení nebo po nájezdech jeden bod, prohra v základní hrací době nula. Pořadí podle bodů, pak výher, pak skórového rozdílu.",
-"Right now":"Právě teď","This week in the league":"Tento týden v lize","Full table":"Celá tabulka","All moves":"Všechny přestupy","Upcoming fixtures":"Nadcházející zápasy","All fixtures":"Všechny zápasy","Latest results":"Nejnovější výsledky","All results":"Všechny výsledky","Points leaders":"Přední hráči v bodech","All stats":"Všechny statistiky","Save % leaders":"Přední hráči v zákrocích","All goalies":"Všichni brankáři",
+"Right now":"Právě teď","This week in the league":"Tento týden v lize","Full table":"Celá tabulka","All moves":"Všechny přestupy","Match code":"Kód zápasu","The match code is the password both teams enter, for both games. The team on the left hosts game 1, the other team hosts game 2.":"Kód zápasu je heslo, které zadávají oba týmy, a platí pro oba zápasy. Tým vlevo hostí 1. zápas, druhý tým hostí 2. zápas.","Upcoming fixtures":"Nadcházející zápasy","All fixtures":"Všechny zápasy","Latest results":"Nejnovější výsledky","All results":"Všechny výsledky","Points leaders":"Přední hráči v bodech","All stats":"Všechny statistiky","Save % leaders":"Přední hráči v zákrocích","All goalies":"Všichni brankáři",
 "Ready to lace up?":"Jste připraveni nasadit brusle?","Join the Discord to enter the draft, find a team, and get on the ice.":"Připojte se na Discord, přihlaste se do draftu, najděte tým a vyjeďte na led.",
 "Win 2 pts · OT/SO loss 1 pt · Regulation loss 0 · Level on points: wins, then goal difference · Home and Away show W–L · Top 4 make the playoffs":"Výhra 2 b. · prohra v prodl./nájezdech 1 b. · prohra v základní hrací době 0 b. · Při shodě bodů: výhry, pak skórový rozdíl · Doma a venku V–P · Top 4 postupují do play-off",
 "Stats leaders":"Přední statistiky","Stats":"Statistiky","Category leaders":"Přední hráči v kategoriích","Search":"Hledat","Sort by stat":"Řadit podle statistiky","Minimum games":"Minimum zápasů","Any GP":"Libovolný počet zápasů","Totals":"Celkem","Per game":"Na zápas","Skaters":"Hráči v poli","Goalies":"Brankáři",
@@ -2416,7 +2433,7 @@ fi:{
 "Regular season":"Runkosarja","Each team plays six opponents, each one home and away. That is 12 regular-season games, with no need to play the whole league.":"Jokainen joukkue pelaa kuutta vastustajaa vastaan, kerran kotona ja kerran vieraissa. Se on 12 runkosarjan ottelua, eikä koko liigaa tarvitse pelata.",
 "The top half of the table play the Winners bracket and the bottom half the Losers bracket. Every series is best of three.":"Taulukon yläpuoliskko pelaa voittajien lohkossa ja alapuoliskko häviäjien lohkossa. Jokainen sarja pelataan parhaaksi kolmesta.",
 "Points that count":"Pisteet, joilla on merkitystä","Win two points, overtime or shootout loss one, regulation loss none. Ranked on points, then wins, then goal difference.":"Voitosta kaksi pistettä, jatkoajan tai rangaistuslaukausten tappiosta yksi piste, säännöllisen peliajan tappiosta ei pisteitä. Sijoitus pisteiden, voittojen ja maalieron mukaan.",
-"Right now":"Juuri nyt","This week in the league":"Tämä viikko liigassa","Full table":"Koko taulukko","All moves":"Kaikki siirrot","Upcoming fixtures":"Tulevat ottelut","All fixtures":"Kaikki ottelut","Latest results":"Viimeisimmät tulokset","All results":"Kaikki tulokset","Points leaders":"Pistejohtajat","All stats":"Kaikki tilastot","Save % leaders":"Torjuntaprosentin johtajat","All goalies":"Kaikki maalivahdit",
+"Right now":"Juuri nyt","This week in the league":"Tämä viikko liigassa","Full table":"Koko taulukko","All moves":"Kaikki siirrot","Match code":"Ottelukoodi","The match code is the password both teams enter, for both games. The team on the left hosts game 1, the other team hosts game 2.":"Ottelukoodi on salasana, jonka molemmat joukkueet syöttävät, ja se käy molempiin peleihin. Vasemmalla oleva joukkue isännöi 1. pelin, toinen joukkue 2. pelin.","Upcoming fixtures":"Tulevat ottelut","All fixtures":"Kaikki ottelut","Latest results":"Viimeisimmät tulokset","All results":"Kaikki tulokset","Points leaders":"Pistejohtajat","All stats":"Kaikki tilastot","Save % leaders":"Torjuntaprosentin johtajat","All goalies":"Kaikki maalivahdit",
 "Ready to lace up?":"Oletko valmis luistelemaan?","Join the Discord to enter the draft, find a team, and get on the ice.":"Liity Discordiin, ilmoittaudu varaukseen, löydä joukkue ja pääse jäälle.",
 "Win 2 pts · OT/SO loss 1 pt · Regulation loss 0 · Level on points: wins, then goal difference · Home and Away show W–L · Top 4 make the playoffs":"Voitto 2 p. · tappio jatkoajalla tai rangaistuslaukauksilla 1 p. · säännöllisen peliajan tappio 0 p. · Pisteiden tasatessa: voitot, sitten maaliero · Kotona ja vieraissa V–T · Neljä parasta pudotuspeleihin",
 "Stats leaders":"Tilastojohtajat","Stats":"Tilastot","Category leaders":"Kategorioiden kärkipelaajat","Search":"Haku","Sort by stat":"Lajittele tilaston mukaan","Minimum games":"Vähimmäisottelut","Any GP":"Mikä tahansa ottelumäärä","Totals":"Yhteensä","Per game":"Ottelua kohden","Skaters":"Kenttäpelaajat","Goalies":"Maalivahdit",

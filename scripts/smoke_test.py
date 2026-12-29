@@ -59,6 +59,7 @@ with sync_playwright() as p:
             n = sum(1 for r in D['results'] if r['s'] == CUR and r['w'] == f['w'] and {r['home'], r['away']} == {f['home'], f['away']})
             if n < f.get('games', 2) and pg.locator('#sc-list .scw', has_text=re.compile(re.escape(f['home']), re.I)).filter(has_text=re.compile(re.escape(f['away']), re.I)).count() == 0:
                 fail(f"{tag} schedule is missing {f['home']} v {f['away']} (week {f['w']})")
+            if n < f.get('games', 2) and f.get('code') and f['code'].upper() not in sched: fail(f"{tag} schedule does not show match code {f['code']}")
         if '· FINAL' in sched or 'SERIES WON' in sched: fail(f'{tag} schedule shows a completed series')
         if pg.locator('#sc-list .sc-l').count(): fail(f'{tag} schedule shows a played game score')
         if not pg.locator('#hero .h4-pings g').count(): fail(f'{tag} map pings are missing')
