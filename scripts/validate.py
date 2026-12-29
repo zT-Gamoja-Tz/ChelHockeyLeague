@@ -139,6 +139,22 @@ for f in D['fixtures']:
     if f['s'] != cur: continue
     n = sum(1 for g in sheet_res.values() if g['s'] == f['s'] and g['w'] == f['w'] and g['stage'] == 'Regular' and {g['home'], g['away']} == {f['home'], f['away']})
     if n > f.get('games', 2): err(f'Fixture {f["home"]} v {f["away"]} (week {f["w"]}) has {n} games, more than scheduled')
+_sf = [r for r in sheet.rows(wb, 'Fixtures') if r and c(r[0]) == cur and r[1]]
+_cf = [f for f in D['fixtures'] if f['s'] == cur]
+if len(_cf) < len(_sf): err(f'{len(_sf)} fixtures in the sheet for {cur}, the site has {len(_cf)}')
+_slot, _codes, _gp = set(), set(), {}
+for f in _cf:
+    lab = f'Fixture {f["home"]} v {f["away"]} (week {f["w"]})'
+    for t in (f['home'], f['away']):
+        if t not in D['teams']: err(f'{lab}: {t} is not a {cur} team')
+        if f.get('date') and (f['date'], t) in _slot: err(f'{lab}: {t} is already playing on {f["date"]}')
+        _slot.add((f.get('date'), t)); _gp[t] = _gp.get(t, 0) + f.get('games', 2)
+    if f['home'] == f['away']: err(f'{lab}: a team cannot play itself')
+    if any(x.get('date') for x in _cf) and not (f.get('date') and f.get('time')): err(f'{lab} has no date or time')
+    if f.get('code'):
+        if f['code'] in _codes: err(f'{lab}: match code {f["code"]} is used twice')
+        _codes.add(f['code'])
+if _gp and len({_gp.get(t, 0) for t in D['teams']}) > 1: warn(f'{cur} fixtures do not give every team the same number of games: {_gp}')
 fx_pairs = {(f['s'], f['w'], frozenset((f['home'], f['away']))) for f in D['fixtures']}
 for gid, g in sheet_res.items():
     if g['s'] == cur and g['stage'] == 'Regular' and any(f['s'] == g['s'] and f['w'] == g['w'] for f in D['fixtures']) and (g['s'], g['w'], frozenset((g['home'], g['away']))) not in fx_pairs and gid not in VOID:

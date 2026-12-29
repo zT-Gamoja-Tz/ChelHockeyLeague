@@ -2,7 +2,7 @@
 
 Usage: python3 scripts/smoke_test.py [site_dir]    (site_dir holds index.html + data.json; default: repo root)
 """
-import sys, os, json, threading, http.server, functools, socketserver
+import sys, os, re, json, threading, http.server, functools, socketserver
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..'))
@@ -55,6 +55,10 @@ with sync_playwright() as p:
             if r['id'].upper() not in shown: fail(f'{tag} results tab is missing played game {r["id"]}')
         go('schedule/schedule')
         sched = text('#sc-list').upper()
+        for f in [f for f in D.get('fixtures', []) if f['s'] == CUR and f.get('date')]:
+            n = sum(1 for r in D['results'] if r['s'] == CUR and r['w'] == f['w'] and {r['home'], r['away']} == {f['home'], f['away']})
+            if n < f.get('games', 2) and pg.locator('#sc-list .scw', has_text=re.compile(re.escape(f['home']), re.I)).filter(has_text=re.compile(re.escape(f['away']), re.I)).count() == 0:
+                fail(f"{tag} schedule is missing {f['home']} v {f['away']} (week {f['w']})")
         if '· FINAL' in sched or 'SERIES WON' in sched: fail(f'{tag} schedule shows a completed series')
         if pg.locator('#sc-list .sc-l').count(): fail(f'{tag} schedule shows a played game score')
         if not pg.locator('#hero .h4-pings g').count(): fail(f'{tag} map pings are missing')

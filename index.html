@@ -955,7 +955,7 @@ const fxGames=x=>D.results.filter(r=>r.s===x.s&&r.w==x.w&&((r.home===x.home&&r.a
 const fxDone=x=>fxGames(x).length>=(x.games||2);
 const liveWeek=()=>{const ws=[...new Set((D.fixtures||[]).filter(x=>x.s===D.current&&!fxDone(x)).map(x=>x.w))].sort((a,b)=>a-b);return ws.length?ws[0]:null};
 const fxCard=(x,i,cls='fxc')=>{const g=fxGames(x);const done=g.length>=(x.games||2);
-  const head=`<div class="when">${esc(x.when||('Match week '+x.w))}${g.length?(done?' · Final':' · In progress'):''}</div>`;
+  const head=`<div class="when">${esc(fxWhen(x))}${g.length?(done?' · Final':' · In progress'):''}</div>`;
   const body=g.length?g.map(r=>`<div class="mu" style="margin:6px 0"><span class="t">${badge(r.home)}<span style="min-width:0">${esc(r.home)}</span></span><span class="vs num">${r.hs}–${r.as_}</span><span class="t">${badge(r.away)}<span style="min-width:0">${esc(r.away)}</span></span></div>`).join('')+(done?'':`<div class="cond" style="text-align:center;color:#ffd5e0;font-size:14px">${(x.games||2)-g.length} game left</div>`)
     :`<div class="mu"><span class="t">${badge(x.home)}<span style="min-width:0">${esc(x.home)}</span></span><span class="vs">VS</span><span class="t">${badge(x.away)}<span style="min-width:0">${esc(x.away)}</span></span></div>`;
   return `<div class="${cls}${done?' done':''}" style="animation-delay:${i*70}ms">${head}${body}</div>`};
@@ -998,7 +998,7 @@ function home(){
   $('#h-moves').innerHTML=mv.length?mv.map(m=>`<div class="mv"><span class="chip ${esc(m.type)}">${esc(m.type)}</span><span>${esc(m.text)}</span></div>`).join(''):'<p class="mut">No trades or releases logged yet.</p>';
   const up=(D.fixtures||[]).filter(x=>x.s===cur&&!fxDone(x)).slice(0,4);
   const po=upcomingPlayoffs();
-  const fxT=[...up.map(x=>`<div class="scw"><article class="sc">${scTile(x.home,'l')}<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span></div>${scTile(x.away,'r')}</article><div class="sc-cap">Match week ${x.w}</div></div>`),
+  const fxT=[...up.map(x=>`<div class="scw"><article class="sc">${scTile(x.home,'l')}<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span></div>${scTile(x.away,'r')}</article><div class="sc-cap">${esc(fxWhen(x))}</div></div>`),
     ...po.map(([l,x])=>`<div class="scw"><article class="sc">${scTile(x.a,'l')}<div class="sc-mid${x.g?'':' sc-vs'}">${x.g?`<span class="sc-s num">${x.wa}</span>${scDash('')}<span class="sc-s num">${x.wb}</span>`:'<span class="sc-vsx">VS</span>'}</div>${scTile(x.b,'r')}</article><div class="sc-cap">${esc(l)}</div></div>`)].slice(0,3);
   $('#h-fx').innerHTML=fxT.length?`<div class="mini-sc">${fxT.join('')}</div>`:'<p class="mut">No fixtures posted yet.</p>';
   $('#h-res').innerHTML=sr.length?`<div class="mini-sc">${sr.slice(-3).reverse().map(scoreWrap).join('')}</div>`:'<p class="mut">No results yet.</p>';
@@ -1069,9 +1069,12 @@ function scoreRow(r){
   const tag=r.dec&&r.dec!=='REG'?r.dec:'';
   return `<article class="sc${r.hs>r.as_?' wl':''}${r.as_>r.hs?' wr':''}">${scTile(r.home,'l')}<div class="sc-mid"><span class="sc-s num">${r.hs}</span>${scDash(tag)}<span class="sc-s num">${r.as_}</span></div>${scTile(r.away,'r')}</article>`}
 const scoreWrap=r=>`<div class="scw">${scoreRow(r)}<div class="sc-cap">${isPO(r)?'<b>'+esc(STG[r.stage]||r.stage)+'</b> · ':''}${esc(r.id)}${r.dec&&r.dec!=='REG'?' · '+esc(r.dec):''}${r.forfeit&&(!r.stage||r.stage==='Regular')?' · Forfeit':''}</div></div>`;
+// "Tue 5 Jan · 21:00 CET" when the fixture has a date, otherwise the match week
+const fxDay=x=>{if(!x.date)return '';const loc=LANG==='cs'?'cs-CZ':LANG==='fi'?'fi-FI':'en-GB';return new Date(x.date+'T12:00:00Z').toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).replace(',','')};
+const fxWhen=x=>x.date?fxDay(x)+(x.time?' · '+x.time+' CET':''):(x.when||('Match week '+x.w));
 function fxRow(x){
   const left=(x.games||2)-fxGames(x).length;
-  const cap=left<(x.games||2)?`Match week ${x.w} · ${left} game left`:(x.when||('Match week '+x.w));
+  const cap=left<(x.games||2)?`Match week ${x.w} · ${left} game left`:fxWhen(x);
   return `<div class="scw"><article class="sc">${scTile(x.home,'l')}<div class="sc-mid sc-vs"><span class="sc-vsx">VS</span></div>${scTile(x.away,'r')}</article><div class="sc-cap">${esc(cap)}</div></div>`}
 const STG={'Semifinal':'Winners semi-final','Final':'Winners final','Consolation SF':'Losers semi-final','5th Place':'5th place final','3rd Place':'3rd place','7th Place':'7th place'};
 const isPO=r=>r.stage&&r.stage!=='Regular';
@@ -2102,14 +2105,14 @@ function teamPage(name){
   const cur=D.current, st=(D.standings[cur]||[]).find(r=>r.team===name), rec=homeAway(cur)[name]||{hw:0,hl:0,aw:0,al:0};
   const roster=D.players.filter(p=>p.team===name).sort((a,b)=>(b.rating||0)-(a.rating||0)||a.name.localeCompare(b.name));
   const res=D.results.filter(r=>r.s===cur&&(r.home===name||r.away===name)).slice(-6).reverse();
-  const fx=(D.fixtures||[]).filter(x=>x.s===cur&&(x.home===name||x.away===name)&&!fxDone(x)).slice(0,4);
+  const fx=(D.fixtures||[]).filter(x=>x.s===cur&&(x.home===name||x.away===name)&&!fxDone(x)).slice(0,6);
   const mv=(D.moves||[]).filter(m=>m.text.includes(name)).slice(-6).reverse();
   $('#tm-head').innerHTML=`<div class="tm-hero" style="--tc:${tileColor(name)}">${crest(name,'lg')}<div><div class="cond mut">${esc(SN[cur]||cur)} · Team page</div><h2>${esc(name)}</h2><div class="cond" style="font-size:18px">${st?`Rank ${st.rank} · ${st.w}-${st.l}${st.otl?'-'+st.otl:''} · ${st.pts} pts · GD ${st.gd>0?'+':''}${st.gd}`:'Not in the table yet'}</div></div></div>`;
   const tiles=st&&st.gp?[['Games',st.gp],['Record',`${st.w}-${st.l}-${st.otl}`],['Points %',(st.pct*100).toFixed(1)+'%'],['GF / game',(st.gf/st.gp).toFixed(2)],['GA / game',(st.ga/st.gp).toFixed(2)],['Home',`${rec.hw}–${rec.hl}`],['Away',`${rec.aw}–${rec.al}`],['Goal diff',(st.gd>0?'+':'')+st.gd]]:[];
   $('#tm-snap').innerHTML=tiles.length?tiles.map(([l,v])=>`<div><span class="cond mut">${l}</span><b class="num">${esc(v)}</b></div>`).join(''):'<p class="mut">No season games yet.</p>';
   $('#tm-roster').innerHTML=(roster.length&&(D.roster_tbc||[]).includes(name)?'<p class="mut">Roster to be confirmed. Players below are from last season.</p>':'')+(roster.length?roster.map((p,i)=>`<div class="lrow"><span class="rk">${i+1}</span><span class="who">${pbtn(p.name)}<small>${esc(p.pos)}${p.style?' · '+esc(p.style):''}</small></span><span class="v num">${p.rating??'PROV'}</span></div>`).join(''):'<p class="mut">No players on this roster.</p>');
   $('#tm-res').innerHTML=res.length?res.map(r=>`<div class="rrow">${tlk(r.home)}<span class="rscore">${r.hs}–${r.as_}${r.dec!=='REG'?`<small>${esc(r.dec)}</small>`:''}</span>${tlk(r.away,1)}</div>`).join(''):'<p class="mut">No results yet.</p>';
-  $('#tm-fx').innerHTML=fx.length?fx.map(x=>`<div class="hfx"><span class="wk">WK ${x.w}</span>${tlk(x.home)}<b class="vs">vs</b>${tlk(x.away,1)}</div>`).join(''):'<p class="mut">No upcoming fixtures.</p>';
+  $('#tm-fx').innerHTML=fx.length?fx.map(x=>`<div class="hfx"><span class="wk">${x.date?esc(fxDay(x)):'WK '+x.w}</span>${tlk(x.home)}<b class="vs">vs</b>${tlk(x.away,1)}</div>`).join(''):'<p class="mut">No upcoming fixtures.</p>';
   $('#tm-mv').innerHTML=mv.length?mv.map(m=>`<div class="mv"><span class="chip ${esc(m.type)}">${esc(m.type)}</span><span>${esc(m.text)}</span><span class="cond mut num">${esc(m.s)} Wk ${esc(m.w)}</span></div>`).join(''):'<p class="mut">No trades or releases logged.</p>';
   // season leaders for players who were with this club this season
   const sp=D.players.map(p=>({n:p.name,s:(p.seasons[cur]||{})})).filter(x=>x.s.team===name);
@@ -2619,14 +2622,14 @@ function renderCard(arg){
   } else if(kind==='f'){
     const cur=D.current;const fx=(D.fixtures||[]).filter(x=>x.s===cur&&fxGames(x).length<(x.games||2));
     let items=[],label='',key='';
-    if(fx.length){const w=Math.min(...fx.map(x=>x.w));items=fx.filter(x=>x.w===w).map(x=>({a:x.home,b:x.away,l:x.when&&x.when!=='Match week '+w?x.when:'Home & away · 2 games'}));label='Match week '+w;key=cur+'-W'+w}
+    if(fx.length){const w=Math.min(...fx.map(x=>x.w));items=fx.filter(x=>x.w===w).map(x=>({a:x.home,b:x.away,g:x.games||2,code:x.code,l:x.date?fxWhen(x):x.when&&x.when!=='Match week '+w?x.when:'Home & away · 2 games'}));label='Match week '+w;key=cur+'-W'+w}
     else{items=upcomingPlayoffs().map(([l,x])=>({a:x.a,b:x.b,l:l+(x.g?` · series ${x.wa}–${x.wb}`:' · best of 3')}));label='Playoffs';key=cur+'-PO-'+items.map(i=>i.a+i.b).join('|')}
     if(!items.length){root.innerHTML='';window.CARD_META={skip:true};root.dataset.ready='1';return}
     const tile=i=>`<div class="cd-fx"><div class="cd-ft" style="--tc:${tileColor(i.a)}">${crest(i.a)}<b>${esc(i.a)}</b></div><div class="cd-fv"><b>VS</b><span>${esc(i.l)}</span></div><div class="cd-ft r" style="--tc:${tileColor(i.b)}"><b>${esc(i.b)}</b>${crest(i.b)}</div></div>`;
     root.innerHTML=`<div class="cd cd-fixt"><div class="cd-top"><span class="cd-tag">Fixtures</span><span class="cd-sub">${esc(SN[cur]||cur)} · ${esc(label)}</span></div>
       <div class="cd-fgrid n${Math.min(items.length,8)}">${items.slice(0,8).map(tile).join('')}</div>
-      <div class="cd-foot"><span>${label==='Playoffs'?'Every series is best of 3':'Every team plays 2 games this week'}</span><span>chelhockeyleague.com</span></div></div>`;
-    window.CARD_META={key,title:`📅 FIXTURES | ${SN[cur]||cur} · ${label}`,description:(label==='Playoffs'?'The bracket rolls on. Series still to play:':`The ${label.toLowerCase()} slate is set. Get your lines sorted.`)+'\n\n'+items.map(i=>`**${i.a}** vs **${i.b}** · ${i.l}`).join('\n'),footer:'Results go up on chelhockeyleague.com as they land',color:0x89040C};
+      <div class="cd-foot"><span>${label==='Playoffs'?'Every series is best of 3':(g=>g.size===1?`Every team plays ${[...g][0]} games this week`:'Home & away · 2 games per fixture')(new Set(Object.values(items.reduce((o,i)=>{[i.a,i.b].forEach(t=>o[t]=(o[t]||0)+(i.g||2));return o},{}))))}</span><span>chelhockeyleague.com</span></div></div>`;
+    window.CARD_META={key,title:`📅 FIXTURES | ${SN[cur]||cur} · ${label}`,description:(label==='Playoffs'?'The bracket rolls on. Series still to play:':`The ${label.toLowerCase()} slate is set. Get your lines sorted.`)+'\n\n'+items.map((i,n)=>i.code?`${n&&items[n-1].l===i.l?'':(n?'\n':'')+`__${i.l}__\n`}\`${i.code}\` **${i.a}** vs **${i.b}**`:`**${i.a}** vs **${i.b}** · ${i.l}`).join('\n')+(items.some(i=>i.code)?'\n\n🔑 The code is your match password. Use it for both games. First team hosts game 1, the other hosts game 2.':''),footer:'Results go up on chelhockeyleague.com as they land',color:0x89040C};
   }
   else if(kind==='b'){
     const {st,w1,w2,wf,c1,c2,cf,po}=playoffState();

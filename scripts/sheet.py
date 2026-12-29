@@ -16,7 +16,7 @@ SCHEMA = {
     'Goalies': (4, ['Game ID', 'Gamertag', 'SV', 'SA', 'GA', '?SV%', 'Team', '?Check', '?Wk', '?Season', '?Stage']),
     'Players': (4, ['Gamertag', 'Team', 'Type', '?Main Pos', '?Joined Wk', '?Trade Block', '?Notes', '?Club GP',
                     'Status', '?Trade Status', '?Played', '?k1', '?k2', '?k3', 'Jersey #']),
-    'Fixtures': (4, ['Season', 'Week', 'Home', 'Away']),
+    'Fixtures': (4, ['Season', 'Week', 'Home', 'Away', '?Date', '?Time (CET)|Time', '?Code']),
     'Moves': (4, ['Season', 'Week', 'Type', 'Details|Details (who went where)']),
     'Draft Picks': (3, ['Round', 'Original team', 'Owner (if traded)', 'Drafted player', 'Held by', 'Status']),
     'Draft Entries': (1, ['Received', 'Type', 'Gamertag', 'Discord', 'Position', 'Secondary', 'Platform', 'Team',

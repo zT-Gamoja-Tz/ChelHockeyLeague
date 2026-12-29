@@ -542,13 +542,21 @@ rating_week = dict(s=last[0], w=last[1], label=('Tournament' if last[0] in SIX e
 
 # ---------- fixtures (sheet Fixtures tab + admin.json) ----------
 fixtures, _fk = [], set()
-def add_fx(s, w, h, a, when='', games=2):
+def fx_date(v):
+    if hasattr(v, 'strftime'): return v.strftime('%Y-%m-%d')
+    m = re.match(r'(\d{4}-\d\d-\d\d)', clean(v)); return m.group(1) if m else ''
+def fx_time(v):
+    if hasattr(v, 'strftime'): return v.strftime('%H:%M')
+    if isinstance(v, (int, float)) and 0 <= v < 1: m = round(v * 1440); return f'{m // 60:02d}:{m % 60:02d}'
+    m = re.match(r'(\d{1,2}):(\d\d)', clean(v)); return f'{int(m.group(1)):02d}:{m.group(2)}' if m else ''
+def add_fx(s, w, h, a, when='', games=2, date='', time='', code=''):
     k = (s, int(w), tname(h).lower(), tname(a).lower())
     if k in _fk or not clean(h) or not clean(a): return
-    _fk.add(k); fixtures.append(dict(s=s, w=int(w), home=disp(tname(h)), away=disp(tname(a)), when=when or f'Match week {int(w)}', games=int(games)))
+    _fk.add(k); fixtures.append(dict(s=s, w=int(w), home=disp(tname(h)), away=disp(tname(a)), when=when or f'Match week {int(w)}', games=int(games),
+                                     **{k: v for k, v in (('date', fx_date(date)), ('time', fx_time(time)), ('code', clean(code))) if v}))
 if 'Fixtures' in wb.sheetnames:
     for r in sheet.rows(wb, 'Fixtures'):
-        if r and clean(r[0]).startswith('S') and r[1]: add_fx(clean(r[0]), num(r[1]), r[2], r[3])
+        if r and clean(r[0]).startswith('S') and r[1]: add_fx(clean(r[0]), num(r[1]), r[2], r[3], date=r[4], time=r[5], code=r[6])
 for f in admin.get('fixtures', []): add_fx(f['s'], f['w'], f['home'], f['away'], f.get('when', ''), f.get('games', 2))
 def fx_games(f):
     return [g for g in results if g['season'] == f['s'] and g['week'] == f['w'] and g['stage'] == 'Regular'
