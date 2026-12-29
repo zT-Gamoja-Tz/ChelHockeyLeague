@@ -183,10 +183,11 @@ def post_text(url, user, text):
             raise RuntimeError(f"Discord HTTP {e.code}: {e.read()[:300]!r}")
     raise RuntimeError("Discord kept rate-limiting")
 
-def post(url, user, embed, png):
+def post(url, user, embed, png, mention=False):
     if png:
         embed = dict(embed, image={"url": "attachment://card.png"})
-    payload = json.dumps({"username": user, "embeds": [embed], "allowed_mentions": {"parse": []}})
+    payload = json.dumps({"username": user, "embeds": [embed], "allowed_mentions": {"parse": ["everyone"] if mention else []},
+                          **({"content": "@everyone"} if mention else {})})
     bnd = uuid.uuid4().hex
     body = (f"--{bnd}\r\nContent-Disposition: form-data; name=\"payload_json\"\r\nContent-Type: application/json\r\n\r\n{payload}\r\n").encode()
     if png:
@@ -391,10 +392,11 @@ def main():
         else:
           embed = {"title": meta["title"][:256], "description": meta["description"][:3900], "color": meta["color"], "footer": {"text": meta["footer"]}}
           if dry or not url:
+            if kind == "fixtures": print("@everyone")
             print(json.dumps(embed, ensure_ascii=False, indent=1))
             open(f"/tmp/discord_{kind}.png", "wb").write(png); print("  image: /tmp/discord_" + kind + ".png")
             return
-          post(url, user, embed, png)
+          post(url, user, embed, png, mention=(kind == "fixtures"))   # Lee, 29 Dec 2026: @everyone on the Friday fixtures post
         state[kind] = meta["key"]
         os.makedirs(os.path.dirname(STATE), exist_ok=True)
         json.dump(state, open(STATE, "w"), indent=1)
