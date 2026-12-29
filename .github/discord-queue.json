@@ -1,3 +1,13 @@
 {
- "items": []
+ "mention": true,
+ "items": [
+  {
+   "type": "image",
+   "hook": "NEWS",
+   "image": ".github/posts/abilities.png",
+   "image_cs": ".github/posts/abilities-cs.png",
+   "text": "🧩 **WHAT'S YOUR BUILD?**\n\nOne skater. **One ability.** Your playstyle decides what's on the menu.\n\n💥 **Love to hit?** Enforcer. Hip checks for breakfast with Hipster.\n🚂 **Hard to move?** Power Forward. Big Rig or Warrior.\n🎯 **Shoot first, talk later?** Sniper. One Timer or Quick Release.\n🧠 **See the pass nobody else does?** Playmaker. Tape to Tape.\n🪄 **Like embarrassing people?** Dangler. Ankle Breaker.\n🏒 **Live in front of the net?** Grinder. Big Tipper.\n🧱 **Hate losing battles?** Defensive D-Man. Stick 'Em Up.\n🚀 **Bomb it from the point?** Offensive Defender. Rocket.\n\n🥅 **Goalies:** take three, any you like.\n\nNo more ten copies of the same meta build. **Pick yours before the draft.**\n\n📖 **Full list:** <https://chelhockeyleague.com/#rules/abilities>",
+   "text_cs": "🧩 **JAKÝ JE VÁŠ BUILD?**\n\nJeden hráč. **Jedna schopnost.** O nabídce rozhoduje váš styl hry.\n\n💥 **Milujete hity?** Enforcer. Hipster a bodyčeky boky k snídani.\n🚂 **Nikdo s vámi nehne?** Power Forward. Big Rig nebo Warrior.\n🎯 **Nejdřív střílíte, pak mluvíte?** Sniper. One Timer nebo Quick Release.\n🧠 **Vidíte přihrávku, kterou nikdo jiný nevidí?** Playmaker. Tape to Tape.\n🪄 **Rádi děláte ze soupeřů hlupáky?** Dangler. Ankle Breaker.\n🏒 **Žijete před brankou?** Grinder. Big Tipper.\n🧱 **Nesnášíte prohrané souboje?** Defensive D-Man. Stick 'Em Up.\n🚀 **Pálíte od modré?** Offensive Defender. Rocket.\n\n🥅 **Brankáři:** vezměte si tři, jaké chcete.\n\nKonec deseti kopií stejného meta buildu. **Vyberte si ten svůj ještě před draftem.**\n\n📖 **Celý seznam:** <https://chelhockeyleague.com/#rules/abilities>"
+  }
+ ]
 }
