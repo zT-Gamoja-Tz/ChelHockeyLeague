@@ -71,7 +71,7 @@ def message(p, plan, d):
     label = (d.get("draft") or {}).get("label", "Draft")
     prof = next((x for x in d["players"] if x["name"].lower() == p["player"].lower() and x.get("seasons")), None)
     hist = career(prof) + ds.history_lines(p["player"], d) if prof else ["First CEHL games coming up"]
-    bits = [b for b in (p.get("pos"), f"#{p['num']}" if p.get("num") else "", "Walk-On" if p.get("walkon") else "") if b]
+    bits = [b for b in (p.get("pos"), f"#{p['num']}" if p.get("num") else "") if b]
     body = f"*{p['line']}*\n\n**{' · '.join(bits)}**" + "\n" + "\n".join(hist)
     return {"title": f"📣 PICK {p['n']} | {p['team']} select {p['player'].split('#')[0]}"[:256], "description": body[:3900],
             "color": ds.colour(p["team"], d.get("kits")), "footer": {"text": f"{label} · Round {p['rd']}, pick {p['n']} of {len(plan['picks'])}"}}
