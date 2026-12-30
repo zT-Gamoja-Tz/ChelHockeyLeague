@@ -1067,6 +1067,19 @@ function liveSignups(){
     if(applyLive6(f))x6Render();
     if(applyLive(f))[standings,draftBoard,signupCount,home].forEach(fn=>{try{fn()}catch(e){console.warn(fn.name,e)}})}).catch(()=>{})}
 
+/* draft day: the live draft (scripts/draft_live.py) writes each called name to draft-live.json; show it on the board until the season sheet is updated */
+function applyDraft(f){
+  const dr=D&&D.draft;if(!dr||!f||f.season!==dr.season||!Array.isArray(f.picks))return false;let ch=false;
+  f.picks.forEach(x=>{if(dr.picks.some(p=>p.player===x.player))return;let p=dr.picks[x.n-1];
+    if(!p||p.orig!==x.team||p.player){if(p)return;p={rd:x.rd,orig:x.team,owner:'',player:'',held:x.team,status:'Available'};dr.picks.push(p);dr.total=Math.max(dr.total||0,dr.picks.length)}
+    p.player=x.player;p.status='Used';dr.made=(dr.made||0)+1;D.pool=(D.pool||[]).filter(y=>y.tag!==x.player);ch=true});
+  return ch}
+function liveDraft(){
+  const dr=D.draft;if(!dr||!dr.season||(dr.total&&dr.made>=dr.total))return;
+  fetch('https://raw.githubusercontent.com/zT-Gamoja-Tz/ChelHockeyLeague/main/draft-live.json?v='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(f=>{
+    if(!f)return;if(applyDraft(f))[draftBoard,signupCount].forEach(fn=>{try{fn()}catch(e){console.warn(fn.name,e)}});
+    if(!f.done&&f.picks.length)setTimeout(liveDraft,60000)}).catch(()=>{})}
+
 function schedule(){
   const cur=D.current, up=(D.fixtures||[]).filter(x=>x.s===cur&&!fxDone(x)), ws=[...new Set(up.map(x=>x.w))].sort((a,b)=>a-b);
   const po=playoffSchedule();
@@ -2609,10 +2622,10 @@ function renderCard(arg){
       ${echo(cardHeadline(a,b,wa,wb,gs.length))}<div class="cd-foot"><span>${ids.map(esc).join(' · ')}</span><span>chelhockeyleague.com</span></div></div>`;
   } else if(kind==='p'){
     const n=+rest[0]||1,pk=(D.draft&&D.draft.picks||[])[n-1]||{};const name=rest[1]||pk.player||'TBD',team=rest[2]||pk.held||pk.orig||'';
-    const p=P[name]||{},ss=Object.entries(p.seasons||{}).sort();
+    const p={...(P[name]||{})},rnd=rest[3]||pk.rd||1;if(rest[4])p.jersey=rest[4];if(rest[5]&&!p.pos)p.pos=rest[5];const ss=Object.entries(p.seasons||{}).sort();
     const stat=ss.map(([s,v])=>{const k=v.sk||{},g=v.gk||{};const t=k.gp?`${k.gp} GP · ${k.g|0}G ${k.a|0}A ${k.p|0}P`:g.gp?`${g.gp} GP in goal${g.svp!=null?' · '+g.svp.toFixed(3).replace(/^0/,'')+' SV%':''}`:'';return t?`<li><b>${esc(SN[s]||s)}</b><span>${esc(v.team||'Free agent')}</span><span>${t}</span></li>`:''}).join('');
     const tro=(p.trophies||[]).length;
-    root.innerHTML=`<div class="cd cd-pick" style="--tc:${tileColor(team)}"><div class="cd-top"><span class="cd-tag">${esc((D.draft&&D.draft.label)||'Draft')}</span><span class="cd-sub">Round ${esc(pk.rd||1)}</span></div>
+    root.innerHTML=`<div class="cd cd-pick" style="--tc:${tileColor(team)}"><div class="cd-top"><span class="cd-tag">${esc((D.draft&&D.draft.label)||'Draft')}</span><span class="cd-sub">Round ${esc(rnd)}</span></div>
       <div class="cd-pl"><div class="cd-num"><small>PICK</small><b>${n}</b></div>${box(team,'l')}</div>
       <div class="cd-kit">${kitSVG(team,name,p.jersey)}</div>
       <div class="cd-pr">${echo(name)}<div class="cd-meta">${p.pos?esc(p.pos):''}${p.rating!=null?` · Rating <b>${p.rating}</b>`:''}${tro?` · 🏆 ${tro}`:''}</div>
@@ -2856,10 +2869,10 @@ window.addEventListener('hashchange',route);route();
 if(RM){const h=$('#hrink');h&&h.pauseAnimations&&h.pauseAnimations()}
 else{let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFrame(()=>{$('#icebg').style.setProperty('--par',(-scrollY*.08)+'px');tk=0})},{passive:true})}
 
-fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;window.CEHL={get D(){return D},openCard,closeCard};d.players.forEach(p=>P[p.name]=p);$('#loading').remove();
+fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;window.CEHL={get D(){return D},openCard,closeCard,applyDraft,draftBoard};d.players.forEach(p=>P[p.name]=p);$('#loading').remove();
   $('#hsub').textContent=heroLine(d);
   $('#upd').textContent='Updated '+new Date(d.updated+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-  [home,standings,schedule,results,leaders,()=>ratings('sk'),()=>ratings('gk'),power,awards,bracket,moves,history,draftBoard,sixes,rules].forEach(f=>{try{f()}catch(err){console.error(f.name,err)}});route();liveSignups();
+  [home,standings,schedule,results,leaders,()=>ratings('sk'),()=>ratings('gk'),power,awards,bracket,moves,history,draftBoard,sixes,rules].forEach(f=>{try{f()}catch(err){console.error(f.name,err)}});route();liveSignups();if(!document.body.classList.contains('cardmode'))liveDraft();
 anim($('.view.on'));
 }).catch(err=>{$('#loading').textContent='Could not load league data. Refresh to try again.';console.error(err)});
 }
@@ -3080,7 +3093,7 @@ body.cardmode>*:not(#cardroot):not(.kit-defs){display:none!important}
 .cd-num{display:flex;flex-direction:column;align-items:flex-start;line-height:.82}
 .cd-num small{font:800 italic 30px/1 "Saira Condensed",sans-serif;letter-spacing:.16em;color:#FB3449}
 .cd-num b{font:900 210px/.82 "Big Shoulders Display",Impact,sans-serif;transform:skewX(-7deg);text-shadow:0 8px 0 rgba(0,0,0,.35)}
-.cd-pick .cd-team{height:150px;flex-direction:row;justify-content:flex-start;padding:0 20px;gap:16px}.cd-pick .cd-team .crest{width:84px;height:84px}.cd-pick .cd-team .crest b{font-size:28px}.cd-pick .cd-team>b{text-align:left;font-size:24px}
+.cd-pick .cd-team{height:150px;flex-direction:row;justify-content:flex-start;padding:0 20px;gap:16px}.cd-pick .cd-team .crest{width:84px;height:84px}.cd-pick .cd-team .crest b{font-size:28px}.cd-pick .cd-team>b{text-align:left;font-size:22px}
 .cd-kit{position:absolute;left:370px;top:90px;width:420px;z-index:2;filter:drop-shadow(0 20px 24px rgba(0,0,0,.6))}
 .cd-pr{position:absolute;left:800px;right:40px;top:150px;z-index:2}
 .cd-pr .cd-echo{position:relative;left:auto;right:auto;bottom:auto;font-size:58px;margin:62px 0 70px}

@@ -134,10 +134,12 @@ def six_post(g, x, d):
 
 def new_picks(old, new):
     op = ((old or {}).get("draft") or {}).get("picks", [])
+    live = json.load(open("draft-live.json")) if os.path.exists("draft-live.json") else {}   # already announced by the live draft
+    said = {x["player"] for x in live.get("picks", [])} if live.get("season") == (new.get("draft") or {}).get("season") else set()
     out = []
     for i, pk in enumerate((new.get("draft") or {}).get("picks", [])):
         prev = op[i]["player"] if i < len(op) else ""
-        if pk.get("player") and pk["player"] != prev:
+        if pk.get("player") and pk["player"] != prev and pk["player"] not in said:
             out.append((i + 1, pk))
     return out
 

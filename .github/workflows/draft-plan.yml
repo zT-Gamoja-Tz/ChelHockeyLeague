@@ -1,0 +1,25 @@
+name: Seal draft plan
+# Takes the pick list from a private dispatch, encrypts it and test-renders every card. Nothing is posted.
+on:
+  repository_dispatch:
+    types: [cehl-draft-plan]
+permissions:
+  contents: write
+concurrency:
+  group: draft-plan
+  cancel-in-progress: false
+jobs:
+  seal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 20 }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Seal and check
+        env:
+          DISCORD_WEBHOOK_DRAFT: ${{ secrets.DISCORD_WEBHOOK_DRAFT }}
+        run: |
+          git config user.name "CEHL bot"; git config user.email "actions@users.noreply.github.com"
+          python3 -u scripts/draft_live.py seal
+          python3 -u scripts/draft_live.py check

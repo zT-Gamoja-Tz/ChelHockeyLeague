@@ -1,0 +1,31 @@
+name: Live draft
+# One name every 3 minutes in the draft channel (Lee, 26 and 30 Dec 2026). See scripts/draft_live.py.
+# Several start times on draft morning, because GitHub can start scheduled runs late. The first one waits for
+# the start time; any later one finds the draft running or finished and does nothing. It only runs an approved plan.
+on:
+  schedule:
+    - cron: "17 8,9,10 1 1 *"
+    - cron: "37,52 10 1 1 *"
+    - cron: "7,22,37,47 11 1 1 *"
+    - cron: "23,53 12,13 1 1 *"
+  repository_dispatch:
+    types: [cehl-draft-start]
+permissions:
+  contents: write
+concurrency:
+  group: draft-live
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 20 }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Run the draft
+        env:
+          DISCORD_WEBHOOK_DRAFT: ${{ secrets.DISCORD_WEBHOOK_DRAFT }}
+        run: |
+          git config user.name "CEHL bot"; git config user.email "actions@users.noreply.github.com"
+          python3 -u scripts/draft_live.py run
