@@ -1,13 +1,3 @@
 {
- "mention": true,
- "items": [
-  {
-   "type": "image",
-   "hook": "NEWS",
-   "image": ".github/posts/how-draft.png",
-   "image_cs": ".github/posts/how-draft-cs.png",
-   "text": "📋 **HOW THE DRAFT WORKS**\n\n**1️⃣ You sign up.** Gamertag, position, jersey number. Played before? You still need to sign up again.\n\n**2️⃣ You enter the pool.** Rookies and champions, all in the same place.\n\n**3️⃣ Your name is called.** A new name every **3 minutes**. The pick order flips every round, and every club gets **8 picks**.\n\n**4️⃣ You've got a club.** You're theirs for the season. New teammates, first games on Tuesday 5 January.\n\n**Not picked on the night?** You're not out. Players still in the pool can be called up as Walk-Ons when a club needs one.\n\n🗓️ **Friday 1 January, 12:00 UK / 13:00 CET**\n👉 **Get in the pool:** <https://chelhockeyleague.com/#trades/draft>",
-   "text_cs": "📋 **JAK FUNGUJE DRAFT**\n\n**1️⃣ Přihlásíte se.** Gamertag, pozice, číslo dresu. Už jste u nás hráli? I tak se musíte přihlásit znovu.\n\n**2️⃣ Jdete do draftu.** Nováčci i mistři, všichni na jednom místě.\n\n**3️⃣ Zazní vaše jméno.** Každé **3 minuty** další. Pořadí výběru se každé kolo otočí a každý klub má **8 voleb**.\n\n**4️⃣ Máte klub.** Hrajete za něj celou sezónu. Noví spoluhráči, první zápasy v úterý 5. ledna.\n\n**Nikdo si vás ten večer nevybral?** Nekončíte. Hráče, kteří v draftu zůstanou, může liga povolat jako Walk-On, když je některý klub potřebuje.\n\n🗓️ **Pátek 1. ledna, 13:00 SEČ**\n👉 **Přihlaste se:** <https://chelhockeyleague.com/#trades/draft>"
-  }
- ]
+ "items": []
 }
