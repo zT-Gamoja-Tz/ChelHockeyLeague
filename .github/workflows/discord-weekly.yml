@@ -4,7 +4,6 @@ on:
     - cron: "0 10 * * 1"   # Monday 10:00 UTC: Team of the Week
     - cron: "0 19 * * 3"   # Wednesday 19:00 UTC: league spotlight
     - cron: "0 19 * * 5"   # Friday 19:00 UTC: coming week's fixtures
-    - cron: "14 18 31 12 *" # one-off backup for the 31 Dec 2026 fixtures post; remove afterwards
   repository_dispatch:
     types: [cehl-fixtures]   # post the coming fixtures now
   workflow_dispatch:
