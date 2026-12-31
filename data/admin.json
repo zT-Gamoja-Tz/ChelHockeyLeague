@@ -36,6 +36,7 @@
   },
   "kits": {
     "LV Obliteration Unit": {"body": "#141114", "sleeve": "#C8210F", "trim": "#C9CBCE", "num": "#E4E6E8", "stroke": "#0B0A0B", "name": "#E4E6E8"},
+    "Ambri eSports": {"body": "#4CC3F2", "sleeve": "#0B1E3C", "trim": "#F4F8FB", "num": "#0B1E3C", "stroke": "#F4F8FB", "name": "#0B1E3C"},
     "HC Seawolves": {"body": "#A3AAB2", "sleeve": "#2B2F36", "trim": "#F1F1F0", "num": "#141114", "stroke": "#F1F1F0", "name": "#141114"},
     "Mighty Bandits": {"body": "#12408C", "sleeve": "#0A1230", "trim": "#8FD0FF", "num": "#FFFFFF", "stroke": "#0A1230", "name": "#FFFFFF"},
     "Wind City Legends": {"body": "#141114", "sleeve": "#1F7A12", "trim": "#F2B91D", "num": "#F2B91D", "stroke": "#0B0A0B", "name": "#F2B91D"},

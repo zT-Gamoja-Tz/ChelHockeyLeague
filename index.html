@@ -1071,8 +1071,8 @@ function liveSignups(){
 function applyDraft(f){
   const dr=D&&D.draft;if(!dr||!f||f.season!==dr.season||!Array.isArray(f.picks))return false;let ch=false;
   f.picks.forEach(x=>{if(dr.picks.some(p=>p.player===x.player))return;let p=dr.picks[x.n-1];
-    if(!p||p.orig!==x.team||p.player){if(p)return;p={rd:x.rd,orig:x.team,owner:'',player:'',held:x.team,status:'Available'};dr.picks.push(p);dr.total=Math.max(dr.total||0,dr.picks.length)}
-    p.player=x.player;p.status='Used';dr.made=(dr.made||0)+1;D.pool=(D.pool||[]).filter(y=>y.tag!==x.player);ch=true});
+    if(p&&p.player)return;if(!p){p={rd:x.rd,orig:x.team,owner:'',player:'',held:x.team,status:'Available'};dr.picks.push(p);dr.total=Math.max(dr.total||0,dr.picks.length)}
+    p.player=x.player;if(p.orig!==x.team)p.owner=x.team;p.held=x.team;p.status='Used';dr.made=(dr.made||0)+1;D.pool=(D.pool||[]).filter(y=>y.tag!==x.player);ch=true});
   return ch}
 function liveDraft(){
   const dr=D.draft;if(!dr||!dr.season||(dr.total&&dr.made>=dr.total))return;
