@@ -1,13 +1,3 @@
 {
- "mention": true,
- "items": [
-  {
-   "type": "image",
-   "hook": "NEWS",
-   "image": ".github/posts/fomo.png",
-   "image_cs": ".github/posts/fomo-cs.png",
-   "text": "⏰ **TOMORROW, THEY GET A JERSEY. YOU GET TO WATCH.**\n\n**49 players** are about to find out who they're playing for.\n\nThey'll have a club, teammates and a match night. You'll have the group chat, reading about it.\n\nOnce the season starts, **you can't just sign for a team.** Miss the draft and you're hoping for a Walk-On call, or waiting for Season 4.\n\n🗓️ The first name is called at **12:00 UK / 13:00 CET**.\n\nIt takes two minutes to sign up. Don't be the one asking for a spot on 5 January.\n\n👉 **Last chance:** <https://chelhockeyleague.com/#trades/draft>",
-   "text_cs": "⏰ **ZÍTRA DOSTANOU DRES. VY SE BUDETE JEN DÍVAT.**\n\nPřihlášených hráčů: **49**. Už zítra se dozvědí, za koho budou hrát.\n\nOni budou mít klub, spoluhráče a zápasové večery. Vy si o tom budete číst v chatu.\n\nJakmile sezóna začne, **nemůžete jen tak podepsat s týmem.** Kdo zmešká draft, může doufat v povolání jako Walk-On, nebo čekat na Sezónu 4.\n\n🗓️ První jméno zazní ve **13:00 SEČ**.\n\nPřihláška zabere dvě minuty. Nebuďte ten, kdo se 5. ledna ptá na volné místo.\n\n👉 **Poslední šance:** <https://chelhockeyleague.com/#trades/draft>"
-  }
- ]
+ "items": []
 }
