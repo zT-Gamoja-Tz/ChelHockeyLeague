@@ -2655,7 +2655,8 @@ function renderCard(arg){
     if(fx.length){const w=Math.min(...fx.map(x=>x.w));items=fx.filter(x=>x.w===w).map(x=>({a:x.home,b:x.away,g:x.games||2,code:x.code,l:x.date?fxWhen(x):x.when&&x.when!=='Match week '+w?x.when:'Home & away · 2 games'}));label='Match week '+w;key=cur+'-W'+w}
     else{items=upcomingPlayoffs().map(([l,x])=>({a:x.a,b:x.b,l:l+(x.g?` · series ${x.wa}–${x.wb}`:' · best of 3')}));label='Playoffs';key=cur+'-PO-'+items.map(i=>i.a+i.b).join('|')}
     if(!items.length){root.innerHTML='';window.CARD_META={skip:true};root.dataset.ready='1';return}
-    const tile=i=>`<div class="cd-fx"><div class="cd-ft" style="--tc:${tileColor(i.a)}">${crest(i.a)}<b>${esc(i.a)}</b></div><div class="cd-fv"><b>VS</b><span>${esc(i.l)}</span></div><div class="cd-ft r" style="--tc:${tileColor(i.b)}"><b>${esc(i.b)}</b>${crest(i.b)}</div></div>`;
+    const lw=t=>{const n=Math.max(...String(t).split(/\s+/).map(w=>w.length));return n>10?' w3':n>7?' w2':''};
+    const tile=i=>`<div class="cd-fx"><div class="cd-ft${lw(i.a)}" style="--tc:${tileColor(i.a)}">${crest(i.a)}<b>${esc(i.a)}</b></div><div class="cd-fv"><b>VS</b><span>${esc(i.l)}</span></div><div class="cd-ft r${lw(i.b)}" style="--tc:${tileColor(i.b)}"><b>${esc(i.b)}</b>${crest(i.b)}</div></div>`;
     root.innerHTML=`<div class="cd cd-fixt"><div class="cd-top"><span class="cd-tag">Fixtures</span><span class="cd-sub">${esc(SN[cur]||cur)} · ${esc(label)}</span></div>
       <div class="cd-fgrid n${Math.min(items.length,8)}">${items.slice(0,8).map(tile).join('')}</div>
       <div class="cd-foot"><span>${label==='Playoffs'?'Every series is best of 3':(g=>g.size===1?`Every team plays ${[...g][0]} games this week`:'Home & away · 2 games per fixture')(new Set(Object.values(items.reduce((o,i)=>{[i.a,i.b].forEach(t=>o[t]=(o[t]||0)+(i.g||2));return o},{}))))}</span><span>chelhockeyleague.com</span></div></div>`;
@@ -3127,6 +3128,7 @@ body.cardmode>*:not(#cardroot):not(.kit-defs){display:none!important}
 .cd-ft .crest{position:relative;flex:none;width:58px;height:58px}.cd-ft .crest b{font-size:20px}
 .cd-ft>b{position:relative;font:800 italic 20px/1.05 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 .cd-fgrid.n1 .cd-ft .crest,.cd-fgrid.n2 .cd-ft .crest{width:96px;height:96px}.cd-fgrid.n1 .cd-ft>b,.cd-fgrid.n2 .cd-ft>b{font-size:30px}
+.cd-fgrid:not(.n1):not(.n2) .cd-ft.w2>b{font-size:17px;letter-spacing:.01em}.cd-fgrid:not(.n1):not(.n2) .cd-ft.w3{gap:8px;padding:0 10px}.cd-fgrid:not(.n1):not(.n2) .cd-ft.w3>b{font-size:14px;letter-spacing:0}
 .cd-fv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(180deg,#1c1822,#08070b);border-bottom:4px solid #FB3449}
 .cd-fv b{font:900 italic 46px/1 "Big Shoulders Display",sans-serif;color:#FB3449;transform:skewX(-8deg)}
 .cd-fv span{max-width:94%;text-align:center;font:700 italic 12px/1.15 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#cdbcd3}
