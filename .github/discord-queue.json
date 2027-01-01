@@ -1,13 +1,3 @@
 {
- "mention": true,
- "items": [
-  {
-   "type": "image",
-   "hook": "NEWS",
-   "image": ".github/posts/final-call.png",
-   "image_cs": ".github/posts/final-call-cs.png",
-   "text": "🚨 **IT'S DRAFT DAY. THIS IS YOUR FINAL CALL.**\n\nAt **12:00 UK / 13:00 CET**, the first name gets called.\n\nThen another. And another. **One every 3 minutes.**\n\n**54 players** are on the list. Phones on, notifications up, no excuses.\n\nNot on it? You've got **this morning** and that's it. Once the names start, the list is locked.\n\n⏳ **2 hours to go**\n👉 **Sign up now:** <https://chelhockeyleague.com/#trades/draft>\n\nYour name, or someone else's?",
-   "text_cs": "🚨 **JE DEN DRAFTU. TOHLE JE POSLEDNÍ VÝZVA.**\n\nVe **13:00 SEČ** zazní první jméno.\n\nPak další. A další. **Každé 3 minuty jedno.**\n\nNa seznamu je **54** hráčů. Zapněte telefony i oznámení, žádné výmluvy.\n\nNejste na něm? Máte už jen **dnešní dopoledne**. Jakmile začnou jména padat, seznam se zamkne.\n\n⏳ **Zbývají 2 hodiny**\n👉 **Přihlaste se hned:** <https://chelhockeyleague.com/#trades/draft>\n\nZazní vaše jméno, nebo někoho jiného?"
-  }
- ]
+ "items": []
 }
