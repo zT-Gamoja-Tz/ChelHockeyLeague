@@ -1,6 +1,6 @@
 {
  "season": "S3",
- "done": false,
+ "done": true,
  "picks": [
   {
    "n": 1,
@@ -331,6 +331,12 @@
    "rd": 8,
    "team": "Wind City Legends",
    "player": "pierce boss"
+  },
+  {
+   "n": 56,
+   "rd": 8,
+   "team": "HC Seawolves",
+   "player": "Olly_Urban"
   }
  ]
 }
