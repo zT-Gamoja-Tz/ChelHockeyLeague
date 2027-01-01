@@ -568,7 +568,7 @@ def playoffs(season):
     po = [g for g in results if g['season'] == season and g['stage'] != 'Regular']
     reg_fx = [f for f in fixtures if f['s'] == season]
     reg_done = all(len(fx_games(f)) >= f['games'] for f in reg_fx) if reg_fx else bool(po)
-    half = len(tbl) // 2
+    half = (len(tbl) + 1) // 2   # odd number of teams: the extra one plays the Winners bracket (Lee, 1 Jan 2027)
     used = set()
     def series(sid, label, stages, a, b):
         games = [g for g in po if a and b and {g['home'], g['away']} == {a, b}]

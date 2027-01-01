@@ -116,12 +116,12 @@
     {
      "t": "kv",
      "label": "WINNERS BRACKET",
-     "text": "Top 50% of the standings (places 1–4 with 8 teams)"
+     "text": "Top 50% of the standings (places 1–4 with 7 or 8 teams)"
     },
     {
      "t": "kv",
      "label": "LOSERS BRACKET",
-     "text": "Bottom 50% of the standings (places 5–8 with 8 teams)"
+     "text": "Bottom 50% of the standings (places 5–8 with 8 teams). With 7 teams, 5th place goes straight to the 5th place final and 6th plays 7th."
     },
     {
      "t": "kv",
