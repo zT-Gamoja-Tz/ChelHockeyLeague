@@ -43,7 +43,7 @@ with sync_playwright() as p:
             for sr in po['winners'] + po['losers']:
                 if sr['done'] and sr['a'] and sr['b'] and sr['a'].upper() in hfx.upper() and sr['b'].upper() in hfx.upper() and hfx.upper().find(sr['label'].split(' · ')[0].upper()) >= 0:
                     fail(f'{tag} home upcoming shows finished series {sr["label"]}')
-            pending = [s for s in po['winners'] + po['losers'] if s['a'] and s['b'] and not s['done']]
+            pending = [] if po['projected'] else [s for s in po['winners'] + po['losers'] if s['a'] and s['b'] and not s['done']]   # projected pairings are not fixtures yet
             for s in pending[:3]:
                 if s['a'].upper() not in hfx.upper(): fail(f'{tag} home upcoming is missing {s["label"]} ({s["a"]} v {s["b"]})')
         latest = max([r for r in D['results'] if r['s'] == CUR], key=lambda r: (r['w'], int(r['id'].split('-G')[-1])), default=None)
@@ -65,6 +65,9 @@ with sync_playwright() as p:
         if not pg.locator('#hero .h4-pings g').count(): fail(f'{tag} map pings are missing')
         go('standings/playoffs')
         br = text('#br') + text('#br-note')
+        # until a game is played on the ice (forfeits don't count) the page keeps last season's bracket
+        _on = lambda q: any(r['s'] == q and not r.get('forfeit') for r in D['results'])
+        po = (D.get('playoffs') or {}).get(CUR if _on(CUR) else ([q for q in D['standings'] if _on(q)] or [CUR])[-1])
         if po:
             for s in po['winners'] + po['losers']:
                 for t in (s['a'], s['b']):

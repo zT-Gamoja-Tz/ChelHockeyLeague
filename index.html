@@ -996,8 +996,8 @@ function nums(){return;const L=D.leaders[D.current],top=D.power[0],hot=D.risers[
   $('#h-nums').innerHTML=items.filter(Boolean).join('')}
 const crest=(t,cls='')=>{const n=String(t||'');const h=[...n].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%360;const ini=n.split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase()||'?';const slug=n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return `<span class="crest ${cls}" style="--h:${h}" aria-hidden="true"><b>${esc(ini)}</b><img src="logos/${esc(slug)}.png" alt="" loading="lazy" onerror="this.remove()"></span>`};
 const homeTable=st=>`<table class="ht"><thead><tr><th>#</th><th>Team</th><th>GP</th><th>W</th><th>L</th><th>PTS</th></tr></thead><tbody>${st.map(r=>`<tr><td class="num">${r.rank}</td><td>${tlk(r.team)}</td><td class="num">${r.gp}</td><td class="num">${r.w}</td><td class="num">${r.l}</td><td class="num"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table>`;
-/* season to show where the current one has no games yet (pre-season): the last season played */
-const lastPlayed=()=>D.results.some(r=>r.s===D.current)?D.current:(Object.keys(D.standings).filter(s=>D.results.some(r=>r.s===s)).pop()||D.current);
+/* season to show where the current one has no games played on the ice yet (forfeits don't count): the last season played */
+const lastPlayed=()=>{const on=s=>D.results.some(r=>r.s===s&&!r.forfeit);return on(D.current)?D.current:(Object.keys(D.standings).filter(on).pop()||D.current)};
 /* season a sign-up is for: the current one until its playoffs start, then the next one */
 const signupSeason=()=>D.phase==='preseason'||D.phase==='regular'?D.current:'S'+(+String(D.current).slice(1)+1);
 function home(){
@@ -1213,10 +1213,11 @@ function bracket(){
   const up=all.filter(([,s])=>s.a&&s.b&&!s.done).map(([l,s])=>`<li><b>${esc(l)}</b>: ${esc(s.a)} v ${esc(s.b)}${s.g?` · ${s.wa}–${s.wb}`:''}</li>`);
   $('#br-up').innerHTML=up.length?hdr('Upcoming playoff fixtures')+`<ul style="margin:0;padding-left:18px;line-height:1.8">${up.join('')}</ul>`:'<p class="mut cond">No playoff fixtures pending.</p>';
 }
-function upcomingPlayoffs(){return playoffState().all.filter(([,x])=>x.a&&x.b&&!x.done)}
+// projected pairings (regular season still running) are not fixtures: they only show on the bracket page
+function upcomingPlayoffs(){const {all,po}=playoffState();return po&&po.projected?[]:all.filter(([,x])=>x.a&&x.b&&!x.done)}
 function playoffSchedule(){
-  const {all}=playoffState();
-  const open=all.filter(([,s])=>!s.done&&s.a&&s.b);
+  const {all,po}=playoffState();
+  const open=po&&po.projected?[]:all.filter(([,s])=>!s.done&&s.a&&s.b);
   if(!open.length)return '';
   const done=all.filter(([,s])=>s.done).length;
   const card=(l,s)=>`<div class="scw"><article class="sc${s.winner===s.a?' wl':''}${s.winner===s.b?' wr':''}">${scTile(s.a,'l')}<div class="sc-mid"><span class="sc-s num">${s.a&&s.b?s.wa:'–'}</span>${scDash('')}<span class="sc-s num">${s.a&&s.b?s.wb:'–'}</span></div>${scTile(s.b,'r')}</article><div class="sc-cap"><b>${l}</b><br><span>${s.a&&s.b?seriesStatus(s):'TBD'}</span></div></div>`;
